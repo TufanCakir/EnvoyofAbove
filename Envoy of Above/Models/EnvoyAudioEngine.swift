@@ -7,8 +7,8 @@
 
 import AVFoundation
 import Foundation
+import OSLog
 import Observation
-import UIKit
 
 @MainActor
 @Observable
@@ -53,7 +53,23 @@ final class EnvoyAudioEngine {
 
     private(set) var errorMessage: String?
 
-    private(set) var cacheHit = false
+    enum CacheSource: String {
+        case memory = "Memory"
+        case disk = "Disk"
+        case generated = "Generated"
+    }
+
+    private(set) var cacheSource: CacheSource?
+    private(set) var diskStats = EnvoyAudioCache.Stats()
+    private(set) var cacheError: String?
+    private let disk = EnvoyAudioCache()
+    private var diskGeneration = 0
+    private var memoryGeneration = 0
+    private var diskMaintenance: Task<Void, Never>?
+    private var requestStart = ContinuousClock.now
+    private(set) var timings: [String: Double] = [:]
+    private(set) var diskLimitMB = 256
+    private var preparedGraphMS: Double?
 
     var currentTrackName: String {
 
@@ -90,7 +106,13 @@ final class EnvoyAudioEngine {
     private var requestID = UUID()
     private var playbackID = UUID()
     private var interrupted = false
-    private var suspended = false
+    private var suspended = true
+    private var studioActive = false
+    private var backgroundScore: EnvoyScore?
+    private var backgroundVolume: Float = 0.5
+    private var automaticResumeBlocked = false
+    private var pendingLoop = true
+    private var deferred: (score: EnvoyScore, loop: Bool)?
     private var resumePending = false
     private var pendingScore: EnvoyScore?
     private var queuedGameScore: EnvoyScore?
@@ -118,8 +140,6 @@ final class EnvoyAudioEngine {
         for name in [
             AVAudioSession.interruptionNotification,
             AVAudioSession.routeChangeNotification,
-            UIApplication.didEnterBackgroundNotification,
-            UIApplication.willEnterForegroundNotification,
             Notification.Name.AVAudioEngineConfigurationChange,
         ] {
             center.addObserver(forName: name, object: nil, queue: .main) {
@@ -152,40 +172,122 @@ final class EnvoyAudioEngine {
         reason: UInt?
     ) {
         switch name {
-        case UIApplication.didEnterBackgroundNotification:
-            suspended = true
-        case UIApplication.willEnterForegroundNotification:
-            suspended = false
         case AVAudioSession.interruptionNotification:
-            interrupted = type == AVAudioSession.InterruptionType.began.rawValue
-            if !interrupted
-                && !AVAudioSession.InterruptionOptions(rawValue: options)
+            guard let type,
+                let event = AVAudioSession.InterruptionType(rawValue: type)
+            else { return }
+            switch event {
+            case .began:
+                interrupted = true
+                suspendPlayback()
+            case .ended:
+                interrupted = false
+                if !AVAudioSession.InterruptionOptions(rawValue: options)
                     .contains(.shouldResume)
-            {
-                resumePending = false
+                {
+                    blockAutomaticResume()
+                }
+                restorePlayback()
+            @unknown default:
+                break
             }
         case AVAudioSession.routeChangeNotification:
             if reason
                 == AVAudioSession.RouteChangeReason.oldDeviceUnavailable
                 .rawValue
             {
-                pause()
-                resumePending = false
-                return
+                suspendPlayback()
+                blockAutomaticResume()
             }
         default:
-            if isPlaying && !engine.isRunning && !suspended && !interrupted {
+            if isPlaying && !isPreparing && !engine.isRunning && !suspended
+                && !interrupted
+            {
                 restart()
             }
+        }
+    }
+
+    // MARK: - Playback ownership
+
+    func setBackgroundMusic(enabled: Bool, volume: Float, look: EnvoyAudioLook)
+    {
+        var song = EnvoyScore(look: look, seed: 42, bars: 16)
+        song.master.reverb = 0.12
+        if enabled && backgroundScore == nil { automaticResumeBlocked = false }
+        backgroundScore = enabled ? song : nil
+        backgroundVolume = volume.isFinite ? min(1, max(0, volume)) : 0.5
+        syncBackgroundMusic()
+    }
+
+    func enterStudio() {
+        guard !studioActive else { return }
+        studioActive = true
+        stop()
+    }
+
+    func leaveStudio() {
+        guard studioActive else { return }
+        stop()
+        studioActive = false
+        syncBackgroundMusic()
+    }
+
+    private func syncBackgroundMusic() {
+        guard !studioActive else { return }
+        guard let target = backgroundScore else {
+            if state != .idle || isPreparing || deferred != nil { stop() }
             return
         }
-        if suspended || interrupted {
-            if isPlaying {
-                pause()
-                resumePending = true
-            }
+        if volume != backgroundVolume { setVolume(backgroundVolume) }
+        guard !suspended, !interrupted, !automaticResumeBlocked else { return }
+        if pendingScore == target && pendingLoop { return }
+        if score == target && loopEnabled && (isPlaying || isPaused) {
+            if isPreparing { cancelPending() }
+            if isPaused && renderTask == nil { resume() }
+            return
+        }
+        start(score: target, loop: true)
+    }
+
+    func setBackgrounded(_ value: Bool) {
+        guard suspended != value else { return }
+        suspended = value
+        if value {
+            suspendPlayback()
+        } else {
+            restorePlayback()
+        }
+    }
+
+    private func suspendPlayback() {
+        // Preserve the requested studio track even during a render or crossfade.
+        if let pendingScore {
+            let request = (pendingScore, pendingLoop)
+            stop()
+            if studioActive { deferred = request }
+        } else if isPlaying {
+            pause()
+            resumePending = true
+        } else if isPaused && renderTask != nil {
+            cancelPending()
+            resumePending = true
+        }
+    }
+
+    private func blockAutomaticResume() {
+        automaticResumeBlocked = true
+        resumePending = false
+        deferred = nil
+    }
+
+    private func restorePlayback() {
+        guard !suspended, !interrupted, !automaticResumeBlocked else { return }
+        if !studioActive {
+            syncBackgroundMusic()
+        } else if let deferred {
+            start(score: deferred.score, loop: deferred.loop)
         } else if resumePending {
-            resumePending = false
             resume()
         }
     }
@@ -233,7 +335,19 @@ final class EnvoyAudioEngine {
             fail(AudioError.invalidSettings)
             return
         }
+        guard !suspended, !interrupted else {
+            if studioActive { deferred = (next, loop) }
+            return
+        }
+        automaticResumeBlocked = false
+        resumePending = false
+        deferred = nil
+        requestStart = .now
+        timings = [:]
+        timings["Graph"] = preparedGraphMS
+        preparedGraphMS = nil
         cancelPending()
+        pendingLoop = loop
         let id = UUID()
         requestID = id
         errorMessage = nil
@@ -245,36 +359,71 @@ final class EnvoyAudioEngine {
             state = .rendering
         }
         let song = next
-        cacheHit = false
-        if let index = cache.firstIndex(where: { $0.score == song }) {
+        let memoryStart = ContinuousClock.now
+        let hit = cache.firstIndex(where: { $0.score == song })
+        timings["RAM"] = AudioTiming.measure("RAM", from: memoryStart)
+        if let index = hit {
             let item = cache.remove(at: index)
             cache.append(item)
-            cacheHit = true
-            accept(item.clip, song, loop, duration)
+            cacheSource = .memory
+            renderTask = Task {
+                await accept(item.clip, song, loop, duration, request: id)
+            }
             return
         }
+
         let rate = sampleRate
+        let memoryEpoch = memoryGeneration
+        let diskEpoch = diskGeneration
+        let maintenance = diskMaintenance
+        let storage = disk
+        // Start lookup before graph preparation so both can make progress.
+        let worker = Task.detached(priority: .userInitiated) {
+            await maintenance?.value
+            try Task.checkCancellation()
+            let lookup = ContinuousClock.now
+            let (key, cached) = try await storage.lookup(song, rate: rate)
+            let diskMS = AudioTiming.measure("Disk", from: lookup)
+            if let cached { return (cached, key, diskMS, Double?.none) }
+            try Task.checkCancellation()
+            let synthesis = ContinuousClock.now
+            let clip = try EnvoyClip(song, rate: rate)
+            let renderMS = AudioTiming.measure(
+                "Synthesis + analysis",
+                from: synthesis
+            )
+            return (clip, key, diskMS, Optional(renderMS))
+        }
         renderTask = Task {
-            let worker = Task.detached(priority: .userInitiated) {
-                try EnvoyClip(song, rate: rate)
-            }
             do {
-                let rendered = try await withTaskCancellationHandler {
-                    try await worker.value
-                } onCancel: {
-                    worker.cancel()
-                }
+                let (rendered, key, diskMS, renderMS) =
+                    try await withTaskCancellationHandler {
+                        try await worker.value
+                    } onCancel: {
+                        worker.cancel()
+                    }
                 guard id == requestID, !Task.isCancelled else { return }
-                if rendered.bytes <= cacheLimit {
+                timings["Disk"] = diskMS
+                timings["Synthesis"] = renderMS
+                cacheSource = renderMS == nil ? .disk : .generated
+                if memoryEpoch == memoryGeneration
+                    && rendered.bytes <= cacheLimit
+                {
                     while cacheBytes + rendered.bytes > cacheLimit {
                         cacheBytes -= cache.removeFirst().clip.bytes
                     }
                     cache.append((song, rendered))
                     cacheBytes += rendered.bytes
                 }
-                accept(rendered, song, loop, duration)
+                await accept(rendered, song, loop, duration, request: id)
+                guard id == requestID, !Task.isCancelled,
+                    diskEpoch == diskGeneration,
+                    renderMS != nil, let key
+                else { return }
+                persist(rendered, key: key, song: song, generation: diskEpoch)
             } catch {
-                guard id == requestID else { return }
+                guard id == requestID, !Task.isCancelled else { return }
+                renderTask = nil
                 isPreparing = false
                 pendingScore = nil
                 if isPlaying {
@@ -283,6 +432,14 @@ final class EnvoyAudioEngine {
                     fail(error)
                 }
             }
+        }
+        // Only playback requests reach this point. Activation stays in configure().
+        do {
+            try prepareGraph()
+            preparedGraphMS = nil
+        } catch {
+            worker.cancel()
+            fail(error)
         }
     }
 
@@ -338,31 +495,96 @@ final class EnvoyAudioEngine {
         loopEnabled = loop
     }
 
-    private func configure() throws {
-        if !configured {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.ambient, mode: .default)
-            guard
-                let format = AVAudioFormat(
-                    standardFormatWithSampleRate: sampleRate,
-                    channels: 2
-                )
-            else {
-                throw AudioError.invalidFormat
-            }
-            for (node, unit) in [(player, pitch), (standby, nextPitch)] {
-                engine.attach(node)
-                engine.attach(unit)
-                engine.connect(node, to: unit, format: format)
-                engine.connect(unit, to: engine.mainMixerNode, format: format)
-            }
-            configured = true
-            engine.prepare()
+    func prewarm() {
+        guard !configured, !interrupted, !studioActive else { return }
+        do {
+            try prepareGraph()
+        } catch {
+            // A real playback request retries and exposes any persistent error.
+            AudioTiming.log.error(
+                "Graph prewarm failed: \(error.localizedDescription)"
+            )
         }
+    }
+
+    private func prepareGraph() throws {
+        guard !configured else { return }
+        let start = ContinuousClock.now
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.ambient, mode: .default)
+
+        guard
+            let format = AVAudioFormat(
+                standardFormatWithSampleRate: sampleRate,
+                channels: 2
+            )
+        else {
+            throw AudioError.invalidFormat
+        }
+
+        for (node, unit) in [
+            (player, pitch),
+            (standby, nextPitch),
+        ] {
+            engine.attach(node)
+            engine.attach(unit)
+
+            engine.connect(
+                node,
+                to: unit,
+                format: format
+            )
+
+            engine.connect(
+                unit,
+                to: engine.mainMixerNode,
+                format: format
+            )
+        }
+
+        engine.prepare()
+        configured = true
+        preparedGraphMS = AudioTiming.measure("Graph", from: start)
+        timings["Graph"] = preparedGraphMS
+    }
+
+    private func configure() async throws {
+        try prepareGraph()
         if !engine.isRunning {
-            try AVAudioSession.sharedInstance().setActive(true)
-            try engine.start()
+            let session = AVAudioSession.sharedInstance()
+            let activation = ContinuousClock.now
+            let id = requestID
+
+            if #available(iOS 27.0, *) {
+                let activated = try await session.activate()
+
+                guard activated else {
+                    throw AudioError.activationFailed
+                }
+            } else {
+                try session.setActive(true)
+            }
+
+            try Task.checkCancellation()
+
+            guard requestID == id else {
+                throw CancellationError()
+            }
+
+            timings["Activation"] = AudioTiming.measure(
+                "Activation",
+                from: activation
+            )
+            if !engine.isRunning {
+                let start = ContinuousClock.now
+                try engine.start()
+                timings["Engine start"] = AudioTiming.measure(
+                    "Engine start",
+                    from: start
+                )
+            }
         }
+
         engine.mainMixerNode.outputVolume = volume
     }
 
@@ -395,19 +617,33 @@ final class EnvoyAudioEngine {
         _ incoming: EnvoyClip,
         _ song: EnvoyScore,
         _ loop: Bool,
-        _ seconds: Double
-    ) {
-        renderTask = nil
-        do { try configure() } catch {
+        _ seconds: Double,
+        request id: UUID
+    ) async {
+        // Keep the task cancellable across session.activate(). A stale failure
+        // must never call fail(), which stops the current owner's player.
+        guard id == requestID, !Task.isCancelled else { return }
+        do {
+            try await configure()
+        } catch {
+            guard id == requestID, !Task.isCancelled else { return }
+            renderTask = nil
             fail(error)
             return
         }
+        guard id == requestID, !Task.isCancelled, !suspended, !interrupted
+        else { return }
+        renderTask = nil
         let token = UUID()
         guard isPlaying, duration > 0 else {
             player.stop()
             pitch.rate = 1
             player.volume = 1
             schedule(player, clip: incoming, loop: loop, id: token)
+            timings["Play"] = AudioTiming.measure(
+                "Request to player.play",
+                from: requestStart
+            )
             player.play()
             finish(incoming, song, loop, token)
             return
@@ -424,6 +660,10 @@ final class EnvoyAudioEngine {
         standby.volume = 0
         nextPitch.rate = ratio
         schedule(standby, clip: incoming, loop: loop, id: token)
+        timings["Play"] = AudioTiming.measure(
+            "Request to standby.play",
+            from: requestStart
+        )
         standby.play(
             at: AVAudioTime(
                 hostTime: mach_absolute_time()
@@ -442,6 +682,8 @@ final class EnvoyAudioEngine {
                     nextPitch.rate = ratio + (1 - ratio) * t * t * (3 - 2 * t)
                     try await Task.sleep(for: .seconds(fade / Double(steps)))
                 }
+                try Task.checkCancellation()
+                guard id == requestID else { return }
                 player.stop()
                 let previous = player
                 player = standby
@@ -501,12 +743,48 @@ final class EnvoyAudioEngine {
     }
 
     func resume() {
-        guard isPaused, !suspended, !interrupted else { return }
-        do {
-            try configure()
-            player.play()
-            state = .playing
-        } catch { fail(error) }
+        guard isPaused,
+            !suspended,
+            !interrupted
+        else {
+            return
+        }
+
+        automaticResumeBlocked = false
+        resumePending = false
+        renderTask?.cancel()
+
+        let id = requestID
+
+        renderTask = Task {
+            guard id == requestID, !Task.isCancelled else { return }
+            do {
+                try await configure()
+
+                guard id == requestID,
+                    !Task.isCancelled,
+                    isPaused,
+                    !suspended,
+                    !interrupted
+                else {
+                    return
+                }
+
+                player.play()
+                state = .playing
+                renderTask = nil
+
+            } catch {
+                guard id == requestID,
+                    !Task.isCancelled
+                else {
+                    return
+                }
+
+                renderTask = nil
+                fail(error)
+            }
+        }
     }
 
     func togglePlayback() {
@@ -525,6 +803,7 @@ final class EnvoyAudioEngine {
     }
 
     func stop() {
+        deferred = nil
         cancelPending()
         playbackID = UUID()
         resumePending = false
@@ -715,13 +994,81 @@ final class EnvoyAudioEngine {
         }
     }
 
-    // MARK: - Clear Cache
+    // MARK: - Cache management
+
+    private func persist(
+        _ clip: EnvoyClip,
+        key: String,
+        song: EnvoyScore,
+        generation: Int
+    ) {
+        Task(priority: .utility) {
+            do {
+                try await disk.store(
+                    clip,
+                    key: key,
+                    song: song,
+                    rate: sampleRate,
+                    generation: generation
+                )
+                guard generation == diskGeneration else { return }
+                await refreshDiskStats()
+            } catch {
+                if generation == diskGeneration {
+                    cacheError = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    func refreshDiskStats() async {
+        let epoch = diskGeneration
+        do {
+            let stats = try await disk.prune()
+            guard epoch == diskGeneration else { return }
+            diskStats = stats
+        } catch {
+            cacheError = error.localizedDescription
+        }
+    }
+
+    func clearMemoryCache() {
+        memoryGeneration += 1
+        cache.removeAll()
+        cacheBytes = 0
+    }
+
+    func clearDiskCache() {
+        diskGeneration += 1
+        maintainDisk(clear: true)
+    }
+
+    func setDiskLimit(_ megabytes: Int) {
+        diskLimitMB = min(2048, max(0, megabytes))
+        maintainDisk(clear: false)
+    }
+
+    private func maintainDisk(clear: Bool) {
+        let previous = diskMaintenance
+        let epoch = diskGeneration
+        let bytes = diskLimitMB * 1_048_576
+        diskMaintenance = Task {
+            await previous?.value
+            do {
+                if clear { try await disk.clear(generation: epoch) }
+                let stats = try await disk.prune(limit: bytes)
+                guard epoch == diskGeneration else { return }
+                diskStats = stats
+                cacheError = nil
+            } catch {
+                cacheError = error.localizedDescription
+            }
+        }
+    }
 
     func clearCache() {
-
-        cache.removeAll()
-
-        cacheBytes = 0
+        clearMemoryCache()
+        clearDiskCache()
     }
 
     // MARK: - Error Handling
@@ -736,22 +1083,20 @@ final class EnvoyAudioEngine {
     }
 
     private enum AudioError: LocalizedError {
-
         case invalidFormat
         case invalidSettings
+        case activationFailed
 
         var errorDescription: String? {
-
             switch self {
-
             case .invalidFormat:
-
                 "Invalid audio format."
 
             case .invalidSettings:
-
                 "Invalid audio configuration."
 
+            case .activationFailed:
+                "Audio session activation failed."
             }
         }
     }

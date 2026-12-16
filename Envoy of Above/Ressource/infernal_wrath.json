@@ -1,0 +1,18 @@
+{
+    "version": 1,
+    "id": "infernal_wrath",
+    "name": "Infernal Wrath",
+    "iconID": "card",
+    "rarity": "legendary",
+    "description": "Unleashes the wrath of Hell.",
+    "effect": {
+        "type": "damageMultiplier",
+        "value": 2.5,
+        "duration": 15
+    },
+    "cost": {
+        "hellfireWounds": 1
+    },
+    "blessable": true,
+    "consumable": true
+}

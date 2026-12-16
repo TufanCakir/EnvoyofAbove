@@ -22,6 +22,18 @@ nonisolated final class EnvoyClip: @unchecked Sendable {
     let sections: [Int]
     let bytes: Int
 
+    init(
+        restored buffer: AVAudioPCMBuffer,
+        readings: [AudioReading],
+        sections: [Int]
+    ) {
+        self.buffer = buffer
+        self.readings = readings
+        self.sections = sections
+        bytes =
+            Int(buffer.frameLength) * 8 + readings.count * (128 + 32 + 16) * 4
+    }
+
     init(_ song: EnvoyScore, rate: Double) throws {
         guard song.duration.isFinite, song.duration > 0, song.duration <= 240,
             let format = AVAudioFormat(

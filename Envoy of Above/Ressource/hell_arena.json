@@ -1,0 +1,77 @@
+{
+    "version": 1,
+    "id": "hell_arena",
+    "name": "Realm of Hell",
+    "width": 2000,
+    "height": 1400,
+    "backgroundColor": "#08060A",
+    "groundColor": "#140F17",
+    "grid": {
+        "enabled": true,
+        "size": 100,
+        "color": "#FFFFFF",
+        "opacity": 0.06
+    },
+    "player": {
+        "spawnX": 0,
+        "spawnY": 0,
+        "width": 128,
+        "height": 200,
+        "movementSpeed": 180,
+        "boundaryPadding": 60,
+        "idleAnimation": true
+    },
+    "camera": {
+        "scale": 1.0,
+        "offsetX": 0,
+        "offsetY": 80,
+        "followSpeed": 6
+    },
+    "objects": [
+        {
+            "id": "summoning_circle",
+            "type": "circle",
+            "x": 0,
+            "y": 0,
+            "width": 480,
+            "height": 480,
+            "fillColor": "#000000",
+            "fillOpacity": 0,
+            "strokeColor": "#FF8C00",
+            "strokeOpacity": 0.5,
+            "lineWidth": 3,
+            "depthSorted": false,
+            "zPosition": -998
+        },
+        {
+            "id": "pillar_left",
+            "type": "rectangle",
+            "x": -350,
+            "y": 200,
+            "width": 80,
+            "height": 180,
+            "fillColor": "#30232D",
+            "fillOpacity": 1,
+            "strokeColor": "#C9A477",
+            "strokeOpacity": 0.5,
+            "lineWidth": 2,
+            "depthSorted": true,
+            "zPosition": 0
+        },
+        {
+            "id": "pillar_right",
+            "type": "rectangle",
+            "x": 350,
+            "y": 200,
+            "width": 80,
+            "height": 180,
+            "fillColor": "#30232D",
+            "fillOpacity": 1,
+            "strokeColor": "#C9A477",
+            "strokeOpacity": 0.5,
+            "lineWidth": 2,
+            "depthSorted": true,
+            "zPosition": 0
+        }
+    ]
+}

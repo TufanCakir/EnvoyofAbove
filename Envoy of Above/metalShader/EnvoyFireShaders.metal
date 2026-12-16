@@ -412,6 +412,51 @@ half4 staticEnvoyFire(float2 position, half4 color, float2 size, float heat) {
     return half4(half3(srgb(cinematicToneMapping(rgb))) * color.a, color.a);
 }
 
+// Keep the expensive fire field confined to the scarlet gemstone facets.
+[[ stitchable ]]
+half4 royalFinish(float2 position, half4 color) {
+    if (color.a == 0) return color;
+    float3 c = float3(color.rgb / color.a);
+    if (c.r > 0.72 && c.g < 0.13) {
+        float3 fire = surface(position * 0.12, 0.5, 0, 0, 1, 1, 1, 1);
+        c += srgb(cinematicToneMapping(fire)) * float3(0.18, 0.22, 0.07);
+    } else {
+        float grain = noise(position * float2(1.7, 0.6)) - 0.5;
+        float weave = ridgedNoise(position * float2(0.55, 0.09));
+        c *= 1 + grain * 0.12 + (weave - 0.35) * (c.r < 0.24 ? 0.25 : 0.045);
+    }
+    return half4(half3(saturate(c)) * color.a, color.a);
+}
+
+// Static icon swatches are generated once per finish and shared by Canvas and export.
+kernel void iconSwatch(device uchar4 *pixels [[buffer(0)]],
+                       constant float4 &look [[buffer(1)]],
+                       constant uint &kind [[buffer(2)]],
+                       uint2 id [[thread_position_in_grid]],
+                       uint2 size [[threads_per_grid]]) {
+    float2 uv = (float2(id) + 0.5) / float2(size);
+    float t = dot(uv, float2(0.35, 0.65));
+    float grain = noise(uv * float2(60, 200)) - 0.5;
+    float shine = 0.5 + 0.5 * cos(15 * t + 0.3 * grain);
+    float3 c;
+    if (kind == 5) {
+        float3 fire = surface(uv * 5, look.x, look.w, 0.04, 1, 1, 1, 1);
+        c = srgb(cinematicToneMapping(fire * look.y));
+        c = mix(float3(dot(c, luma)), c, look.z);
+    } else if (kind == 4) {
+        float threads = sin(uv.x * 450) * cos(uv.y * 450);
+        c = float3(0.62, 0.09, 0.18) * (0.5 + 0.4 * shine + 0.12 * threads + grain * 0.2);
+    } else if (kind == 3) {
+        float facet = floor(ridgedNoise(uv * 4) * 5) / 5;
+        c = mix(float3(0.15,0.12,0.46), float3(0.62,1,1), facet * 0.63 + shine * 0.47);
+    } else {
+        float3 base = kind == 0 ? float3(1,0.70,0.28) :
+                      kind == 1 ? float3(0.84,0.89,1) : float3(0.37,0.39,0.44);
+        c = base * (0.52 + 0.55 * shine + grain * 0.14) + 0.32 * pow(shine, 9.0);
+    }
+    pixels[id.y * size.x + id.x] = uchar4(uchar3(saturate(c) * 255), 255);
+}
+
 float4 particles(float2 p, float pixel, constant Uniforms& u) {
     float4 result = 0;
     for (int i = 0; i < 3; ++i) {

@@ -1,0 +1,98 @@
+{
+    "version": 1,
+    "id": "pause",
+    "name": "Pause",
+    "size": 128,
+    "layers": [
+        {
+            "id": "EF01CA00-0000-4000-8000-000000000096",
+            "name": "Pause",
+            "visible": true,
+            "opacity": 1,
+            "shapes": [
+                {
+                    "id": "EF01CA00-0000-4000-8000-000000000072",
+                    "tool": "polygon",
+                    "points": [
+                        [
+                            13,
+                            11
+                        ],
+                        [
+                            26,
+                            7
+                        ],
+                        [
+                            26,
+                            57
+                        ],
+                        [
+                            13,
+                            53
+                        ]
+                    ],
+                    "paint": {
+                        "material": "gold",
+                        "fill": "#F4CC7E",
+                        "end": "#B32138",
+                        "stroke": "#170F1C",
+                        "width": 0.8,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                },
+                {
+                    "id": "EF01CA00-0000-4000-8000-000000000073",
+                    "tool": "polygon",
+                    "points": [
+                        [
+                            38,
+                            7
+                        ],
+                        [
+                            51,
+                            11
+                        ],
+                        [
+                            51,
+                            53
+                        ],
+                        [
+                            38,
+                            57
+                        ]
+                    ],
+                    "paint": {
+                        "material": "gold",
+                        "fill": "#F4CC7E",
+                        "end": "#B32138",
+                        "stroke": "#170F1C",
+                        "width": 0.8,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                }
+            ]
+        }
+    ]
+}

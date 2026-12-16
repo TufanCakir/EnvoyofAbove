@@ -1,0 +1,18 @@
+{
+    "version": 1,
+    "id": "soul_recovery",
+    "name": "Soul Recovery",
+    "iconID": "health",
+    "rarity": "epic",
+    "description": "Restores the vitality of the Envoy.",
+    "effect": {
+        "type": "heal",
+        "value": 50,
+        "duration": 0
+    },
+    "cost": {
+        "hellfireWounds": 2
+    },
+    "blessable": true,
+    "consumable": true
+}

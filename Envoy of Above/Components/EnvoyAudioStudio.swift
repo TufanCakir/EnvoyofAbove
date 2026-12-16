@@ -28,6 +28,7 @@ struct EnvoyAudioStudio: View {
 
     @Environment(\.dismiss) private var dismiss
     @AppStorage("envoy.audio.scores.v1") private var library = Data()
+    @AppStorage("envoy.audio.diskLimitMB") private var diskLimitMB = 256
     @State private var song = EnvoyScore()
     @State private var panel = Panel.presets
     @State private var voice = Voice.lead
@@ -71,7 +72,6 @@ struct EnvoyAudioStudio: View {
         .preferredColorScheme(.dark)
         .foregroundStyle(Color.envoyTextPrimary)
         .tint(Color.flameOrange)
-        .onDisappear { audio.stop() }
         .alert("Unable to save composition", isPresented: $saveError) {
             Button("OK") {}
         }
@@ -391,11 +391,45 @@ struct EnvoyAudioStudio: View {
                     )
             )
             .font(.caption.monospaced())
-            Button(
-                "Clear cache · \(audio.cachedTracks) tracks · \(Int(audio.cacheSizeMB)) MiB"
-            ) { audio.clearCache() }
-            .disabled(audio.cachedTracks == 0)
+            cacheControls
         }
+    }
+
+    private var cacheControls: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("AUDIO CACHE").font(EnvoyDesign.buttonFont).foregroundStyle(
+                Color.envoyGold
+            )
+            LabeledContent("RAM · \(audio.cachedTracks) tracks") {
+                Text(
+                    "\(audio.cacheSizeMB, format: .number.precision(.fractionLength(1))) MiB"
+                )
+            }
+            LabeledContent("Disk · \(audio.diskStats.tracks) tracks") {
+                Text(
+                    "\(Double(audio.diskStats.bytes) / 1_048_576, format: .number.precision(.fractionLength(1))) MiB"
+                )
+            }
+            LabeledContent(
+                "Last source",
+                value: audio.cacheSource?.rawValue ?? "—"
+            )
+            Picker("Disk limit", selection: $diskLimitMB) {
+                ForEach([0, 64, 128, 256, 512, 1024], id: \.self) { size in
+                    Text("\(size) MiB").tag(size)
+                }
+            }
+            Button("Clear Memory Cache") { audio.clearMemoryCache() }
+            Button("Clear Disk Cache") { audio.clearDiskCache() }
+            Button("Clear All Caches", role: .destructive) {
+                audio.clearCache()
+            }
+            if let error = audio.cacheError {
+                Text(error).foregroundStyle(.secondary)
+            }
+        }
+        .font(.caption.monospaced())
+        .task { await audio.refreshDiskStats() }
     }
 
     private var generate: some View {

@@ -1,0 +1,130 @@
+{
+    "version": 1,
+    "id": "close",
+    "name": "Close",
+    "size": 128,
+    "layers": [
+        {
+            "id": "EF01CA00-0000-4000-8000-000000000098",
+            "name": "Close",
+            "visible": true,
+            "opacity": 1,
+            "shapes": [
+                {
+                    "id": "EF01CA00-0000-4000-8000-000000000078",
+                    "tool": "polygon",
+                    "points": [
+                        [
+                            9,
+                            15
+                        ],
+                        [
+                            15,
+                            9
+                        ],
+                        [
+                            32,
+                            26
+                        ],
+                        [
+                            49,
+                            9
+                        ],
+                        [
+                            55,
+                            15
+                        ],
+                        [
+                            38,
+                            32
+                        ],
+                        [
+                            55,
+                            49
+                        ],
+                        [
+                            49,
+                            55
+                        ],
+                        [
+                            32,
+                            38
+                        ],
+                        [
+                            15,
+                            55
+                        ],
+                        [
+                            9,
+                            49
+                        ],
+                        [
+                            26,
+                            32
+                        ]
+                    ],
+                    "paint": {
+                        "material": "gold",
+                        "fill": "#F4CC7E",
+                        "end": "#B32138",
+                        "stroke": "#170F1C",
+                        "width": 0.8,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                },
+                {
+                    "id": "EF01CA00-0000-4000-8000-000000000079",
+                    "tool": "polygon",
+                    "points": [
+                        [
+                            32,
+                            27
+                        ],
+                        [
+                            35.75,
+                            32
+                        ],
+                        [
+                            32,
+                            37
+                        ],
+                        [
+                            28.25,
+                            32
+                        ]
+                    ],
+                    "paint": {
+                        "material": "solid",
+                        "fill": "#B32138",
+                        "end": "#B32138",
+                        "stroke": "#170F1C",
+                        "width": 0.8,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                }
+            ]
+        }
+    ]
+}

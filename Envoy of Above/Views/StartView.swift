@@ -14,9 +14,6 @@ struct StartView: View {
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
 
-    @Environment(\.scenePhase)
-    private var scenePhase
-
     // MARK: - Audio Settings
 
     @AppStorage("menuMusicEnabled")
@@ -32,13 +29,12 @@ struct StartView: View {
 
     @State private var revealed = false
     @State private var pulse = false
-    @State private var isVisible = false
     @State private var activeMenu: GameMenu?
+    @State private var showGame = false
 
     private enum GameMenu: Equatable {
 
-        case audio
-
+        case settings
         case engine
     }
 
@@ -52,11 +48,8 @@ struct StartView: View {
     // MARK: - Body
 
     var body: some View {
-
         GeometryReader { geometry in
-
             ZStack {
-
                 Color.black
                     .ignoresSafeArea()
 
@@ -70,65 +63,38 @@ struct StartView: View {
 
                 if let menu = activeMenu {
 
-                    menuOverlay(menu)
-                        .transition(.opacity)
-                        .zIndex(100)
+                    Group {
+
+                        if menu == .settings {
+
+                            SettingsView(onClose: closeMenu)
+
+                        } else {
+
+                            menuOverlay(menu)
+                        }
+                    }
+                    .transition(.opacity)
+                    .zIndex(100)
                 }
             }
         }
         .preferredColorScheme(.dark)
-
         .sheet(
             item: $activeTool,
-            onDismiss: resumeMenuMusic
+            onDismiss: {
+                audio.leaveStudio()
+            }
         ) { tool in
-
             developerDestination(tool)
         }
-
+        .fullScreenCover(isPresented: $showGame) {
+            GameView()
+        }
         .onAppear {
-
-            isVisible = true
-
             reveal()
-            resumeMenuMusic()
-        }
-        .onDisappear {
-
-            isVisible = false
-
-            audio.stop()
-        }
-        .onChange(of: scenePhase) { _, phase in
-
-            switch phase {
-
-            case .active:
-                resumeMenuMusic()
-
-            case .background:
-                audio.stop()
-
-            default:
-                break
-            }
-        }
-        .onChange(of: musicEnabled) { _, _ in
-
-            resumeMenuMusic()
-        }
-        .onChange(of: musicVolume) { _, volume in
-
-            audio.setVolume(
-                Float(min(1, max(0, volume)))
-            )
-        }
-        .onChange(of: musicLook) { _, _ in
-
-            resumeMenuMusic()
         }
         .onChange(of: reduceMotion) { _, reduced in
-
             updatePulse(reduced: reduced)
         }
     }
@@ -166,21 +132,37 @@ struct StartView: View {
                 "ENGINE",
                 symbol: "diamond"
             ) {
-
                 openMenu(.engine)
             }
 
             Spacer()
 
-            gameNavigationButton(
-                "AUDIO",
-                symbol: musicEnabled
-                    ? "speaker.wave.2"
-                    : "speaker.slash"
-            ) {
+            Button {
 
-                openMenu(.audio)
+                openMenu(.settings)
+
+            } label: {
+
+                HStack(spacing: 8) {
+
+                    GameIcon(id: "settings")
+                        .frame(width: 24, height: 24)
+
+                    Text("SETTINGS")
+                        .font(
+                            .system(
+                                size: 10,
+                                weight: .medium,
+                                design: .serif
+                            )
+                        )
+                        .tracking(3)
+                        .foregroundStyle(EnvoyMenuTheme.gold)
+                }
+                .padding(.horizontal, 12)
+                .frame(minHeight: 44)
             }
+            .buttonStyle(EnvoyButtonStyle())
         }
         .opacity(revealed ? 1 : 0)
         .disabled(!revealed)
@@ -284,19 +266,13 @@ struct StartView: View {
 
         switch menu {
 
-        case .audio:
+        case .settings:
 
-            EnvoyAudioMenu(
-                musicEnabled: $musicEnabled,
-                musicVolume: $musicVolume,
-                musicLook: $musicLook,
-                onClose: closeMenu
-            )
+            SettingsView(onClose: closeMenu)
 
         case .engine:
 
             engineMenu
-
         }
     }
 
@@ -622,10 +598,7 @@ struct StartView: View {
     }
 
     private func startGame() {
-
-        // TODO: Navigate to the main game.
-
-        print("Game started")
+        showGame = true
     }
 
     // MARK: - Cinematic Reveal
@@ -674,59 +647,22 @@ struct StartView: View {
         }
     }
 
-    // MARK: - Audio Lifecycle
-
-    private func resumeMenuMusic() {
-
-        guard isVisible else { return }
-
-        guard scenePhase == .active else { return }
-
-        guard activeTool == nil else { return }
-
-        guard musicEnabled else {
-
-            audio.stop()
-            return
-        }
-
-        audio.setVolume(
-            Float(min(1, max(0, musicVolume)))
-        )
-
-        audio.setReverb(12)
-
-        let alreadyActive =
-            audio.currentFusion == nil && audio.currentLook == musicLook
-            && audio.currentSeed == 42 && audio.songBars == 16
-            && audio.loopEnabled && (audio.isPlaying || audio.isRendering)
-
-        guard !alreadyActive else { return }
-
-        audio.start(
-            look: musicLook,
-            seed: 42,
-            bars: 16,
-            loop: true
-        )
-    }
-
-    // MARK: - Developer Tools
-
     private enum DeveloperTool: String,
         CaseIterable,
         Identifiable
     {
-
         case artwork = "Artwork Studio"
+        case icons = "Icon Studio"
         case material = "Material Lab"
         case audio = "Audio Studio"
+        case intelligence = "Intelligence Lab"
 
         var id: String { rawValue }
 
         var symbol: String {
-
             switch self {
+            case .icons:
+                "pencil.and.outline"
 
             case .artwork:
                 "paintpalette"
@@ -736,12 +672,16 @@ struct StartView: View {
 
             case .audio:
                 "waveform"
+
+            case .intelligence:
+                "brain"
             }
         }
 
         var subtitle: String {
-
             switch self {
+            case .icons:
+                "Vector game icons"
 
             case .artwork:
                 "Procedural graphics"
@@ -751,6 +691,9 @@ struct StartView: View {
 
             case .audio:
                 "Procedural sound"
+
+            case .intelligence:
+                "Foundation Models & Tool Calling"
             }
         }
     }
@@ -847,10 +790,11 @@ struct StartView: View {
     private func openDeveloperTool(
         _ tool: DeveloperTool
     ) {
-
         closeMenu()
 
-        audio.stop()
+        if tool == .audio {
+            audio.enterStudio()
+        }
 
         activeTool = tool
     }
@@ -864,6 +808,9 @@ struct StartView: View {
 
         switch tool {
 
+        case .icons:
+            IconStudio()
+
         case .artwork:
             EnvoyOfAboveStudio()
 
@@ -872,6 +819,17 @@ struct StartView: View {
 
         case .audio:
             EnvoyAudioStudio()
+
+        case .intelligence:
+            if #available(iOS 26.0, *) {
+                CrownPrinceView()
+            } else {
+                ContentUnavailableView(
+                    "Intelligence unavailable",
+                    systemImage: "brain",
+                    description: Text("Requires iOS 26 or newer.")
+                )
+            }
         }
     }
 

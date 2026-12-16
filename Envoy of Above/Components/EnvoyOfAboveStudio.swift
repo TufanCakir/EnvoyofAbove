@@ -26,6 +26,7 @@ struct EnvoyOfAboveStudio: View {
     @State private var artworkURL: URL?
     @State private var isExporting = false
 
+    @State private var showPrince = false
     @State private var showError = false
     @State private var errorMessage = ""
 
@@ -84,6 +85,9 @@ struct EnvoyOfAboveStudio: View {
         }
         .onChange(of: renderMode) { _, _ in
             artworkURL = nil
+        }
+        .sheet(isPresented: $showPrince) {
+            PrinceStudioPreview()
         }
         .alert("Export failed", isPresented: $showError) {
             Button("OK", role: .cancel) {}
@@ -240,6 +244,13 @@ struct EnvoyOfAboveStudio: View {
 
                 dismiss()
             }
+
+            Spacer()
+
+            Button("Kronprinz") {
+                showPrince = true
+            }
+            .foregroundStyle(gold)
 
             Spacer()
 

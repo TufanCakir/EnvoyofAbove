@@ -72,21 +72,19 @@ struct EnvoyLogoPreview: View {
         size: CGSize
     ) -> some View {
 
-        ScrollView {
+        let previewHeight =
+            size.width.isFinite
+            ? max(1, min(size.width - 32, 420))
+            : 1
 
+        return ScrollView {
             VStack(spacing: 20) {
-
                 navigation
 
                 engineHeader
 
                 artworkPreview
-                    .frame(
-                        height: min(
-                            size.width - 32,
-                            420
-                        )
-                    )
+                    .frame(height: previewHeight)
 
                 controlPanel
 
@@ -136,10 +134,9 @@ struct EnvoyLogoPreview: View {
                 .scrollBounceBehavior(.basedOnSize)
                 .scrollIndicators(.hidden)
                 .frame(
-                    width: min(
-                        size.width * 0.44,
-                        420
-                    )
+                    width: size.width.isFinite
+                        ? max(1, min(size.width * 0.44, 420))
+                        : 1
                 )
             }
         }
@@ -208,14 +205,13 @@ struct EnvoyLogoPreview: View {
     private var artworkPreview: some View {
 
         GeometryReader { geometry in
+            let width = geometry.size.width
+            let height = geometry.size.height
 
-            let side = max(
-                1,
-                min(
-                    geometry.size.width - 24,
-                    geometry.size.height - 100
-                )
-            )
+            let side =
+                width.isFinite && height.isFinite
+                ? max(1, min(width - 24, height - 100))
+                : 1
 
             ZStack {
 
