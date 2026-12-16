@@ -1,0 +1,43 @@
+//
+//  PNGDocument.swift
+//  Envoy of Above
+//
+//  Created by Tufan Cakir on 15.12.26.
+//
+
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct PNGDocument: FileDocument {
+
+    static var readableContentTypes: [UTType] {
+        [.png]
+    }
+
+    var data: Data
+
+    init(data: Data) {
+        self.data = data
+    }
+
+    init(configuration: ReadConfiguration) throws {
+
+        guard
+            let data =
+                configuration.file.regularFileContents
+        else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+
+        self.data = data
+    }
+
+    func fileWrapper(
+        configuration: WriteConfiguration
+    ) throws -> FileWrapper {
+
+        FileWrapper(
+            regularFileWithContents: data
+        )
+    }
+}

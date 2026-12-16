@@ -11,7 +11,7 @@ import SwiftUI
 struct Envoy_of_AboveApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            StartView()
         }
     }
 }
