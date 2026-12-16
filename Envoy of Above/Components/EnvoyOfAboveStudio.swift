@@ -23,11 +23,7 @@ struct EnvoyOfAboveStudio: View {
     @State private var selectedPanel: StudioPanel = .canvas
     @State private var effectPanel: EffectPanel = .grade
     @State private var renderMode: ArtworkRenderMode = .artwork
-
-    @State private var exportDocument: PNGDocument?
-    @State private var exportFilename = "EOA-Artwork"
-
-    @State private var showExporter = false
+    @State private var artworkURL: URL?
     @State private var isExporting = false
 
     @State private var showError = false
@@ -69,19 +65,13 @@ struct EnvoyOfAboveStudio: View {
     // MARK: - Body
 
     var body: some View {
-
         GeometryReader { geometry in
-
             ZStack {
-
                 EnvoyStudioBackground()
 
                 if geometry.size.width > geometry.size.height {
-
                     landscapeLayout(size: geometry.size)
-
                 } else {
-
                     portraitLayout(size: geometry.size)
                 }
             }
@@ -89,28 +79,58 @@ struct EnvoyOfAboveStudio: View {
         .foregroundStyle(Color.envoyTextPrimary)
         .preferredColorScheme(.dark)
         .tint(gold)
-        .fileExporter(
-            isPresented: $showExporter,
-            document: exportDocument,
-            contentType: .png,
-            defaultFilename: exportFilename
-        ) { result in
-
-            exportDocument = nil
-
-            if case .failure(let error) = result {
-
-                errorMessage = error.localizedDescription
-                showError = true
-            }
+        .onChange(of: configuration) { _, _ in
+            artworkURL = nil
+        }
+        .onChange(of: renderMode) { _, _ in
+            artworkURL = nil
         }
         .alert("Export failed", isPresented: $showError) {
-
             Button("OK", role: .cancel) {}
-
         } message: {
-
             Text(errorMessage)
+        }
+    }
+
+    // MARK: - Share Artwork
+
+    private var shareButton: some View {
+        VStack(spacing: 8) {
+            if isExporting {
+                ProgressView()
+                    .tint(gold)
+
+                Text("SYNTHESIZING ARTWORK")
+                    .font(.system(size: 9))
+                    .tracking(3)
+                    .foregroundStyle(gold)
+
+            } else if let artworkURL {
+                ShareLink(item: artworkURL) {
+                    Label(
+                        "SHARE ARTWORK",
+                        systemImage: "square.and.arrow.up"
+                    )
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(EnvoyMenuButtonStyle())
+
+            } else {
+                Button {
+                    editingText = false
+
+                    Task {
+                        await prepareArtwork()
+                    }
+                } label: {
+                    Label(
+                        "GENERATE PNG",
+                        systemImage: "photo"
+                    )
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(EnvoyMenuButtonStyle())
+            }
         }
     }
 
@@ -152,7 +172,7 @@ struct EnvoyOfAboveStudio: View {
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
 
-            exportButton
+            shareButton
         }
         .padding(16)
     }
@@ -194,7 +214,7 @@ struct EnvoyOfAboveStudio: View {
                     .scrollIndicators(.hidden)
                     .scrollDismissesKeyboard(.interactively)
 
-                    exportButton
+                    shareButton
                 }
                 .frame(
                     width: min(
@@ -1256,8 +1276,6 @@ struct EnvoyOfAboveStudio: View {
         }
     }
 
-    // MARK: - Arrow Button
-
     // MARK: - Section Components
 
     private func sectionHeader(
@@ -1321,66 +1339,16 @@ struct EnvoyOfAboveStudio: View {
         }
     }
 
-    // MARK: - Export
+    // MARK: - Prepare Artwork
 
-    private var exportButton: some View {
+    private func prepareArtwork() async {
 
-        VStack(spacing: 8) {
-
-            if isExporting {
-
-                ProgressView()
-                    .tint(gold)
-
-                Text("SYNTHESIZING ARTWORK")
-                    .font(.system(size: 9))
-                    .tracking(3)
-                    .foregroundStyle(gold)
-            }
-
-            Button {
-
-                editingText = false
-
-                Task {
-
-                    await exportArtwork()
-                }
-
-            } label: {
-
-                HStack(spacing: 8) {
-
-                    Image(
-                        systemName: "square.and.arrow.up"
-                    )
-
-                    Text(
-                        isExporting
-                            ? "RENDERING"
-                            : "EXPORT PNG"
-                    )
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(EnvoyMenuButtonStyle())
-            .disabled(isExporting || showExporter)
-        }
-    }
-
-    private func exportArtwork() async {
-
-        guard !isExporting,
-            !showExporter
-        else {
-
-            return
-        }
+        guard !isExporting else { return }
 
         isExporting = true
+        artworkURL = nil
 
         defer {
-
             isExporting = false
         }
 
@@ -1391,17 +1359,34 @@ struct EnvoyOfAboveStudio: View {
 
             let data = try await MetalArtworkRenderer.shared.png(config)
 
-            exportFilename =
-                "EOA-\(config.preset.rawValue)-\(mode.rawValue)-\(config.seed)"
+            let directory = FileManager.default
+                .temporaryDirectory
+                .appendingPathComponent(
+                    UUID().uuidString,
+                    isDirectory: true
+                )
 
-            exportDocument = PNGDocument(data: data)
+            try FileManager.default.createDirectory(
+                at: directory,
+                withIntermediateDirectories: true
+            )
 
-            showExporter = true
+            let filename =
+                "EOA-\(config.preset.rawValue)-\(mode.rawValue)-\(config.seed).png"
+
+            let url = directory.appendingPathComponent(filename)
+
+            try data.write(to: url, options: .atomic)
+
+            guard config == snapshot, mode == renderMode else {
+                return
+            }
+
+            artworkURL = url
 
         } catch {
 
             errorMessage = error.localizedDescription
-
             showError = true
         }
     }
