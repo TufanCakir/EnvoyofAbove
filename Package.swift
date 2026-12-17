@@ -21,8 +21,8 @@ let package = Package(
                           "StudioPanel.swift",
                           "VectorIcon.swift",
                           "VectorIconRenderer.swift"],
-                sources: ["GameJSON.swift", "GameMusic.swift", "CardDefinition.swift",
-                          "LevelDefinition.swift", "DungeonEncounters.swift", "AttackDefinition.swift"]),
+                sources: ["GameJSON.swift", "Campaign.swift", "PlayerArtwork.swift", "GameMusic.swift", "CardDefinition.swift",
+                          "LevelDefinition.swift", "DungeonEncounters.swift", "BossProfile.swift", "AttackDefinition.swift"]),
         .testTarget(
             name: "EnvoyAudioTests",
             dependencies: ["EnvoyAudioCore"],

@@ -1,0 +1,165 @@
+[
+    {
+        "version": 1,
+        "id": "divine_protection",
+        "name": "Divine Protection",
+        "iconID": "card",
+        "rarity": "rare",
+        "description": "Protects the Envoy from incoming attacks.",
+        "effect": {
+            "type": "defenseMultiplier",
+            "value": 2,
+            "duration": 20
+        },
+        "cost": {
+            "hellfireWounds": 1
+        },
+        "blessable": true,
+        "consumable": true
+    },
+    {
+        "version": 1,
+        "id": "infernal_wrath",
+        "name": "Infernal Wrath",
+        "iconID": "card",
+        "rarity": "legendary",
+        "description": "Unleashes the wrath of Hell.",
+        "effect": {
+            "type": "damageMultiplier",
+            "value": 2.5,
+            "duration": 15
+        },
+        "cost": {
+            "hellfireWounds": 1
+        },
+        "blessable": true,
+        "consumable": true
+    },
+    {
+        "version": 1,
+        "id": "soul_recovery",
+        "name": "Soul Recovery",
+        "iconID": "health",
+        "rarity": "epic",
+        "description": "Restores the vitality of the Envoy.",
+        "effect": {
+            "type": "heal",
+            "value": 50,
+            "duration": 0
+        },
+        "cost": {
+            "hellfireWounds": 1
+        },
+        "blessable": true,
+        "consumable": true
+    },
+    {
+        "version": 1,
+        "id": "breath",
+        "name": "Atem der Tiefe",
+        "iconID": "energy",
+        "rarity": "rare",
+        "description": "Füllt deine Energie sofort auf.",
+        "effect": {
+            "type": "restoreEnergy",
+            "value": 60,
+            "duration": 0
+        },
+        "cost": {
+            "hellfireWounds": 1
+        },
+        "blessable": true,
+        "consumable": true
+    },
+    {
+        "version": 1,
+        "id": "wind",
+        "name": "Ascheschritt",
+        "iconID": "dodge",
+        "rarity": "rare",
+        "description": "Du läufst schneller durch die Schatten.",
+        "effect": {
+            "type": "movementSpeedMultiplier",
+            "value": 1.65,
+            "duration": 9
+        },
+        "cost": {
+            "hellfireWounds": 1
+        },
+        "blessable": true,
+        "consumable": true
+    },
+    {
+        "version": 1,
+        "id": "veil",
+        "name": "Schleier der Stille",
+        "iconID": "defense",
+        "rarity": "rare",
+        "description": "Gegnerische Treffer gehen durch dich hindurch.",
+        "effect": {
+            "type": "invulnerability",
+            "value": 1,
+            "duration": 4
+        },
+        "cost": {
+            "hellfireWounds": 1
+        },
+        "blessable": true,
+        "consumable": true
+    },
+    {
+        "version": 1,
+        "id": "blood",
+        "name": "Blutzoll",
+        "iconID": "health",
+        "rarity": "rare",
+        "description": "Ein Viertel des verursachten Schadens heilt dich.",
+        "effect": {
+            "type": "drain",
+            "value": 0.25,
+            "duration": 10
+        },
+        "cost": {
+            "hellfireWounds": 1
+        },
+        "blessable": true,
+        "consumable": true
+    },
+    {
+        "version": 1,
+        "id": "frost",
+        "name": "Eisgelübde",
+        "iconID": "magic",
+        "rarity": "rare",
+        "description": "Hält alle Gegner und ihre Angriffe kurz an.",
+        "effect": {
+            "type": "freeze",
+            "value": 1,
+            "duration": 4
+        },
+        "cost": {
+            "hellfireWounds": 1
+        },
+        "blessable": true,
+        "consumable": true
+    },
+    {
+        "version": 1,
+        "id": "nova",
+        "name": "Sonnenbruch",
+        "iconID": "sigil",
+        "rarity": "rare",
+        "description":
+            "Trifft Gegner in Sichtweite im Umkreis von drei Feldern.",
+        "effect": {
+            "type": "nova",
+            "value": 85,
+            "duration": 0
+        },
+        "cost": {
+            "hellfireWounds": 1
+        },
+        "blessable": true,
+        "consumable": true
+    }
+]

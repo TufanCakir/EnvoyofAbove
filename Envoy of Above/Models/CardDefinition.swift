@@ -27,7 +27,7 @@ nonisolated enum CardEffectType:
     case heal
     case restoreEnergy
     case movementSpeedMultiplier
-    case invulnerability
+    case invulnerability, drain, freeze, nova
 }
 
 nonisolated struct CardEffect: Codable, Sendable {
@@ -46,6 +46,9 @@ nonisolated struct CardEffect: Codable, Sendable {
         case .defenseMultiplier:
             "Defense ×\(value.formatted())"
 
+        case .drain: "Lebensraub \(value.formatted(.percent))"
+        case .freeze: "Zeitstillstand"
+        case .nova: "Flächenschaden \(value.formatted())"
         case .heal:
             "Restore \(value.formatted()) HP"
 

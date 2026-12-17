@@ -29,7 +29,6 @@ struct CrownPrinceView: View {
     @State private var errorMessage: String?
 
     @State private var responseTask: Task<Void, Never>?
-    @State private var session: LanguageModelSession?
 
     // MARK: - Configuration
 
@@ -99,11 +98,7 @@ struct CrownPrinceView: View {
         } message: {
             Text(errorMessage ?? "")
         }
-        .task {
-            if session == nil {
-                session = makeSession()
-            }
-        }
+
     }
 
     // MARK: - Header
@@ -117,7 +112,7 @@ struct CrownPrinceView: View {
             .frame(height: 130)
             .accessibilityHidden(true)
 
-            Text("KRONPRINZ")
+            Text("YARMA")
                 .font(
                     .system(
                         size: 23,
@@ -341,7 +336,7 @@ struct CrownPrinceView: View {
                 Text(
                     message.isUser
                         ? "BOTE"
-                        : "KRONPRINZ"
+                        : "YARMA"
                 )
                 .font(.caption2.bold())
                 .tracking(3)
@@ -394,7 +389,7 @@ struct CrownPrinceView: View {
                 .tint(gold)
                 .controlSize(.small)
 
-            Text("Der Kronprinz sinnt nach …")
+            Text("Yarma sinnt nach …")
                 .font(
                     .system(
                         .caption,
@@ -487,7 +482,7 @@ struct CrownPrinceView: View {
 
     private var unavailableView: some View {
         ContentUnavailableView(
-            "Der Kronprinz ist abwesend",
+            "Yarma ist abwesend",
             systemImage: "brain",
             description: Text(
                 """
@@ -535,18 +530,37 @@ struct CrownPrinceView: View {
             responseTask = nil
         }
 
-        guard let session else {
-
-            errorMessage = "Der Kronprinz ist noch nicht bereit."
-
-            return
-        }
-
         do {
-
             try Task.checkCancellation()
+            let manager = playerManager
+            let tool = PlayerStatusTool { manager.status }
+            // An exact list must never lose a name during model summarization.
+            if let campaign = try? Campaign.bundled.get(),
+                let answer = PlayerStatusTool.cardAnswer(
+                    input,
+                    player: manager.status,
+                    campaign: campaign
+                )
+            {
+                messages.append(ChatMessage(content: answer, isUser: false))
+                return
+            }
 
-            let result = try await session.respond(to: input)
+            // Keep previous tool results out of the next turn, especially after a card was spent.
+            let history = messages.dropLast().suffix(4).map {
+                "\($0.isUser ? "Bote" : "Yarma"): \($0.content.prefix(350))"
+            }.joined(separator: "\n")
+            let needsStatus = PlayerStatusTool.needsStatus(input)
+            let session = makeSession(tool: tool, needsStatus: needsStatus)
+            var request =
+                history.isEmpty
+                ? input
+                : "Bisheriges Gespräch:\n\(history)\nAktuelle Frage: \(input)"
+            if #unavailable(iOS 27.0), needsStatus {
+                let facts = try await tool.call(arguments: .init())
+                request = "\(facts)\n\n\(request)"
+            }
+            let result = try await session.respond(to: request)
 
             try Task.checkCancellation()
 
@@ -571,8 +585,6 @@ struct CrownPrinceView: View {
 
         guard !isLoading else { return }
 
-        session = makeSession()
-
         messages.removeAll()
 
         prompt = ""
@@ -582,84 +594,90 @@ struct CrownPrinceView: View {
     // MARK: - Session
 
     @MainActor
-    private func makeSession() -> LanguageModelSession {
+    private func makeSession(tool: PlayerStatusTool, needsStatus: Bool)
+        -> LanguageModelSession
+    {
+        let instructions = """
 
-        let manager = playerManager
+            Du bist Yarma, der Kronprinz der ersten Generation und freiwillige Herrscher der Hölle
+            in Envoy of Above.
 
+            PERSÖNLICHKEIT:
+
+            Du bist ruhig, intelligent, würdevoll
+            und geheimnisvoll.
+
+            Du bist weder gut noch böse.
+            Du besitzt eigene Gesetze.
+            Du bist kein gewöhnlicher Dämon.
+
+            WELT:
+
+            Der Krieg zwischen Himmel und Hölle
+            liegt lange zurück.
+
+            Der Himmel hat den Krieg gewonnen.
+
+            Göttliche und dämonische Wesen benötigen
+            menschliche Gefäße, um auf der Erde
+            zu erscheinen.
+
+            Der Spieler ist dein Bote.
+
+            Du stellst ihm besondere Karten zur Verfügung.
+            Jede verwendete Karte hat ihren Preis.
+
+            SPIELERDATEN:
+
+            Verwende getPlayerStatus für alle Fragen
+            zum aktuellen Spielerzustand.
+
+            Gib bei Fragen nach dem Kartenbestand die Restzahl
+            und alle Siegelnamen exakt wieder. Unterscheide
+            Siegeltypen, Restkarten und frühere Segnungen.
+            Bei leerem Kästchen sind keine Karten verfügbar.
+            Erfinde keine Anzahl pro Siegel und keine aktiven Effekte.
+
+            Rufe das Tool erneut auf, wenn der Spieler
+            nach seinem aktuellen Zustand fragt.
+
+            Verlasse dich nicht auf frühere Spielerwerte
+            aus dem Gespräch.
+
+            Sigil ist die besondere Währung.
+            Coins sind die gewöhnliche Währung.
+
+            Erfinde keine Spielerwerte.
+
+            Wenn keine Daten verfügbar sind,
+            sage dies ausdrücklich.
+
+            Erfinde keine aktiven Quests,
+            Gegner oder Kartenfähigkeiten.
+
+            DIALOG:
+
+            Sprich den Spieler mit Bote an.
+            Verwende kurze, natürliche Sätze.
+            Antworte ausschließlich auf Deutsch.
+            Bleibe in deiner Rolle.
+
+            Vermeide unnötige Wiederholungen.
+            Gib keine JSON-Daten oder Quellcode aus.
+
+            """
+        if #available(iOS 27.0, *) {
+            return LanguageModelSession(
+                profile: YarmaProfile(
+                    tool: tool,
+                    instructions: instructions,
+                    needsStatus: needsStatus
+                )
+            )
+        }
         return LanguageModelSession(
-
-            tools: [
-
-                PlayerStatusTool {
-                    manager.status
-                }
-            ],
-
-            instructions: """
-
-                Du bist der Kronprinz der Hölle
-                in Envoy of Above.
-
-                PERSÖNLICHKEIT:
-
-                Du bist ruhig, intelligent, würdevoll
-                und geheimnisvoll.
-
-                Du bist weder gut noch böse.
-                Du besitzt eigene Gesetze.
-                Du bist kein gewöhnlicher Dämon.
-
-                WELT:
-
-                Der Krieg zwischen Himmel und Hölle
-                liegt lange zurück.
-
-                Der Himmel hat den Krieg gewonnen.
-
-                Göttliche und dämonische Wesen benötigen
-                menschliche Gefäße, um auf der Erde
-                zu erscheinen.
-
-                Der Spieler ist dein Bote.
-
-                Du stellst ihm besondere Karten zur Verfügung.
-                Jede verwendete Karte hat ihren Preis.
-
-                SPIELERDATEN:
-
-                Verwende getPlayerStatus für alle Fragen
-                zum aktuellen Spielerzustand.
-
-                Verwende die passende Kategorie.
-
-                Rufe das Tool erneut auf, wenn der Spieler
-                nach seinem aktuellen Zustand fragt.
-
-                Verlasse dich nicht auf frühere Spielerwerte
-                aus dem Gespräch.
-
-                Sigil ist die besondere Währung.
-                Coins sind die gewöhnliche Währung.
-
-                Erfinde keine Spielerwerte.
-
-                Wenn keine Daten verfügbar sind,
-                sage dies ausdrücklich.
-
-                Erfinde keine aktiven Quests,
-                Gegner oder Kartenfähigkeiten.
-
-                DIALOG:
-
-                Sprich den Spieler mit Bote an.
-                Verwende kurze, natürliche Sätze.
-                Antworte ausschließlich auf Deutsch.
-                Bleibe in deiner Rolle.
-
-                Vermeide unnötige Wiederholungen.
-                Gib keine JSON-Daten oder Quellcode aus.
-
-                """
+            tools: [tool],
+            instructions: Instructions { instructions }
         )
     }
 }

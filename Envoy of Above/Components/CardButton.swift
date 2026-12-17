@@ -38,7 +38,8 @@ struct CardButton: View {
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(.black)
                     .frame(minWidth: 22, minHeight: 22)
-                    .background(gold, in: Circle())
+                    .padding(.horizontal, 4)
+                    .background(gold, in: Capsule())
             }
         }
         .buttonStyle(GameControlButtonStyle())

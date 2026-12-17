@@ -1,4 +1,3 @@
-
 //
 //  StartView.swift
 //  Envoy of Above
@@ -44,10 +43,8 @@ struct StartView: View {
     }
 
     private var isTitleActive: Bool {
-        scenePhase == .active &&
-        activeMenu == nil &&
-        activeTool == nil &&
-        !showGame
+        scenePhase == .active && activeMenu == nil && activeTool == nil
+            && !showGame
     }
 
     // MARK: - Body
@@ -80,7 +77,7 @@ struct StartView: View {
             developerDestination(tool)
         }
         .fullScreenCover(isPresented: $showGame) {
-            GameView()
+            CharacterRoster()
         }
         .onAppear(perform: reveal)
     }
@@ -115,12 +112,12 @@ struct StartView: View {
         HStack(spacing: 16) {
 
             #if DEBUG
-            navigationButton(
-                title: "ENGINE",
-                symbol: "diamond"
-            ) {
-                openMenu(.engine)
-            }
+                navigationButton(
+                    title: "ENGINE",
+                    symbol: "diamond"
+                ) {
+                    openMenu(.engine)
+                }
             #endif
 
             Spacer(minLength: 0)
@@ -183,7 +180,7 @@ struct StartView: View {
                 colors: [
                     .clear,
                     .black.opacity(0.25),
-                    .black.opacity(0.85)
+                    .black.opacity(0.85),
                 ],
                 center: .center,
                 startRadius: 40,
@@ -207,7 +204,7 @@ struct StartView: View {
                     .init(
                         color: .black.opacity(0.95),
                         location: 1
-                    )
+                    ),
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -349,7 +346,7 @@ struct StartView: View {
                     colors: [
                         .clear,
                         EnvoyMenuTheme.gold.opacity(0.6),
-                        .clear
+                        .clear,
                     ],
                     startPoint: .leading,
                     endPoint: .trailing
@@ -418,8 +415,8 @@ struct StartView: View {
 
         withAnimation(
             reduceMotion
-            ? nil
-            : .easeOut(duration: 1.2)
+                ? nil
+                : .easeOut(duration: 1.2)
         ) {
             revealed = true
         }
@@ -430,8 +427,8 @@ struct StartView: View {
     private func openMenu(_ menu: GameMenu) {
         withAnimation(
             reduceMotion
-            ? nil
-            : .easeInOut(duration: 0.22)
+                ? nil
+                : .easeInOut(duration: 0.22)
         ) {
             activeMenu = menu
         }
@@ -440,8 +437,8 @@ struct StartView: View {
     private func closeMenu() {
         withAnimation(
             reduceMotion
-            ? nil
-            : .easeInOut(duration: 0.22)
+                ? nil
+                : .easeInOut(duration: 0.22)
         ) {
             activeMenu = nil
         }
@@ -503,10 +500,10 @@ struct StartView: View {
         case audio = "Soundtrack"
 
         #if DEBUG
-        case artwork = "Artwork Studio"
-        case icons = "Icon Studio"
-        case material = "Material Lab"
-        case intelligence = "Intelligence Lab"
+            case artwork = "Artwork Studio"
+            case icons = "Icon Studio"
+            case material = "Material Lab"
+            case intelligence = "Intelligence Lab"
         #endif
 
         var id: String { rawValue }
@@ -517,14 +514,14 @@ struct StartView: View {
                 "waveform"
 
             #if DEBUG
-            case .artwork:
-                "paintpalette"
-            case .icons:
-                "pencil.and.outline"
-            case .material:
-                "flame"
-            case .intelligence:
-                "brain"
+                case .artwork:
+                    "paintpalette"
+                case .icons:
+                    "pencil.and.outline"
+                case .material:
+                    "flame"
+                case .intelligence:
+                    "brain"
             #endif
             }
         }
@@ -535,14 +532,14 @@ struct StartView: View {
                 "Original game soundtrack"
 
             #if DEBUG
-            case .artwork:
-                "Procedural graphics"
-            case .icons:
-                "Vector game icons"
-            case .material:
-                "Material synthesis"
-            case .intelligence:
-                "Foundation Models & Tool Calling"
+                case .artwork:
+                    "Procedural graphics"
+                case .icons:
+                    "Vector game icons"
+                case .material:
+                    "Material synthesis"
+                case .intelligence:
+                    "Foundation Models & Tool Calling"
             #endif
             }
         }
@@ -636,27 +633,27 @@ struct StartView: View {
             MusicView(music: music)
 
         #if DEBUG
-        case .icons:
-            IconStudio()
+            case .icons:
+                IconStudio()
 
-        case .artwork:
-            EnvoyOfAboveStudio()
+            case .artwork:
+                EnvoyOfAboveStudio()
 
-        case .material:
-            EnvoyLogoPreview()
+            case .material:
+                EnvoyLogoPreview()
 
-        case .intelligence:
-            if #available(iOS 26.0, *) {
-                CrownPrinceView()
-            } else {
-                ContentUnavailableView(
-                    "Intelligence unavailable",
-                    systemImage: "brain",
-                    description: Text(
-                        "Requires iOS 26 or newer."
+            case .intelligence:
+                if #available(iOS 26.0, *) {
+                    CrownPrinceView()
+                } else {
+                    ContentUnavailableView(
+                        "Intelligence unavailable",
+                        systemImage: "brain",
+                        description: Text(
+                            "Requires iOS 26 or newer."
+                        )
                     )
-                )
-            }
+                }
         #endif
         }
     }

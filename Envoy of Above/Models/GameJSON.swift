@@ -20,12 +20,13 @@ nonisolated enum GameJSON: String, CaseIterable, Sendable {
 
     // MARK: - Abilities
 
-    case divineProtection = "divine_protection"
-    case infernalWrath = "infernal_wrath"
-    case soulRecovery = "soul_recovery"
+    case cards
+    case ashHall = "ash_hall"
 
     // MARK: - Player
 
+    case player
+    case characters, story, tutorial, pact
     case health
     case energy
     case experience
@@ -111,21 +112,20 @@ nonisolated enum GameJSON: String, CaseIterable, Sendable {
     }
 
     static func loadCards(bundle: Bundle = .main) throws -> [CardDefinition] {
-        try [GameJSON.divineProtection, .infernalWrath, .soulRecovery].map {
-            resource in
-            let card = try resource.decode(CardDefinition.self, bundle: bundle)
-            guard card.version == 1, card.id == resource.rawValue,
-                !card.name.isEmpty,
-                card.effect.value >= 0, card.effect.duration >= 0,
-                card.cost.hellfireWounds >= 0
-            else {
-                throw ResourceError.invalid(
-                    resource.filename,
-                    CocoaError(.fileReadCorruptFile)
-                )
-            }
-            return card
+        let deck = try cards.decode([CardDefinition].self, bundle: bundle)
+        guard !deck.isEmpty, Set(deck.map(\.id)).count == deck.count,
+            deck.allSatisfy({ card in
+                card.version == 1 && !card.id.isEmpty && !card.name.isEmpty
+                    && card.effect.value > 0 && card.effect.duration >= 0
+                    && card.cost.hellfireWounds == 1
+            })
+        else {
+            throw ResourceError.invalid(
+                cards.filename,
+                CocoaError(.fileReadCorruptFile)
+            )
         }
+        return deck
     }
 
     // MARK: - Availability

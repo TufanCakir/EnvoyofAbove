@@ -5,19 +5,25 @@
             "name": "Ember Chest",
             "color": "#F8B54D",
             "coins": 25,
-            "sigils": 1
+            "sigils": 1,
+            "food": 1,
+            "water": 1
         },
         {
             "name": "Moon Reliquary",
             "color": "#7CE2FF",
             "coins": 12,
-            "sigils": 4
+            "sigils": 4,
+            "food": 0,
+            "water": 2
         },
         {
             "name": "Royal Coffer",
             "color": "#E5A4FF",
             "coins": 60,
-            "sigils": 2
+            "sigils": 2,
+            "food": 2,
+            "water": 2
         }
     ]
 }

@@ -22,7 +22,93 @@ final class CombatManager {
 
     private(set) var energy: Double = 100
 
-    let maxEnergy: Double = 100
+    private(set) var maxEnergy: Double = 100
+    private(set) var maxHealth: CGFloat = 100
+    private(set) var damageBonus = 0.0
+    @ObservationIgnored private var invulnerability = 0.0
+
+    private var fighter: Fighter?
+    private var pact: PactRules?
+    private var effects: [CardEffectType: (value: Double, remaining: Double)] =
+        [:]
+    private(set) var summonCooldown = 0.0
+    private(set) var wounds = 0
+    private(set) var burnSeconds = 0
+    private(set) var blessing = false
+    @ObservationIgnored private var burnTimer = 0.0
+    private var blessingTime = 0.0
+
+    var frozen: Bool { effects[.freeze] != nil }
+    var lifeSteal: Double { effects[.drain]?.value ?? 0 }
+    var damageFactor: Double {
+        (fighter?.damage ?? 1) * (effects[.damageMultiplier]?.value ?? 1)
+    }
+
+    var speedFactor: Double {
+        (fighter?.speed ?? 1) * (effects[.movementSpeedMultiplier]?.value ?? 1)
+    }
+
+    func configure(_ fighter: Fighter, pact: PactRules) {
+        self.fighter = fighter
+        self.pact = pact
+    }
+
+    func setWounds(_ count: Int) {
+        if wounds == 0 && count > 0 { burnTimer = pact?.graceSeconds ?? 0 }
+        wounds = count
+        burnSeconds = count == 0 ? 0 : Int(ceil(burnTimer))
+    }
+
+    func summon() {
+        guard let skill = fighter?.summon, summonCooldown == 0, health > 0
+        else { return }
+        activate(
+            CardEffect(
+                type: skill.type,
+                value: skill.value,
+                duration: skill.duration
+            ),
+            blessed: false
+        )
+        summonCooldown = skill.cooldown
+    }
+
+    func activate(_ effect: CardEffect, blessed: Bool) {
+        let factor = blessed ? (pact?.blessingMultiplier ?? 1) : 1
+        let strength = effect.value * factor
+        blessing = blessed
+        blessingTime = blessed ? 4 : 0
+        switch effect.type {
+        case .freeze: effects[.freeze] = (1, effect.duration * factor)
+        case .nova: break  // Applied to visible targets by the scene.
+        case .heal: health = min(maxHealth, health + strength)
+        case .restoreEnergy: restoreEnergy(strength)
+        case .invulnerability:
+            invulnerability = max(invulnerability, effect.duration * factor)
+        default: effects[effect.type] = (strength, effect.duration)
+        }
+    }
+
+    func applyProgress(_ status: PlayerStatus) {
+        let baseline = PlayerStatus()
+        damageBonus = Double(max(0, status.damage - baseline.damage))
+        let newHealth = CGFloat(status.maxHealth)
+        health = min(newHealth, health + max(0, newHealth - maxHealth))
+        maxHealth = newHealth
+        let newEnergy = Double(status.maxEnergy)
+        energy = min(newEnergy, energy + max(0, newEnergy - maxEnergy))
+        maxEnergy = newEnergy
+    }
+
+    func takeDamage(_ amount: Double) -> Bool {
+        guard health > 0, invulnerability <= 0, amount > 0 else { return false }
+        health = max(
+            0,
+            health - amount / max(1, effects[.defenseMultiplier]?.value ?? 1)
+        )
+        invulnerability = 1.5
+        return true
+    }
 
     private(set) var attacks: [AttackDefinition] = []
 
@@ -78,7 +164,8 @@ final class CombatManager {
             return false
         }
 
-        return energy >= attack.energyCost && cooldownRemaining(for: id) <= 0
+        return health > 0 && energy >= attack.energyCost
+            && cooldownRemaining(for: id) <= 0
             && recoveryRemaining <= 0
     }
 
@@ -144,6 +231,28 @@ final class CombatManager {
             return
         }
 
+        if summonCooldown > 0 {
+            summonCooldown = max(0, summonCooldown - deltaTime)
+        }
+        if blessingTime > 0 {
+            blessingTime -= deltaTime
+            if blessingTime <= 0 { blessing = false }
+        }
+        for (type, effect) in effects {
+            let time = effect.remaining - deltaTime
+            effects[type] = time > 0 ? (effect.value, time) : nil
+        }
+        // Hellfire is a pact cost. Armor and the hit cooldown cannot absorb it.
+        if wounds > 0, let pact, health > 0 {
+            burnTimer -= deltaTime
+            if burnTimer <= 0 {
+                health = max(0, health - pact.damagePerWound * Double(wounds))
+                burnTimer = pact.tickSeconds
+            }
+            let seconds = Int(ceil(burnTimer))
+            if seconds != burnSeconds { burnSeconds = seconds }
+        }
+        invulnerability = max(0, invulnerability - deltaTime)
         if energy < maxEnergy {
 
             energy = min(
@@ -190,7 +299,16 @@ final class CombatManager {
 
     func reset() {
 
-        health = 100
+        health = maxHealth
+        if wounds > 0 {
+            burnTimer = pact?.graceSeconds ?? 0
+            burnSeconds = Int(ceil(burnTimer))
+        }
+        invulnerability = 0
+        effects.removeAll()
+        summonCooldown = 0
+        blessing = false
+        blessingTime = 0
         interaction = nil
         objective = ""
         direction = ""

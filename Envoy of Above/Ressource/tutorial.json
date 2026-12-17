@@ -1,0 +1,32 @@
+[
+    {
+        "speaker": "Yarma",
+        "text":
+            "Links bewegst du dich. Rechts greifst du an. Der schwere Schlag kostet Energie. Dein Botezeichen zeigt dir den Weg zum Boss."
+    },
+    {
+        "speaker": "Yarma",
+        "text":
+            "Die leuchtende Fläche verrät, wo der Boss zuschlägt. Verlass sie, bevor sie verschwindet. Nach seinem Tod öffnet sich der goldene Ausgang."
+    },
+    {
+        "speaker": "Yarma",
+        "text":
+            "Öffne das Kästchen über das Kartensymbol. Du wählst das Siegel und schluckst es. Vielleicht segne ich es. Vielleicht auch nicht."
+    },
+    {
+        "speaker": "Yarma",
+        "text":
+            "Jede Karte hinterlässt eine Höllenfeuerwunde. Tippe auf die Wundanzeige. Iss zuerst, dann gieße Wasser auf die Wunde. Bleibt sie offen, verlierst du Lebenspunkte."
+    },
+    {
+        "speaker": "Yarma",
+        "text":
+            "Bei Truhen und Portalen erscheint eine Aktion. Im freien Kampf rufen die Gefäße stattdessen ihren Dämon über das Magiesymbol. Dein Vorrat bleibt dabei unberührt."
+    },
+    {
+        "speaker": "Yarma",
+        "text":
+            "Truhen enthalten Brot und Wasser. Nach deinem Tod kommst du in die Halle der Asche. Der Brunnen füllt deinen Reisevorrat auf, das Tor bringt dich zum aktuellen Kapitel zurück."
+    }
+]

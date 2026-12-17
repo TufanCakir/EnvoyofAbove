@@ -1,0 +1,274 @@
+{
+    "prologue": [
+        {
+            "speaker": "Die Aschentür",
+            "text":
+                "Asche knirscht unter deinen Schuhen. Hinter einer der Türen klappert Geschirr. Zweimal kurz, einmal lang. So rief deine Mutter dich früher zum Essen."
+        },
+        {
+            "speaker": "The Envoy",
+            "text":
+                "Ich habe den Brand im Restaurant verursacht. Warum müssen sie dafür büßen?"
+        },
+        {
+            "speaker": "Yarma",
+            "text":
+                "Du darfst jederzeit zu ihnen. Du stehst jetzt zum dritten Mal vor dieser Tür."
+        },
+        {
+            "speaker": "The Envoy",
+            "text":
+                "Sie wissen nichts von meinem Pakt. Was soll ich ihnen sagen, wenn ich nicht mal hinsehen kann?"
+        },
+        {
+            "speaker": "Yarma",
+            "text":
+                "Dann trag erst einmal das hier für mich. Vorsicht mit dem Verschluss."
+        },
+        {
+            "speaker": "The Envoy",
+            "text": "Zwölftausend Karten? In so einem kleinen Kästchen?"
+        },
+        {
+            "speaker": "Yarma",
+            "text":
+                "Schluck die letzte, und deine Eltern büßen nicht länger für dich. Sie bleiben hier. Ich verspreche dir nur, was ich halten kann."
+        },
+        {
+            "speaker": "The Envoy",
+            "text": "Und was soll ich für dich tun?"
+        },
+        {
+            "speaker": "Yarma",
+            "text":
+                "Finde die Menschen, die dem Dämonenkönig den Weg zurück bahnen. Wenn du Hilfe brauchst, schluck eine Karte. Und nimm Wasser mit, mein Bote."
+        }
+    ],
+    "law": [
+        {
+            "speaker": "Die Chronik",
+            "text":
+                "Der Himmel gewann den Krieg. Doch die Erde wäre fast daran zerbrochen, als der Kronprinz der ersten Generation den Dämonenkönig zurück in die Hölle warf."
+        },
+        {
+            "speaker": "Yarma",
+            "text":
+                "Wir Kronprinzen beschlossen damals, dass keiner von uns in seiner wahren Gestalt auf die Erde zurückkehren darf. Das gilt auch für Götter, Teufel und Dämonen."
+        },
+        {
+            "speaker": "The Envoy",
+            "text": "Und wenn ein Mensch freiwillig seinen Körper anbietet?"
+        },
+        {
+            "speaker": "Yarma",
+            "text":
+                "Dann wird er zum Gefäß. Genau darauf setzen die Anhänger des Königs."
+        },
+        {
+            "speaker": "The Envoy",
+            "text": "Du stammst aus dem Himmel. Warum regierst du hier?"
+        },
+        {
+            "speaker": "Yarma",
+            "text":
+                "Weil jemand es tun musste. Ich habe mich gemeldet. Die Aussicht ist gewöhnungsbedürftig, aber der Tee wird nie kalt."
+        }
+    ],
+    "door": [
+        {
+            "speaker": "Die Aschentür",
+            "text":
+                "Zwischen tausend Türen erkennst du eine an der Kerbe im Holz. Als Kind hast du dort deine Größe eingeritzt."
+        },
+        {
+            "speaker": "Mutter",
+            "text": "Hörst du das? Da ist wieder jemand."
+        },
+        {
+            "speaker": "Vater",
+            "text": "Ich kenne diese Schritte."
+        },
+        {
+            "speaker": "The Envoy",
+            "text":
+                "Meine Hand liegt auf der Klinke. Sie wissen immer noch nichts von dem Kästchen."
+        }
+    ],
+    "visit": [
+        {
+            "speaker": "Mutter",
+            "text":
+                "Du bist ja ganz dünn geworden. Hast du heute schon gegessen?"
+        },
+        {
+            "speaker": "The Envoy",
+            "text":
+                "Ich wollte euch so viel sagen. Jetzt fällt mir nur ein, dass ich deine Suppe vermisse."
+        },
+        {
+            "speaker": "Vater",
+            "text": "Dann bleib ein bisschen. Du musst uns nichts erklären."
+        }
+    ],
+    "death": [
+        {
+            "speaker": "Die Aschentür",
+            "text":
+                "Heiße Luft. Asche. Türen. Die Hitze hier kannst du ertragen. Das Höllenfeuer in deinen Wunden war etwas anderes."
+        },
+        {
+            "speaker": "Yarma",
+            "text":
+                "Da bist du wieder. Ich habe auf dein Kästchen aufgepasst. Keine verbrauchte Karte ist zurückgekehrt."
+        },
+        {
+            "speaker": "The Envoy",
+            "text": "Wie oft lässt du mich noch gehen?"
+        },
+        {
+            "speaker": "Yarma",
+            "text":
+                "Solange unser Wort gilt. Und bevor du fragst, nein, ich segne dir nicht gleich den ganzen Stapel. Wo bliebe da der Spaß?"
+        }
+    ],
+    "ending": [
+        {
+            "speaker": "The Envoy",
+            "text":
+                "Das Kästchen ist leer. Ich habe die letzte Karte geschluckt."
+        },
+        {
+            "speaker": "Yarma",
+            "text":
+                "Dann ist mein Teil fällig. Von jetzt an müssen deine Eltern nicht mehr für dich büßen."
+        },
+        {
+            "speaker": "The Envoy",
+            "text": "Aber die Tür ist noch da."
+        },
+        {
+            "speaker": "Yarma",
+            "text": "Ja. Sie sind noch in der Hölle. Hör einmal genau hin."
+        },
+        {
+            "speaker": "Die Aschentür",
+            "text":
+                "Hinter dem Holz hörst du zwei Stimmen. Zum ersten Mal seit dem Brand lachen sie."
+        }
+    ],
+    "chapters": [
+        {
+            "title": "Die letzte Bestellung",
+            "boss": "Varkos",
+            "intro": [
+                {
+                    "speaker": "The Envoy",
+                    "text":
+                        "An der Ruine hängt ein Bon aus dem Restaurant meiner Eltern. Er trägt das heutige Datum."
+                },
+                {
+                    "speaker": "Yarma",
+                    "text":
+                        "Varkos sammelt dort Unterschriften. Finde heraus, wem diese Menschen ihren Körper versprechen."
+                }
+            ],
+            "outro": [
+                {
+                    "speaker": "Varkos",
+                    "text":
+                        "Der König braucht nur eine Stimme, die Ja sagt. Hörst du den Chor?"
+                },
+                {
+                    "speaker": "The Envoy",
+                    "text":
+                        "Auf der Rückseite steht eine Adresse. Die Kapelle am alten Bahnhof."
+                }
+            ]
+        },
+        {
+            "title": "Der stumme Chor",
+            "boss": "Elyth",
+            "intro": [
+                {
+                    "speaker": "Elyth",
+                    "text":
+                        "Jeder hier hat freiwillig gesungen. Auch der Mann hinter dem Altar."
+                },
+                {
+                    "speaker": "The Envoy",
+                    "text":
+                        "Ich kenne ihn. Er hat damals die Tür zum Restaurant aufgebrochen."
+                }
+            ],
+            "outro": [
+                {
+                    "speaker": "Der Fremde",
+                    "text":
+                        "Er versprach mir, dass ich diesmal alle aus dem Feuer holen kann. Ich habe Ja gesagt."
+                },
+                {
+                    "speaker": "Yarma",
+                    "text":
+                        "Das Gesetz bindet mich. Nur du kannst ihn erreichen, bevor der König das Tor durchschreitet."
+                }
+            ]
+        },
+        {
+            "title": "Die Stimme hinter der Tür",
+            "boss": "The Demon King",
+            "intro": [
+                {
+                    "speaker": "The Demon King",
+                    "text":
+                        "Ein Körper genügt mir. Gib mir das Kästchen und ich hole deine Eltern zurück."
+                },
+                {
+                    "speaker": "The Envoy",
+                    "text":
+                        "Genau so hast du ihn überredet. Lass ihn selbst sprechen."
+                }
+            ],
+            "outro": [
+                {
+                    "speaker": "The Envoy",
+                    "text":
+                        "Du hast damals die Tür aufgebrochen. Jetzt bist du dran. Willst du ihn noch in dir haben?"
+                },
+                {
+                    "speaker": "Der Fremde",
+                    "text": "Nein. Raus aus meinem Körper."
+                },
+                {
+                    "speaker": "The Demon King",
+                    "text": "Dann schließt sich das Tor …",
+                    "closing": true
+                },
+                {
+                    "speaker": "Yarma",
+                    "text":
+                        "Der König ist wieder gebunden. Der Mann atmet. Gute Arbeit, mein Bote."
+                },
+                {
+                    "speaker": "The Envoy",
+                    "text":
+                        "Ich setze mich neben ihn, bis der Morgen kommt. Erst dann gehe ich zur Tür meiner Eltern."
+                }
+            ]
+        }
+    ],
+    "audience": [
+        {
+            "speaker": "Yarma",
+            "text":
+                "Die Tür links gehört deinen Eltern. Unten am Brunnen liegt Proviant. Das rechte Tor führt zurück auf die Erde."
+        },
+        {
+            "speaker": "The Envoy",
+            "text": "Und wenn ich noch einen Moment bleibe?"
+        },
+        {
+            "speaker": "Yarma",
+            "text": "Dann bleibe ich auch."
+        }
+    ]
+}

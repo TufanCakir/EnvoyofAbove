@@ -12,6 +12,7 @@ struct CardView: View {
     // MARK: - Properties
 
     let cards: [CardDefinition]
+    let remaining: Int
     let onConsume: (CardDefinition) -> Void
     let onClose: () -> Void
 
@@ -88,7 +89,7 @@ struct CardView: View {
         }
         .preferredColorScheme(.dark)
         .confirmationDialog(
-            "Accept the power and its price?",
+            "Die Karte wirklich schlucken?",
             isPresented: Binding(
                 get: { pendingCard != nil },
                 set: { presented in
@@ -101,7 +102,7 @@ struct CardView: View {
             presenting: pendingCard
         ) { card in
 
-            Button("Consume \(card.name)") {
+            Button("\(card.name) schlucken") {
 
                 pendingCard = nil
                 onConsume(card)
@@ -115,7 +116,7 @@ struct CardView: View {
         } message: { card in
 
             Text(
-                "This card will inflict \(card.cost.hellfireWounds) hellfire wound(s)."
+                "Höllenfeuerwunden +\(card.cost.hellfireWounds). Danach essen und die Wunde mit Wasser kühlen."
             )
         }
     }
@@ -142,7 +143,7 @@ struct CardView: View {
                     .tracking(3)
                     .foregroundStyle(gold)
 
-                Text("GIFTS OF THE CROWN PRINCE")
+                Text("GIFTS OF YARMA")
                     .font(
                         .system(
                             size: 8,
@@ -328,7 +329,7 @@ struct CardView: View {
 
     private var pageIndicators: some View {
 
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
 
             ForEach(cards) { card in
 
@@ -444,7 +445,7 @@ struct CardView: View {
 
             } label: {
 
-                Text("CONSUME CARD")
+                Text("KARTE SCHLUCKEN")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(EnvoyMenuButtonStyle())
@@ -484,7 +485,7 @@ struct CardView: View {
                 .tracking(4)
                 .foregroundStyle(gold)
 
-            Text("The Crown Prince has granted no further gifts.")
+            Text("Yarma has granted no further gifts.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -500,11 +501,11 @@ struct CardView: View {
 
         HStack {
 
-            Text("AVAILABLE CARDS")
+            Text("KARTEN IM KÄSTCHEN")
 
             Spacer()
 
-            Text("\(cards.count)")
+            Text(remaining.formatted())
                 .foregroundStyle(gold)
                 .monospacedDigit()
         }
@@ -596,4 +597,3 @@ private struct CardArrow: Shape {
         return path
     }
 }
-

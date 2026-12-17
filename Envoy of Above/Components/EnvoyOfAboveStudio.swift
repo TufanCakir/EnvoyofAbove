@@ -87,7 +87,7 @@ struct EnvoyOfAboveStudio: View {
             artworkURL = nil
         }
         .sheet(isPresented: $showPrince) {
-            PrinceStudioPreview()
+            PrinceStudio()
         }
         .alert("Export failed", isPresented: $showError) {
             Button("OK", role: .cancel) {}
@@ -245,7 +245,7 @@ struct EnvoyOfAboveStudio: View {
 
             Spacer()
 
-            Button("Kronprinz") {
+            Button("Yarma · Kronprinz", systemImage: "crown") {
                 showPrince = true
             }
             .foregroundStyle(gold)

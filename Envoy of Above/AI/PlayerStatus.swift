@@ -38,7 +38,32 @@ nonisolated struct PlayerStatus: Codable, Sendable, Equatable {
 
     // MARK: - Cards
 
-    var availableCards: Int = 3
+    // Optional so saves from before the campaign remain readable.
+    struct Journey: Codable, Equatable, Sendable {
+        var completed = 0
+        var food = 3
+        var water = 3
+        var inHell = false
+    }
+
+    private var savedJourney: Journey?
+    var journey: Journey {
+        get { savedJourney ?? Journey() }
+        set { savedJourney = newValue }
+    }
+
+    mutating func tendWound() {
+        guard hellfireWounds > 0 else { return }
+        if hunger > 0, journey.food > 0 {
+            journey.food -= 1
+            eat(100)
+        } else if hunger == 0, journey.water > 0 {
+            journey.water -= 1
+            treatHellfireWounds(1)
+        }
+    }
+
+    var availableCards: Int = 0
     var usedCards: Int = 0
     var blessedCards: Int = 0
 
@@ -297,11 +322,6 @@ nonisolated struct PlayerStatus: Codable, Sendable, Equatable {
     }
 
     // MARK: - Cards
-
-    mutating func receiveCard() {
-
-        availableCards += 1
-    }
 
     @discardableResult
     mutating func consumeCard(

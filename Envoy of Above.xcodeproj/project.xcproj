@@ -38,6 +38,7 @@
         "CURRENT_PROJECT_VERSION": "1",
         "DEVELOPMENT_TEAM": "HN763R468M",
         "ENABLE_PREVIEWS": "YES",
+        "LM_SKIP_METADATA_EXTRACTION": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.adventure-games",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",

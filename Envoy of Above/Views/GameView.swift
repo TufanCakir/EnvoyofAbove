@@ -29,7 +29,9 @@ struct GameView: View {
 
     // MARK: - Configuration
 
-    let level: GameJSON
+    @State private var level: GameJSON
+    let fighter: Fighter
+    let campaign: Campaign
 
     // MARK: - State
 
@@ -39,13 +41,15 @@ struct GameView: View {
     @State private var isPaused = false
     @State private var errorMessage: String?
     @State private var attackTrigger = 0
-    @State private var maxHealth: CGFloat = 100
+    @Environment(PlayerManager.self) private var playerManager
+    private var maxHealth: CGFloat { scene.combat.maxHealth }
     @State private var showInventory = false
     @State private var inventoryItems: [InventoryItem] = []
     @State private var inventoryCapacity = 16
     @State private var showCards = false
-    @State private var availableCards: [CardDefinition] = []
-    @State private var hellfireWounds = 0
+    private enum Chapter { case death, ending, door, audience, intro, outro }
+    @State private var dialogue: Chapter?
+    @State private var freeProgress = PlayerStatus()
     @AppStorage("gameHUDLayout")
     private var hudLayout = "adaptive"
 
@@ -55,16 +59,26 @@ struct GameView: View {
 
     // MARK: - Initialization
 
-    init(level: GameJSON = .hellArena) {
+    init(fighter: Fighter, campaign: Campaign, journey: PlayerStatus.Journey) {
+        self.fighter = fighter
+        self.campaign = campaign
 
-        self.level = level
+        let level: GameJSON =
+            fighter.isEnvoy && journey.inHell ? .ashHall : .hellArena
+        _level = State(initialValue: level)
 
         let gameScene = GameScene(
             size: CGSize(width: 400, height: 800)
         )
 
+        if fighter.isEnvoy,
+            campaign.story.chapters.indices.contains(journey.completed)
+        {
+            gameScene.chapter = campaign.story.chapters[journey.completed]
+            gameScene.chapterNumber = journey.completed + 1
+        }
         gameScene.scaleMode = .resizeFill
-        gameScene.configure(level: level)
+        gameScene.configure(level: level, fighter: fighter, pact: campaign.pact)
 
         _scene = State(initialValue: gameScene)
     }
@@ -83,10 +97,13 @@ struct GameView: View {
                 gameRuntime
 
                 gameHUD(isLandscape: isLandscape)
-                if let action = scene.combat.interaction, !isPaused && !showCards && !showInventory {
+                if let action = scene.combat.interaction,
+                    !isPaused && !showCards && !showInventory
+                {
                     Button {
-                        do { try scene.interact() }
-                        catch { errorMessage = error.localizedDescription }
+                        do { try scene.interact() } catch {
+                            errorMessage = error.localizedDescription
+                        }
                     } label: {
                         Label(action, systemImage: "hand.tap.fill")
                             .font(.subheadline.bold())
@@ -120,11 +137,29 @@ struct GameView: View {
                 if showCards {
 
                     CardView(
-                        cards: availableCards,
+                        cards: campaign.cards,
+                        remaining: playerManager.status.availableCards,
                         onConsume: consumeCard,
                         onClose: closeCards
                     )
                     .zIndex(200)
+                }
+                if let chapter = dialogue {
+                    let story = campaign.story
+                    let lines = dialogueLines(chapter)
+                    StoryDialogue(
+                        lines: lines,
+                        visit: chapter == .door ? story.visit : []
+                    ) {
+                        dialogue = nil
+                        if chapter == .death || chapter == .outro {
+                            travel(to: .ashHall)
+                        } else if scene.combat.health > 0 && !isPaused {
+                            resumeGame()
+                        }
+                    }
+                    .id(chapter)
+                    .zIndex(300)
                 }
             }
         }
@@ -133,16 +168,59 @@ struct GameView: View {
         .statusBarHidden(true)
         .persistentSystemOverlays(.hidden)
         .onAppear {
+            let manager = playerManager
+            let combat = scene.combat
+            if fighter.isEnvoy {
+                combat.applyProgress(manager.status)
+                combat.setWounds(manager.status.hellfireWounds)
+                scene.onChest = { chest in
+                    manager.update {
+                        $0.journey.food = min(9, $0.journey.food + chest.food)
+                        $0.journey.water = min(
+                            9,
+                            $0.journey.water + chest.water
+                        )
+                    }
+                }
+                scene.onDoor = handleDoor
+                if level == .hellArena && scene.chapter != nil {
+                    scene.isPaused = true
+                    dialogue = .intro
+                }
+                scene.onDefeat = { isBoss in
+                    manager.update { _ = $0.gainXP(isBoss ? 40 : 10) }
+                    combat.applyProgress(manager.status)
+                }
+            } else {
+                let progress = $freeProgress
+                scene.onDefeat = { isBoss in
+                    _ = progress.wrappedValue.gainXP(isBoss ? 40 : 10)
+                    combat.applyProgress(progress.wrappedValue)
+                }
+            }
 
             do {
-                levelName = try level.decode(LevelDefinition.self).name
-                availableCards = try GameJSON.loadCards()
+                let name = try level.decode(LevelDefinition.self).name
+                levelName =
+                    level == .ashHall ? name : scene.chapter?.title ?? name
             } catch {
                 errorMessage = error.localizedDescription
             }
         }
+        .onDisappear {
+            scene.onDefeat = nil
+            scene.onDoor = nil
+            scene.onChest = nil
+            scene.stopMovement()
+        }
         .onChange(of: scene.combat.health) { _, value in
-            if value <= 0 { pauseGame() }
+            if value <= 0 {
+                pauseGame()
+                if fighter.isEnvoy {
+                    playerManager.update { $0.journey.inHell = true }
+                    dialogue = .death
+                }
+            }
         }
         .onChange(of: scenePhase) { _, phase in
 
@@ -255,11 +333,54 @@ struct GameView: View {
         VStack(spacing: 4) {
 
             if !scene.combat.objective.isEmpty {
-                Text("\(scene.combat.floorNumber) · \(scene.combat.direction) \(scene.combat.objective)")
-                    .font(.caption.bold())
-                    .foregroundStyle(gold)
-                    .padding(5)
-                    .background(.black.opacity(0.75), in: Capsule())
+                Text(
+                    "\(scene.combat.floorNumber) · \(scene.combat.direction) \(scene.combat.objective)"
+                )
+                .font(.caption.bold())
+                .foregroundStyle(gold)
+                .padding(5)
+                .background(.black.opacity(0.75), in: Capsule())
+            }
+            if fighter.isEnvoy {
+                let stock = playerManager.status.journey
+                HStack {
+                    Label(stock.food.formatted(), systemImage: "fork.knife")
+                    Label(stock.water.formatted(), systemImage: "drop.fill")
+                }
+                .font(.caption.bold()).foregroundStyle(gold)
+            }
+            if scene.combat.blessing {
+                Text("Yarmas Segen").font(.caption.bold()).foregroundStyle(gold)
+            }
+            if fighter.isEnvoy, scene.combat.wounds > 0 {
+                let needsFood = playerManager.status.hunger > 0
+                let stock = playerManager.status.journey
+                let empty = (needsFood ? stock.food : stock.water) == 0
+                Button {
+                    playerManager.update { $0.tendWound() }
+                    scene.combat.setWounds(playerManager.status.hellfireWounds)
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(
+                            systemName: needsFood ? "fork.knife" : "drop.fill"
+                        )
+                        Text(
+                            empty
+                                ? "Truhe suchen"
+                                : (needsFood ? "Essen" : "Wasser aufgießen")
+                        )
+                        Text(
+                            level == .ashHall
+                                ? "×\(scene.combat.wounds) · sicher"
+                                : "×\(scene.combat.wounds) · \(scene.combat.burnSeconds)s"
+                        )
+                        .monospacedDigit()
+                    }
+                    .font(.caption.bold()).foregroundStyle(gold)
+                    .padding(.horizontal, 8).frame(minHeight: 44)
+                    .background(.black.opacity(0.85), in: Capsule())
+                }
+                .disabled(empty)
             }
             HealthBarView(
                 health: scene.combat.health,
@@ -304,10 +425,7 @@ struct GameView: View {
                     spacing: 12
                 ) {
 
-                    CardButton(
-                        availableCards: availableCards.count,
-                        action: openCards
-                    )
+                    powerButton
 
                     combatControls
                 }
@@ -352,6 +470,41 @@ struct GameView: View {
 
     // MARK: - Card Actions
 
+    @ViewBuilder
+    private var powerButton: some View {
+        if fighter.isEnvoy {
+            CardButton(
+                availableCards: playerManager.status.availableCards,
+                action: openCards
+            )
+            .disabled(
+                level == .ashHall || playerManager.status.availableCards == 0
+            )
+        } else {
+            Button {
+                scene.summon()
+            } label: {
+                ZStack {
+                    GameIcon(id: "magic").frame(width: 38, height: 38)
+                    if scene.combat.summonCooldown > 0 {
+                        Text(Int(ceil(scene.combat.summonCooldown)).formatted())
+                            .font(.headline.monospacedDigit())
+                            .padding(6).background(
+                                .black.opacity(0.85),
+                                in: Circle()
+                            )
+                    }
+                }
+                .frame(width: 60, height: 60)
+                .background(.black.opacity(0.65), in: Circle())
+                .overlay(Circle().stroke(gold.opacity(0.6)))
+            }
+            .buttonStyle(GameControlButtonStyle())
+            .accessibilityLabel(fighter.power)
+            .disabled(scene.combat.summonCooldown > 0)
+        }
+    }
+
     private func openCards() {
 
         guard !isPaused,
@@ -383,44 +536,31 @@ struct GameView: View {
         }
     }
 
-    private func consumeCard(
-        _ card: CardDefinition
-    ) {
-
-        guard card.consumable,
-            let index = availableCards.firstIndex(
-                where: { $0.id == card.id }
-            )
-        else {
-            return
+    private func consumeCard(_ card: CardDefinition) {
+        guard fighter.isEnvoy, showCards, scene.combat.health > 0,
+            card.consumable,
+            playerManager.status.canConsumeCard
+        else { return }
+        let blessed = campaign.pact.blesses(
+            card,
+            roll: Double.random(in: 0..<1)
+        )
+        playerManager.update { status in
+            status.consumeCard(hellfireCost: card.cost.hellfireWounds)
+            status.increaseHunger(1)
+            if blessed { status.blessedCards += 1 }
         }
-
-        // Apply the supported effect.
-
-        switch card.effect.type {
-
-        case .heal:
-
-            scene.combat.health = min(
-                maxHealth,
-                scene.combat.health + CGFloat(card.effect.value)
-            )
-
-        default:
-
-            // Other effects require a CardManager.
-            return
-        }
-
-        // Apply the price.
-
-        hellfireWounds += card.cost.hellfireWounds
-
-        // Remove consumed card.
-
-        availableCards.remove(at: index)
-
+        scene.activate(
+            card.effect,
+            blessed: blessed,
+            multiplier: campaign.pact.blessingMultiplier
+        )
+        scene.combat.setWounds(playerManager.status.hellfireWounds)
         closeCards()
+        if playerManager.status.availableCards == 0 {
+            scene.isPaused = true
+            dialogue = .ending
+        }
     }
 
     // MARK: - Header
@@ -431,7 +571,7 @@ struct GameView: View {
 
             VStack(alignment: .leading, spacing: 6) {
 
-                Text("CROWN PRINCE")
+                Text(verbatim: fighter.name.uppercased())
                     .font(
                         .system(
                             size: 15,
@@ -529,10 +669,7 @@ struct GameView: View {
 
             Spacer(minLength: 16)
 
-            CardButton(
-                availableCards: availableCards.count,
-                action: openCards
-            )
+            powerButton
 
             combatControls
         }
@@ -593,15 +730,18 @@ struct GameView: View {
                         .tracking(4)
                         .foregroundStyle(gold)
 
-                    Text(scene.combat.health > 0 ? "PAUSED" : "DEFEATED")
-                        .font(
-                            .system(
-                                size: 36,
-                                weight: .light,
-                                design: .serif
-                            )
+                    Text(
+                        scene.combat.health > 0
+                            ? "PAUSED" : fighter.isEnvoy ? "HÖLLE" : "DEFEATED"
+                    )
+                    .font(
+                        .system(
+                            size: 36,
+                            weight: .light,
+                            design: .serif
                         )
-                        .tracking(8)
+                    )
+                    .tracking(8)
 
                     Text(levelName.uppercased())
                         .font(.caption)
@@ -616,6 +756,11 @@ struct GameView: View {
                             pauseButton("CONTINUE", action: resumeGame)
                         }
 
+                        if fighter.isEnvoy {
+                            pauseButton("TÜR DER ELTERN") {
+                                dialogue = .door
+                            }
+                        }
                         pauseButton(
                             "RESTART LEVEL",
                             action: restartLevel
@@ -683,6 +828,68 @@ struct GameView: View {
         isPaused = false
     }
 
+    private func dialogueLines(_ chapter: Chapter) -> [DialogueLine] {
+        let story = campaign.story
+        switch chapter {
+        case .death: return story.death
+        case .door: return story.door
+        case .ending: return story.ending
+        case .audience: return story.audience
+        case .intro: return scene.chapter?.intro ?? story.prologue
+        case .outro: return scene.chapter?.outro ?? story.audience
+        }
+    }
+
+    private func handleDoor(_ id: String) {
+        switch id {
+        case "well":
+            playerManager.update {
+                $0.journey.food = max(3, $0.journey.food)
+                $0.journey.water = max(3, $0.journey.water)
+            }
+            return
+        case "returnGate":
+            travel(to: .hellArena)
+            return
+        case "parents": dialogue = .door
+        case "prince": dialogue = .audience
+        case "finish":
+            playerManager.update {
+                $0.journey.completed = scene.chapterNumber
+                $0.journey.inHell = true
+            }
+            dialogue = .outro
+        default: return
+        }
+        scene.stopMovement()
+        scene.isPaused = true
+    }
+
+    private func travel(to destination: GameJSON) {
+        let progress = playerManager.status.journey.completed
+        let chapters = campaign.story.chapters
+        scene.chapter =
+            chapters.indices.contains(progress) ? chapters[progress] : nil
+        scene.chapterNumber = progress + 1
+        do {
+            try scene.loadLevel(destination)
+            level = destination
+            let hall = destination == .ashHall
+            playerManager.update { $0.journey.inHell = hall }
+            scene.combat.setWounds(playerManager.status.hellfireWounds)
+            levelName =
+                (hall ? nil : scene.chapter?.title) ?? scene.currentLevel?.name
+                ?? destination.rawValue
+            isPaused = false
+            if !hall && scene.chapter != nil {
+                dialogue = .intro
+                scene.isPaused = true
+            } else {
+                resumeGame()
+            }
+        } catch { errorMessage = error.localizedDescription }
+    }
+
     private func restartLevel() {
 
         do {
@@ -692,7 +899,8 @@ struct GameView: View {
             try scene.loadLevel(level)
 
             levelName =
-                scene.currentLevel?.name ?? level.rawValue
+                (level == .ashHall ? nil : scene.chapter?.title) ?? scene
+                .currentLevel?.name ?? level.rawValue
 
             resumeGame()
 
@@ -744,10 +952,20 @@ struct GameControlButtonStyle: ButtonStyle {
 
 #Preview("Portrait") {
 
-    GameView(level: .hellArena)
+    if let campaign = try? Campaign.bundled.get(),
+        let fighter = campaign.fighters.first
+    {
+        GameView(fighter: fighter, campaign: campaign, journey: .init())
+            .environment(PlayerManager())
+    }
 }
 
 #Preview("Landscape", traits: .landscapeLeft) {
 
-    GameView(level: .hellArena)
+    if let campaign = try? Campaign.bundled.get(),
+        let fighter = campaign.fighters.first
+    {
+        GameView(fighter: fighter, campaign: campaign, journey: .init())
+            .environment(PlayerManager())
+    }
 }

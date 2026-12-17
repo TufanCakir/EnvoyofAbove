@@ -1,0 +1,139 @@
+[
+    {
+        "id": "envoy",
+        "name": "The Envoy",
+        "role": "Bote des Kronprinzen Yarma",
+        "bio":
+            "Der Geruch von verbranntem Zucker reicht, und ich stehe wieder in der Küche meiner Eltern. Diesmal kann ich etwas für sie tun.",
+        "power": "Kästchen des Pakts",
+        "damage": 1,
+        "speed": 1,
+        "cape": false,
+        "shoulder": false,
+        "colors": {
+            "hair": [
+                "#775759",
+                "#281E2A",
+                "#0D0B16"
+            ],
+            "hairLight": [
+                "#A27363"
+            ],
+            "hairShadow": [
+                "#39202A"
+            ],
+            "eyes": [
+                "#FFF0A6",
+                "#FB7637"
+            ],
+            "jacket": [
+                "#FD8559",
+                "#A4212F",
+                "#3B0E23"
+            ],
+            "gems": [
+                "#FFF4C0",
+                "#FC6B34",
+                "#982016"
+            ],
+            "trim": [
+                "#714124",
+                "#ECC194",
+                "#84442B"
+            ]
+        }
+    },
+    {
+        "id": "mara",
+        "name": "Mara Voss",
+        "role": "Gefäß · Nerez, der Wächter",
+        "bio":
+            "Als die Türen der Notaufnahme nachgaben, bot ich ihm meinen Körper an. Er durfte hinein. Die anderen mussten draußen bleiben.",
+        "power": "Nerez · Aschepanzer",
+        "damage": 1.25,
+        "speed": 0.85,
+        "cape": false,
+        "shoulder": true,
+        "colors": {
+            "hair": [
+                "#FFF2D3",
+                "#B56645",
+                "#492333"
+            ],
+            "eyes": [
+                "#D9FFF5",
+                "#46DCC6"
+            ],
+            "jacket": [
+                "#4DD8C4",
+                "#135469",
+                "#131A32"
+            ],
+            "sash": [
+                "#72CCAE",
+                "#154858"
+            ],
+            "shoulder": [
+                "#3DA794",
+                "#182141"
+            ]
+        },
+        "summon": {
+            "type": "defenseMultiplier",
+            "value": 3,
+            "duration": 8,
+            "cooldown": 22
+        }
+    },
+    {
+        "id": "ilan",
+        "name": "Ilan Vale",
+        "role": "Gefäß · Sair, die Nachtklinge",
+        "bio":
+            "Sair fragte mich zweimal, ob ich sicher sei. Seit jener Nacht sehe ich im Schaufenster immer eine Bewegung mehr, als ich mache.",
+        "power": "Sair · Nachtschnitt",
+        "damage": 0.85,
+        "speed": 1.25,
+        "cape": true,
+        "shoulder": false,
+        "colors": {
+            "hair": [
+                "#E0DEFF",
+                "#827BBE",
+                "#201538"
+            ],
+            "jacket": [
+                "#AB98F7",
+                "#563BA0",
+                "#190F34"
+            ],
+            "cape": [
+                "#AE97FF",
+                "#522F8A",
+                "#140D29"
+            ],
+            "capeShadow": [
+                "#281341"
+            ],
+            "sash": [
+                "#9268CC",
+                "#321553"
+            ],
+            "eyes": [
+                "#FFF5FC",
+                "#C674FF"
+            ],
+            "gems": [
+                "#EFE5FF",
+                "#CC6BFF",
+                "#35204A"
+            ]
+        },
+        "summon": {
+            "type": "damageMultiplier",
+            "value": 2,
+            "duration": 7,
+            "cooldown": 20
+        }
+    }
+]
