@@ -1,0 +1,33 @@
+{
+    "chance": 0.78,
+    "maxPerRoom": 3,
+    "types": [
+        {
+            "name": "Ash Wraith",
+            "color": "#C892FF",
+            "health": 40,
+            "damage": 6,
+            "speed": 94,
+            "range": 64,
+            "cooldown": 1.55
+        },
+        {
+            "name": "Ember Fang",
+            "color": "#FF7045",
+            "health": 55,
+            "damage": 9,
+            "speed": 126,
+            "range": 70,
+            "cooldown": 1.8
+        },
+        {
+            "name": "Iron Shade",
+            "color": "#66DCD6",
+            "health": 90,
+            "damage": 12,
+            "speed": 68,
+            "range": 76,
+            "cooldown": 2.1
+        }
+    ]
+}

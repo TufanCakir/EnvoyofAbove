@@ -1,3 +1,4 @@
+
 //
 //  StartView.swift
 //  Envoy of Above
@@ -9,41 +10,45 @@ import SwiftUI
 
 struct StartView: View {
 
+    // MARK: - Dependencies
+
+    let music: GameMusic
+
     // MARK: - Environment
 
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
 
-    // MARK: - Audio Settings
-
-    @AppStorage("menuMusicEnabled")
-    private var musicEnabled = true
-
-    @AppStorage("menuMusicVolume")
-    private var musicVolume = 0.5
-
-    @AppStorage("menuMusicLook")
-    private var musicLook: EnvoyAudioLook = .cinematic
+    @Environment(\.scenePhase)
+    private var scenePhase
 
     // MARK: - State
 
     @State private var revealed = false
-    @State private var pulse = false
     @State private var activeMenu: GameMenu?
-    @State private var showGame = false
-
-    private enum GameMenu: Equatable {
-
-        case settings
-        case engine
-    }
-
     @State private var activeTool: DeveloperTool?
+    @State private var showGame = false
 
     // MARK: - Configuration
 
     private let material: ArtworkLook = .original
-    private let audio = EnvoyAudioEngine.shared
+
+    private static let appVersion =
+        Bundle.main.object(
+            forInfoDictionaryKey: "CFBundleShortVersionString"
+        ) as? String ?? "1.0"
+
+    private enum GameMenu {
+        case settings
+        case engine
+    }
+
+    private var isTitleActive: Bool {
+        scenePhase == .active &&
+        activeMenu == nil &&
+        activeTool == nil &&
+        !showGame
+    }
 
     // MARK: - Body
 
@@ -58,259 +63,111 @@ struct StartView: View {
                 cinematicLighting
 
                 titleScreen(size: geometry.size)
-                    .allowsHitTesting(activeMenu == nil)
+                    .allowsHitTesting(
+                        activeMenu == nil && revealed
+                    )
                     .accessibilityHidden(activeMenu != nil)
 
                 if let menu = activeMenu {
-
-                    Group {
-
-                        if menu == .settings {
-
-                            SettingsView(onClose: closeMenu)
-
-                        } else {
-
-                            menuOverlay(menu)
-                        }
-                    }
-                    .transition(.opacity)
-                    .zIndex(100)
+                    menuContent(menu)
+                        .transition(.opacity)
+                        .zIndex(10)
                 }
             }
         }
         .preferredColorScheme(.dark)
-        .sheet(
-            item: $activeTool,
-            onDismiss: {
-                audio.leaveStudio()
-            }
-        ) { tool in
+        .sheet(item: $activeTool) { tool in
             developerDestination(tool)
         }
         .fullScreenCover(isPresented: $showGame) {
             GameView()
         }
-        .onAppear {
-            reveal()
-        }
-        .onChange(of: reduceMotion) { _, reduced in
-            updatePulse(reduced: reduced)
-        }
+        .onAppear(perform: reveal)
     }
 
     // MARK: - Title Screen
 
-    private func titleScreen(
-        size: CGSize
-    ) -> some View {
-
-        ZStack {
-
-            if size.width > size.height {
-
-                landscapeLayout(size: size)
-
-            } else {
-
-                portraitLayout(size: size)
-            }
-        }
-        .overlay(alignment: .top) {
-
+    private func titleScreen(size: CGSize) -> some View {
+        VStack(spacing: 0) {
             topNavigation
-                .padding(.horizontal, 16)
-                .padding(.top, 4)
+
+            Group {
+                if size.width > size.height {
+                    landscapeLayout(size: size)
+                } else {
+                    portraitLayout(size: size)
+                }
+            }
+            .frame(
+                maxWidth: .infinity,
+                maxHeight: .infinity
+            )
+
+            footer
         }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 8)
     }
 
+    // MARK: - Navigation
+
     private var topNavigation: some View {
+        HStack(spacing: 16) {
 
-        HStack {
-
-            gameNavigationButton(
-                "ENGINE",
+            #if DEBUG
+            navigationButton(
+                title: "ENGINE",
                 symbol: "diamond"
             ) {
                 openMenu(.engine)
             }
+            #endif
 
-            Spacer()
+            Spacer(minLength: 0)
+
+            navigationButton(
+                title: "Soundtrack",
+                symbol: "music.note"
+            ) {
+                activeTool = .audio
+            }
 
             Button {
-
                 openMenu(.settings)
-
             } label: {
-
-                HStack(spacing: 8) {
-
-                    GameIcon(id: "settings")
-                        .frame(width: 24, height: 24)
-
-                    Text("SETTINGS")
-                        .font(
-                            .system(
-                                size: 10,
-                                weight: .medium,
-                                design: .serif
-                            )
-                        )
-                        .tracking(3)
-                        .foregroundStyle(EnvoyMenuTheme.gold)
-                }
-                .padding(.horizontal, 12)
-                .frame(minHeight: 44)
+                GameIcon(id: GameJSON.settings.rawValue)
+                    .frame(width: 28, height: 28)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(EnvoyButtonStyle())
+            .accessibilityLabel("Settings")
         }
         .opacity(revealed ? 1 : 0)
-        .disabled(!revealed)
     }
 
-    // MARK: - Navigation Button
-
-    private func gameNavigationButton(
-        _ title: String,
+    private func navigationButton(
+        title: LocalizedStringKey,
         symbol: String,
         action: @escaping @MainActor () -> Void
     ) -> some View {
-
         Button(action: action) {
-
-            VStack(spacing: 5) {
-
-                HStack(spacing: 8) {
-
-                    Image(systemName: symbol)
-                        .font(.system(size: 10))
-                        .accessibilityHidden(true)
-
-                    Text(title)
-                        .font(
-                            .system(
-                                size: 10,
-                                weight: .medium,
-                                design: .serif
-                            )
-                        )
-                        .tracking(3)
-                }
-
-                Rectangle()
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                .clear,
-                                EnvoyMenuTheme.gold.opacity(0.6),
-                                .clear,
-                            ],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(height: 1)
-            }
-            .foregroundStyle(EnvoyMenuTheme.gold)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
+            Image(systemName: symbol)
+                .font(.system(size: 20, weight: .light))
+                .foregroundStyle(EnvoyMenuTheme.gold)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(EnvoyButtonStyle())
         .accessibilityLabel(title)
     }
 
-    // MARK: - Menu Overlay
-
-    private func menuOverlay(
-        _ menu: GameMenu
-    ) -> some View {
-
-        GeometryReader { geometry in
-
-            ZStack {
-
-                Color.black
-                    .opacity(0.85)
-                    .ignoresSafeArea()
-                    .onTapGesture {
-
-                        closeMenu()
-                    }
-                    .accessibilityHidden(true)
-
-                ScrollView {
-
-                    menuContent(menu)
-                        .padding(24)
-                        .frame(maxWidth: .infinity)
-                        .frame(
-                            minHeight: geometry.size.height
-                        )
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .scrollIndicators(.hidden)
-            }
-        }
-        .accessibilityAddTraits(.isModal)
-        .accessibilityAction(.escape) {
-
-            closeMenu()
-        }
-    }
-
-    @ViewBuilder
-    private func menuContent(
-        _ menu: GameMenu
-    ) -> some View {
-
-        switch menu {
-
-        case .settings:
-
-            SettingsView(onClose: closeMenu)
-
-        case .engine:
-
-            engineMenu
-        }
-    }
-
-    // MARK: - Menu Navigation
-
-    private func openMenu(
-        _ menu: GameMenu
-    ) {
-
-        withAnimation(
-            reduceMotion
-                ? nil
-                : .easeInOut(duration: 0.22)
-        ) {
-
-            activeMenu = menu
-        }
-    }
-
-    private func closeMenu() {
-
-        withAnimation(
-            reduceMotion
-                ? nil
-                : .easeInOut(duration: 0.22)
-        ) {
-
-            activeMenu = nil
-        }
-    }
-
     // MARK: - Background
 
     private var background: some View {
-
         EnvoyFireBackground(
             intensity: 0.75,
-            sparks: true
+            sparks: isTitleActive && !reduceMotion
         )
         .opacity(revealed ? 1 : 0)
         .ignoresSafeArea()
@@ -321,155 +178,100 @@ struct StartView: View {
     // MARK: - Cinematic Lighting
 
     private var cinematicLighting: some View {
+        ZStack {
+            RadialGradient(
+                colors: [
+                    .clear,
+                    .black.opacity(0.25),
+                    .black.opacity(0.85)
+                ],
+                center: .center,
+                startRadius: 40,
+                endRadius: 480
+            )
 
-        GeometryReader { geometry in
-
-            ZStack {
-
-                RadialGradient(
-                    colors: [
-                        .clear,
-                        .black.opacity(0.25),
-                        .black.opacity(0.85),
-                    ],
-                    center: .center,
-                    startRadius: geometry.size.width * 0.15,
-                    endRadius: max(
-                        geometry.size.width,
-                        geometry.size.height
-                    ) * 0.72
-                )
-
-                LinearGradient(
-                    stops: [
-                        .init(
-                            color: .black.opacity(0.85),
-                            location: 0
-                        ),
-                        .init(
-                            color: .clear,
-                            location: 0.30
-                        ),
-                        .init(
-                            color: .clear,
-                            location: 0.65
-                        ),
-                        .init(
-                            color: .black.opacity(0.95),
-                            location: 1
-                        ),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            }
+            LinearGradient(
+                stops: [
+                    .init(
+                        color: .black.opacity(0.85),
+                        location: 0
+                    ),
+                    .init(
+                        color: .clear,
+                        location: 0.30
+                    ),
+                    .init(
+                        color: .clear,
+                        location: 0.65
+                    ),
+                    .init(
+                        color: .black.opacity(0.95),
+                        location: 1
+                    )
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    // MARK: - Portrait Layout
+    // MARK: - Portrait
 
     private func portraitLayout(size: CGSize) -> some View {
-
         let logoSize = min(
-            size.width * 0.90,
-            size.height * 0.40,
+            size.width * 0.85,
+            size.height * 0.36,
             480
         )
 
-        return VStack(spacing: 0) {
+        return VStack(spacing: 12) {
+            Spacer(minLength: 0)
 
-            Spacer(minLength: 44)
+            logo(size: logoSize)
 
-            VStack(spacing: 0) {
-
-                logo(size: logoSize)
-
-                gameTitle
-                    .frame(
-                        height: min(
-                            110,
-                            size.height * 0.14
-                        )
-                    )
-
-                ornament
-
-                subtitle
-                    .padding(.top, 16)
-            }
+            titleGroup
+                .frame(maxWidth: 560)
 
             Spacer(minLength: 16)
 
             startButton
 
-            Spacer(minLength: 16)
-
-            footer
+            Spacer(minLength: 0)
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 16)
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: .infinity
-        )
     }
 
-    // MARK: - Landscape Layout
+    // MARK: - Landscape
 
     private func landscapeLayout(size: CGSize) -> some View {
-
         let logoSize = min(
-            size.width * 0.43,
-            size.height * 0.85,
-            520
+            size.width * 0.42,
+            size.height * 0.65,
+            480
         )
 
         return HStack(spacing: 24) {
-
             logo(size: logoSize)
                 .frame(maxWidth: .infinity)
 
-            VStack(spacing: 6) {
+            VStack(spacing: 16) {
+                Spacer(minLength: 0)
 
-                Spacer(minLength: 8)
-
-                gameTitle
-                    .frame(
-                        height: min(
-                            90,
-                            size.height * 0.26
-                        )
-                    )
-
-                ornament
-
-                subtitle
-
-                Spacer(minLength: 8)
+                titleGroup
 
                 startButton
 
-                Spacer(minLength: 8)
-
-                footer
+                Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity)
         }
-        .padding(.horizontal, 32)
-        .padding(.vertical, 12)
-        .frame(
-            maxWidth: .infinity,
-            maxHeight: .infinity
-        )
     }
 
-    // MARK: - Sigil
+    // MARK: - Logo
 
     private func logo(size: CGFloat) -> some View {
-
         EnvoyFireLogo(
             look: material,
             scale: 0.85,
@@ -478,16 +280,37 @@ struct StartView: View {
         )
         .frame(width: size, height: size)
         .scaleEffect(
-            revealed || reduceMotion ? 1 : 0.92
+            revealed || reduceMotion ? 1 : 0.94
         )
         .opacity(revealed ? 1 : 0)
         .accessibilityHidden(true)
     }
 
-    // MARK: - Game Title
+    // MARK: - Title
+
+    private var titleGroup: some View {
+        VStack(spacing: 12) {
+            gameTitle
+
+            ornament
+
+            Text("BOUND BY A PACT")
+                .font(
+                    .system(
+                        .caption2,
+                        design: .serif,
+                        weight: .medium
+                    )
+                )
+                .tracking(4)
+                .foregroundStyle(
+                    EnvoyMenuTheme.gold.opacity(0.8)
+                )
+        }
+        .opacity(revealed ? 1 : 0)
+    }
 
     private var gameTitle: some View {
-
         EnvoyFireText(
             title: "ENVOY OF ABOVE",
             look: material,
@@ -496,66 +319,37 @@ struct StartView: View {
             distortion: 0.15,
             seed: 42
         )
+        .frame(height: 76)
         .frame(maxWidth: 560)
-        .opacity(revealed ? 1 : 0)
-        .offset(
-            y: revealed || reduceMotion ? 0 : 12
-        )
+        .accessibilityLabel("Envoy of Above")
         .accessibilityAddTraits(.isHeader)
-    }
-
-    // MARK: - Subtitle
-
-    private var subtitle: some View {
-
-        Text("BOUND BY A PACT")
-            .font(
-                .system(
-                    size: 10,
-                    weight: .medium,
-                    design: .serif
-                )
-            )
-            .tracking(5)
-            .foregroundStyle(
-                Color(
-                    red: 0.75,
-                    green: 0.57,
-                    blue: 0.38
-                )
-            )
-            .opacity(revealed ? 0.8 : 0)
     }
 
     // MARK: - Ornament
 
     private var ornament: some View {
-
         HStack(spacing: 14) {
-
             ornamentLine
 
             Rectangle()
-                .fill(.orange.opacity(0.8))
+                .fill(EnvoyMenuTheme.gold)
                 .frame(width: 5, height: 5)
                 .rotationEffect(.degrees(45))
 
             ornamentLine
         }
         .frame(maxWidth: 220)
-        .opacity(revealed ? 1 : 0)
         .accessibilityHidden(true)
     }
 
     private var ornamentLine: some View {
-
         Rectangle()
             .fill(
                 LinearGradient(
                     colors: [
                         .clear,
-                        .orange.opacity(0.55),
-                        .clear,
+                        EnvoyMenuTheme.gold.opacity(0.6),
+                        .clear
                     ],
                     startPoint: .leading,
                     endPoint: .trailing
@@ -567,133 +361,189 @@ struct StartView: View {
     // MARK: - Start Button
 
     private var startButton: some View {
-
-        Button(action: startGame) {
-
-            VStack(spacing: 0) {
-
-                EnvoyFireText(
-                    title: "PRESS TO START",
-                    look: material,
-                    scale: 0.40,
-                    heat: 0.08,
-                    distortion: 0.03,
-                    seed: 64
+        Button {
+            guard isTitleActive else { return }
+            showGame = true
+        } label: {
+            TimelineView(
+                .animation(
+                    minimumInterval: 1.0 / 30.0,
+                    paused: reduceMotion || !isTitleActive
                 )
-                .frame(width: 250, height: 64)
-                .accessibilityHidden(true)
+            ) { context in
+                VStack(spacing: 0) {
+                    EnvoyFireText(
+                        title: "PRESS TO START",
+                        look: material,
+                        scale: 0.40,
+                        heat: 0.08,
+                        distortion: 0.03,
+                        seed: 64
+                    )
+                    .frame(width: 250, height: 56)
 
-                ornamentLine
-                    .frame(width: 100)
+                    ornamentLine
+                        .frame(width: 100)
+                }
+                .opacity(
+                    pulseOpacity(at: context.date)
+                )
             }
-            .opacity(
-                reduceMotion ? 1 : (pulse ? 1 : 0.55)
-            )
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
+            .accessibilityHidden(true)
         }
         .buttonStyle(EnvoyButtonStyle())
         .opacity(revealed ? 1 : 0)
-        .disabled(!revealed)
+        .disabled(!revealed || !isTitleActive)
         .accessibilityLabel("Start game")
     }
 
-    private func startGame() {
-        showGame = true
+    private func pulseOpacity(at date: Date) -> Double {
+        guard !reduceMotion, isTitleActive else {
+            return 1
+        }
+
+        let phase =
+            date.timeIntervalSinceReferenceDate
+            .truncatingRemainder(dividingBy: 4.4)
+
+        return 0.8 + sin(phase * 2 * .pi / 4.4) * 0.2
     }
 
-    // MARK: - Cinematic Reveal
+    // MARK: - Reveal
 
     private func reveal() {
-
         guard !revealed else { return }
 
-        if reduceMotion {
-
+        withAnimation(
+            reduceMotion
+            ? nil
+            : .easeOut(duration: 1.2)
+        ) {
             revealed = true
-            pulse = true
-
-        } else {
-
-            withAnimation(
-                .easeOut(duration: 1.8)
-            ) {
-                revealed = true
-            }
-
-            updatePulse(reduced: false)
         }
     }
 
-    private func updatePulse(reduced: Bool) {
+    // MARK: - Menu
 
-        if reduced {
-
-            withAnimation(nil) {
-                pulse = true
-            }
-
-        } else {
-
-            withAnimation(nil) {
-                pulse = false
-            }
-
-            withAnimation(
-                .easeInOut(duration: 2.2)
-                    .repeatForever(autoreverses: true)
-            ) {
-                pulse = true
-            }
+    private func openMenu(_ menu: GameMenu) {
+        withAnimation(
+            reduceMotion
+            ? nil
+            : .easeInOut(duration: 0.22)
+        ) {
+            activeMenu = menu
         }
     }
 
-    private enum DeveloperTool: String,
+    private func closeMenu() {
+        withAnimation(
+            reduceMotion
+            ? nil
+            : .easeInOut(duration: 0.22)
+        ) {
+            activeMenu = nil
+        }
+    }
+
+    @ViewBuilder
+    private func menuContent(
+        _ menu: GameMenu
+    ) -> some View {
+        switch menu {
+        case .settings:
+            SettingsView(
+                music: music,
+                onClose: closeMenu
+            )
+
+        case .engine:
+            engineOverlay
+        }
+    }
+
+    // MARK: - Engine Overlay
+
+    private var engineOverlay: some View {
+        GeometryReader { geometry in
+            ZStack {
+                Color.black
+                    .opacity(0.88)
+                    .ignoresSafeArea()
+                    .onTapGesture(perform: closeMenu)
+                    .accessibilityHidden(true)
+
+                ScrollView {
+                    engineMenu
+                        .padding(24)
+                        .frame(maxWidth: 560)
+                        .frame(maxWidth: .infinity)
+                        .frame(
+                            minHeight: geometry.size.height
+                        )
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollIndicators(.hidden)
+            }
+        }
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape) {
+            closeMenu()
+        }
+    }
+
+    // MARK: - Developer Tools
+
+    private enum DeveloperTool:
+        String,
         CaseIterable,
         Identifiable
     {
+        case audio = "Soundtrack"
+
+        #if DEBUG
         case artwork = "Artwork Studio"
         case icons = "Icon Studio"
         case material = "Material Lab"
-        case audio = "Audio Studio"
         case intelligence = "Intelligence Lab"
+        #endif
 
         var id: String { rawValue }
 
         var symbol: String {
             switch self {
-            case .icons:
-                "pencil.and.outline"
-
-            case .artwork:
-                "paintpalette"
-
-            case .material:
-                "flame"
-
             case .audio:
                 "waveform"
 
+            #if DEBUG
+            case .artwork:
+                "paintpalette"
+            case .icons:
+                "pencil.and.outline"
+            case .material:
+                "flame"
             case .intelligence:
                 "brain"
+            #endif
             }
         }
 
         var subtitle: String {
             switch self {
-            case .icons:
-                "Vector game icons"
+            case .audio:
+                "Original game soundtrack"
 
+            #if DEBUG
             case .artwork:
                 "Procedural graphics"
-
+            case .icons:
+                "Vector game icons"
             case .material:
                 "Material synthesis"
-
-            case .audio:
-                "Procedural sound"
-
             case .intelligence:
                 "Foundation Models & Tool Calling"
+            #endif
             }
         }
     }
@@ -701,18 +551,23 @@ struct StartView: View {
     // MARK: - Engine Menu
 
     private var engineMenu: some View {
-
         EnvoyGameMenu(
             title: "Engine",
             subtitle: "Creative Tools",
             onClose: closeMenu
         ) {
-
-            VStack(spacing: 12) {
-
-                ForEach(DeveloperTool.allCases) { tool in
-
+            VStack(spacing: 0) {
+                ForEach(
+                    DeveloperTool.allCases.filter {
+                        $0 != .audio
+                    }
+                ) { tool in
                     engineToolButton(tool)
+
+                    Divider()
+                        .overlay(
+                            EnvoyMenuTheme.gold.opacity(0.12)
+                        )
                 }
             }
         }
@@ -721,93 +576,66 @@ struct StartView: View {
     private func engineToolButton(
         _ tool: DeveloperTool
     ) -> some View {
-
         Button {
-
-            openDeveloperTool(tool)
-
+            closeMenu()
+            activeTool = tool
         } label: {
-
             HStack(spacing: 14) {
-
                 Image(systemName: tool.symbol)
-                    .font(
-                        .system(
-                            size: 20,
-                            weight: .light
-                        )
-                    )
-                    .frame(width: 30)
+                    .font(.title3.weight(.light))
+                    .frame(width: 32)
                     .foregroundStyle(EnvoyMenuTheme.gold)
+                    .accessibilityHidden(true)
 
-                VStack(alignment: .leading, spacing: 6) {
-
-                    Text(tool.rawValue.uppercased())
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(tool.rawValue)
                         .font(
                             .system(
-                                size: 12,
-                                weight: .medium,
-                                design: .serif
+                                .subheadline,
+                                design: .serif,
+                                weight: .medium
                             )
                         )
-                        .tracking(2)
-                        .foregroundStyle(EnvoyMenuTheme.gold)
+                        .foregroundStyle(
+                            EnvoyMenuTheme.gold
+                        )
 
                     Text(tool.subtitle)
-                        .font(.caption2)
-                        .foregroundStyle(EnvoyMenuTheme.muted)
+                        .font(.caption)
+                        .foregroundStyle(
+                            EnvoyMenuTheme.muted
+                        )
                 }
 
-                Spacer(minLength: 4)
+                Spacer(minLength: 8)
 
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 10))
-                    .foregroundStyle(EnvoyMenuTheme.gold)
+                    .font(.caption)
+                    .foregroundStyle(
+                        EnvoyMenuTheme.gold.opacity(0.6)
+                    )
+                    .accessibilityHidden(true)
             }
-            .padding(14)
+            .padding(.vertical, 16)
+            .padding(.horizontal, 8)
             .frame(minHeight: 60)
-            .background {
-
-                Rectangle()
-                    .fill(
-                        EnvoyMenuTheme.gold.opacity(0.035)
-                    )
-            }
-            .overlay {
-
-                Rectangle()
-                    .strokeBorder(
-                        EnvoyMenuTheme.gold.opacity(0.2),
-                        lineWidth: 1
-                    )
-            }
             .contentShape(Rectangle())
         }
         .buttonStyle(EnvoyButtonStyle())
         .accessibilityElement(children: .combine)
     }
 
-    private func openDeveloperTool(
-        _ tool: DeveloperTool
-    ) {
-        closeMenu()
-
-        if tool == .audio {
-            audio.enterStudio()
-        }
-
-        activeTool = tool
-    }
-
-    // MARK: - Developer Destination
+    // MARK: - Destinations
 
     @ViewBuilder
     private func developerDestination(
         _ tool: DeveloperTool
     ) -> some View {
-
         switch tool {
+        case .audio:
+            MusicView(music: music)
 
+        #if DEBUG
         case .icons:
             IconStudio()
 
@@ -817,9 +645,6 @@ struct StartView: View {
         case .material:
             EnvoyLogoPreview()
 
-        case .audio:
-            EnvoyAudioStudio()
-
         case .intelligence:
             if #available(iOS 26.0, *) {
                 CrownPrinceView()
@@ -827,18 +652,19 @@ struct StartView: View {
                 ContentUnavailableView(
                     "Intelligence unavailable",
                     systemImage: "brain",
-                    description: Text("Requires iOS 26 or newer.")
+                    description: Text(
+                        "Requires iOS 26 or newer."
+                    )
                 )
             }
+        #endif
         }
     }
 
     // MARK: - Footer
 
     private var footer: some View {
-
-        VStack(spacing: 6) {
-
+        VStack(spacing: 5) {
             Text("POWERED BY ENVOY ENGINE")
                 .font(
                     .system(
@@ -848,7 +674,7 @@ struct StartView: View {
                 )
                 .tracking(3)
 
-            Text("VERSION \(appVersion)")
+            Text("VERSION \(Self.appVersion)")
                 .font(
                     .system(
                         size: 9,
@@ -860,14 +686,6 @@ struct StartView: View {
         .foregroundStyle(.white.opacity(0.3))
         .opacity(revealed ? 1 : 0)
     }
-
-    private var appVersion: String {
-
-        Bundle.main.object(
-            forInfoDictionaryKey:
-                "CFBundleShortVersionString"
-        ) as? String ?? "1.0"
-    }
 }
 
 // MARK: - Button Style
@@ -877,20 +695,9 @@ struct EnvoyButtonStyle: ButtonStyle {
     func makeBody(
         configuration: Configuration
     ) -> some View {
-
         configuration.label
             .opacity(
-                configuration.isPressed ? 0.4 : 1
+                configuration.isPressed ? 0.5 : 1
             )
     }
-}
-
-// MARK: - Previews
-
-#Preview("Portrait") {
-    StartView()
-}
-
-#Preview("Landscape", traits: .landscapeLeft) {
-    StartView()
 }

@@ -1,128 +1,130 @@
-import Testing
 import Foundation
-import AVFoundation
+import Testing
 @testable import EnvoyAudioCore
 
-@Suite(.serialized) struct SignalTests {
-    let mix = EnvoyAudioFusion(sources: [
-        .init(look: .hellfire, weight: 40), .init(look: .divine, weight: 25),
-        .init(look: .battle, weight: 35), .init(look: .ash, weight: -.infinity)
-    ], seed: 42)
-
-    @Test func fusion() throws {
-        #expect(mix.normalized.count == 3)
-        #expect(abs(mix.normalized.reduce(0) { $0 + $1.weight } - 1) < 1e-12)
-        #expect(abs(mix.settings.bpm - 147.5) < 1e-9)
-        #expect(EnvoyAudioFusion.random(seed: 27) == EnvoyAudioFusion.random(seed: 27))
-        let song = EnvoyScore(fusion: mix, bars: 16, beats: 3)
-        let arrangement = EnvoyArrangement(song, rate: 44100)
-        #expect(Set(arrangement.sections).count == 8)
-        #expect(arrangement.events.allSatisfy { $0.start >= 0 && Double($0.start) < 44100 * song.duration })
+struct SignalTests {
+    @Test func resources() throws {
+        #expect(GameJSON.missingResources(bundle: .module).isEmpty)
+        let level = try GameJSON.hellArena.decode(LevelDefinition.self, bundle: .module)
+        try level.validate()
+        let cards = try GameJSON.loadCards(bundle: .module)
+        #expect(Set(cards.map(\.id)).count == 3)
+        let attacks = try GameJSON.attacks.decode([AttackDefinition].self, bundle: .module)
+        #expect(!attacks.isEmpty)
     }
 
-    @Test func deterministicStereo() async throws {
-        let song = EnvoyScore(fusion: .random(seed: 42), bars: 4)
-        async let a = Task.detached { try EnvoyMusicGenerator.generate(score: song) }.value
-        async let b = Task.detached { try EnvoyMusicGenerator.generate(score: song) }.value
-        let (first, second) = try await (a, b)
-        #expect(first.left == second.left && first.right == second.right)
-        #expect(first.left != first.right)
-        #expect(first.left.count == Int((song.duration * 44100).rounded()))
-        for channel in [first.left, first.right] {
-            #expect(channel.first == 0 && channel.last == 0)
-            #expect(channel.allSatisfy { $0.isFinite && abs($0) <= 0.891 })
-            #expect(channel.contains { abs($0) > 0.1 })
+    @Test func soundtrack() throws {
+        let titles = try MusicSynth.titles(bundle: .module)
+        #expect(!titles.isEmpty)
+        for index in titles.indices {
+            let track = try MusicSynth.renderBundledTrack(index: index, bundle: .module)
+            #expect(track.title == titles[index])
+            #expect(track.audio.starts(with: "RIFF".utf8))
+            #expect(track.audio.count > 44)
+            #expect(track.waveform.contains { $0 > 0 })
+            #expect(track.waveform.allSatisfy { (0...1).contains($0) })
         }
-        var other = song
-        other.seed = 13
-        let changed = try EnvoyMusicGenerator.generate(score: other)
-        #expect(first.left != changed.left)
-    }
-
-    @Test func styles() throws {
-        var fingerprints = Set<[Float]>()
-        for look in EnvoyAudioLook.allCases {
-            let buffer = try EnvoyMusicGenerator.generate(look: look, bars: 8)
-            #expect(buffer.left.allSatisfy { $0.isFinite && abs($0) <= 0.891 })
-            #expect(buffer.right.allSatisfy { $0.isFinite && abs($0) <= 0.891 })
-            fingerprints.insert(Array(buffer.left.prefix(5000)))
+        #expect(throws: CocoaError.self) {
+            try MusicSynth.renderBundledTrack(index: titles.count, bundle: .module)
         }
-        #expect(fingerprints.count == 8)
     }
 
-    @Test func exports() throws {
-        let song = EnvoyScore(look: .battle, bars: 1)
-        for format in EnvoyAudioExport.Format.allCases {
-            for rate in [44100, 48000, 96000] where format != .m4a || rate <= 48000 {
-                for bits in (format == .m4a ? [16] : [16, 24, 32]) {
-                    let export = EnvoyAudioExport(format: format, rate: rate, bits: bits, stem: .impact)
-                    let url = try export.write(song)
-                    defer { try? FileManager.default.removeItem(at: url) }
-                    let file = try AVAudioFile(forReading: url)
-                    #expect(file.fileFormat.channelCount == 2)
-                    #expect(file.fileFormat.sampleRate == Double(rate))
-                    if format != .m4a {
-                        #expect(file.fileFormat.streamDescription.pointee.mBitsPerChannel == UInt32(bits))
-                    }
-                    #expect(abs(Double(file.length) - song.duration * Double(rate)) < 2049)
-                    let block = try #require(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: 4096))
-                    try file.read(into: block)
-                    let data = try #require(block.floatChannelData)
-                    #expect((0..<Int(block.frameLength)).contains { abs(data[0][$0]) > 0.01 })
+    @MainActor @Test func sharedSettings() throws {
+        let suite = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(false, forKey: "menuMusicEnabled")
+        defaults.set(0.25, forKey: "menuMusicVolume")
+        let music = GameMusic(defaults: defaults)
+        #expect(!music.isEnabled)
+        #expect(music.volume == 0.25)
+        music.setEnabled(true)
+        music.setVolume(1.5)
+        let restored = GameMusic(defaults: defaults)
+        #expect(restored.isEnabled)
+        #expect(restored.volume == 1)
+    }
+}
+
+struct DungeonTests {
+    @Test func connectedMaps() throws {
+        let level = try GameJSON.hellArena.decode(LevelDefinition.self, bundle: .module)
+        let first = try Dungeon(level, seed: 0)
+        #expect(try Dungeon(level, seed: 0).cells == first.cells)
+        #expect(try Dungeon(level, seed: 1).cells != first.cells)
+        for seed in UInt64(0)..<32 {
+            let map = try Dungeon(level, seed: seed)
+            #expect(map.canStand(at: map.center(map.start), radius: level.player.radius))
+            #expect(!map.canStand(at: map.center(0), radius: level.player.radius))
+            var visited = Set([map.start])
+            var stack = [map.start]
+            while let i = stack.popLast() {
+                let x = i % map.columns
+                let y = i / map.columns
+                guard x > 0, x < map.columns - 1, y > 0, y < map.rows - 1 else {
+                    Issue.record("Open outer boundary")
+                    return
+                }
+                for j in [i - 1, i + 1, i - map.columns, i + map.columns] {
+                    if Dungeon.walkable(map.cells[j]), visited.insert(j).inserted { stack.append(j) }
                 }
             }
+            #expect(visited.count == map.cells.filter(Dungeon.walkable).count)
         }
     }
 
-    @Test func stemAndMixer() throws {
-        var song = EnvoyScore(bars: 8)
-        song.steps[.kick] = 0x1111
-        let full = EnvoyArrangement(song, rate: 44100)
-        let kicks = full.events.filter { $0.voice == .kick }
-        #expect(kicks.count == 32)
-        var patch = Voice.kick.patch
-        patch.solo = true
-        song.patches[.kick] = patch
-        let solo = EnvoyArrangement(song, rate: 44100)
-        #expect(solo.events.map(\.start) == kicks.map(\.start))
-        patch.mute = true
-        song.patches[.kick] = patch
-        #expect(EnvoyArrangement(song, rate: 44100).events.isEmpty)
-    }
-
-    @Test func matchingPreviewAndExport() throws {
-        let song = EnvoyScore(look: .divine, bars: 2)
-        let url = try EnvoyAudioExport(format: .wav, bits: 32).write(song)
-        defer { try? FileManager.default.removeItem(at: url) }
-        let file = try AVAudioFile(forReading: url)
-        let block = try #require(AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: UInt32(file.length)))
-        try file.read(into: block)
-        let clip = try EnvoyClip(song, rate: 44100)
-        let saved = try #require(block.floatChannelData)
-        let live = try #require(clip.buffer.floatChannelData)
-        #expect(block.frameLength == clip.buffer.frameLength)
-        for ch in 0..<2 {
-            #expect((0..<Int(block.frameLength)).allSatisfy { saved[ch][$0] == live[ch][$0] })
+    @Test func handDrawnMap() throws {
+        let data = try GameJSON.hellArena.data(bundle: .module)
+        var object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        object.removeValue(forKey: "generator")
+        func make(_ rows: [String]) throws -> Dungeon {
+            object["rooms"] = [rows]
+            let data = try JSONSerialization.data(withJSONObject: object)
+            return try Dungeon(JSONDecoder().decode(LevelDefinition.self, from: data))
         }
+        let map = try make(["#####", "#@..#", "#P~*#", "#####"])
+        #expect(map.columns == 5 && map.rows == 4)
+        #expect(!map.canStand(at: map.center(11), radius: 5))
+        #expect(!map.canStand(at: map.center(12), radius: 5))
+        #expect(map.canStand(at: map.center(13), radius: 5))
+        #expect(throws: CocoaError.self) { try make(["#####", "#@#.#", "#####"]) }
+        #expect(throws: CocoaError.self) { try make(["#####", "#@?#", "#####"]) }
+        #expect(throws: CocoaError.self) { try make(["#####", "#@@.#", "#####"]) }
     }
+}
 
-    @Test func cancellation() async {
-        let task = Task.detached { try EnvoyMusicGenerator.generate(look: .ash, bars: 64) }
-        task.cancel()
-        do {
-            _ = try await task.value
-            Issue.record("Render ignored cancellation")
-        } catch {
-            #expect(error is CancellationError)
+extension DungeonTests {
+    @Test func encounters() throws {
+        let level = try GameJSON.hellArena.decode(LevelDefinition.self, bundle: .module)
+        let content = try DungeonEncounters(bundle: .module)
+        var rooms = Set<String>()
+        for seed in UInt64(0)..<32 {
+            let map = try Dungeon(level, seed: seed, content: content)
+            let repeated = try Dungeon(level, seed: seed, content: content)
+            #expect(map.encounters == repeated.encounters)
+            #expect(map.encounters[map.start] == nil)
+            let route = map.route(to: map.start)
+            var bosses = 0, exits = 0, portals = 0, chests = 0, enemies = 0
+            for (index, spawn) in map.encounters {
+                #expect(route[index] >= 0)
+                #expect(map.canStand(at: map.center(index), radius: level.player.radius))
+                switch spawn {
+                case .boss(_, let room):
+                    bosses += 1
+                    rooms.insert(room)
+                case .exit: exits += 1
+                case .chest: chests += 1
+                case .enemy: enemies += 1
+                case .portal(let destination, let color):
+                    portals += 1
+                    #expect(destination != index)
+                    #expect(map.encounters[destination] == .portal(destination: index, color: color))
+                }
+            }
+            #expect(bosses == 1 && exits == 1)
+            #expect(portals == 2 * content.portals.pairs)
+            #expect(chests > 0 && enemies > 0)
         }
-    }
-
-    @Test func renderBudget() throws {
-        let start = Date()
-        let clip = try EnvoyClip(EnvoyScore(), rate: 44100)
-        let elapsed = Date().timeIntervalSince(start)
-        print("16 bars, 44.1 kHz:", elapsed, "s, cached bytes:", clip.bytes)
-        #expect(clip.bytes < 64 * 1024 * 1024)
-        #expect(clip.readings.contains { $0.spectrum.contains { $0 > 0.1 } })
+        #expect(rooms.count == content.bosses.count)
     }
 }

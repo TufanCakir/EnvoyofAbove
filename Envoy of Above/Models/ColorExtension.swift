@@ -519,7 +519,3 @@ nonisolated enum EnvoyMenuTheme {
     static let warning = Color.envoyWarning
     static let danger = Color.envoyDanger
 }
-
-#Preview {
-    StartView()
-}

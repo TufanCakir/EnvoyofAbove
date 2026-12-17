@@ -1,77 +1,118 @@
 {
-    "version": 1,
+    "version": 2,
     "id": "hell_arena",
     "name": "Realm of Hell",
-    "width": 2000,
-    "height": 1400,
-    "backgroundColor": "#08060A",
-    "groundColor": "#140F17",
-    "grid": {
-        "enabled": true,
-        "size": 100,
-        "color": "#FFFFFF",
-        "opacity": 0.06
+    "tileSize": 112,
+    "wallHeight": 48,
+    "generator": {
+        "columns": 8,
+        "rows": 6,
+        "corridorLength": 4,
+        "corridorWidth": 3,
+        "loopChance": 0.22,
+        "seed": null
     },
+    "palettes": [
+        {
+            "voidColor": "#08050B",
+            "floor": "#39242B",
+            "wall": "#69404A",
+            "edge": "#C69565",
+            "glow": "#FF611E"
+        },
+        {
+            "voidColor": "#060711",
+            "floor": "#24243B",
+            "wall": "#454069",
+            "edge": "#ACA1D3",
+            "glow": "#47E9E1"
+        },
+        {
+            "voidColor": "#100709",
+            "floor": "#402126",
+            "wall": "#71333A",
+            "edge": "#E1A55A",
+            "glow": "#FF384A"
+        }
+    ],
+    "rooms": [
+        [
+            "#############",
+            "#...........#",
+            "#..P.....P..#",
+            "#...........#",
+            "#...........#",
+            "#.....@.....#",
+            "#...........#",
+            "#...........#",
+            "#..P.....P..#",
+            "#...........#",
+            "#############"
+        ],
+        [
+            "#############",
+            "#~~.......~~#",
+            "#~..P...P..~#",
+            "#...........#",
+            "#...........#",
+            "#.....*.....#",
+            "#...........#",
+            "#...........#",
+            "#~..P...P..~#",
+            "#~~.......~~#",
+            "#############"
+        ],
+        [
+            "#############",
+            "#...........#",
+            "#.###...###.#",
+            "#.#.......#.#",
+            "#...........#",
+            "#...........#",
+            "#...........#",
+            "#.#.......#.#",
+            "#.###...###.#",
+            "#...........#",
+            "#############"
+        ],
+        [
+            "#############",
+            "#...........#",
+            "#.P.P...P.P.#",
+            "#...........#",
+            "#..~~...~~..#",
+            "#...........#",
+            "#..~~...~~..#",
+            "#...........#",
+            "#.P.P...P.P.#",
+            "#...........#",
+            "#############"
+        ],
+        [
+            "#############",
+            "####.....####",
+            "###.......###",
+            "##..*...*..##",
+            "#...........#",
+            "#...........#",
+            "#...........#",
+            "##..P...P..##",
+            "###.......###",
+            "####.....####",
+            "#############"
+        ]
+    ],
     "player": {
-        "spawnX": 0,
-        "spawnY": 0,
-        "width": 128,
-        "height": 200,
-        "movementSpeed": 180,
-        "boundaryPadding": 60,
+        "width": 96,
+        "height": 150,
+        "movementSpeed": 300,
+        "radius": 22,
         "idleAnimation": true
     },
     "camera": {
-        "scale": 1.0,
+        "scale": 1.55,
         "offsetX": 0,
-        "offsetY": 80,
-        "followSpeed": 6
-    },
-    "objects": [
-        {
-            "id": "summoning_circle",
-            "type": "circle",
-            "x": 0,
-            "y": 0,
-            "width": 480,
-            "height": 480,
-            "fillColor": "#000000",
-            "fillOpacity": 0,
-            "strokeColor": "#FF8C00",
-            "strokeOpacity": 0.5,
-            "lineWidth": 3,
-            "depthSorted": false,
-            "zPosition": -998
-        },
-        {
-            "id": "pillar_left",
-            "type": "rectangle",
-            "x": -350,
-            "y": 200,
-            "width": 80,
-            "height": 180,
-            "fillColor": "#30232D",
-            "fillOpacity": 1,
-            "strokeColor": "#C9A477",
-            "strokeOpacity": 0.5,
-            "lineWidth": 2,
-            "depthSorted": true,
-            "zPosition": 0
-        },
-        {
-            "id": "pillar_right",
-            "type": "rectangle",
-            "x": 350,
-            "y": 200,
-            "width": 80,
-            "height": 180,
-            "fillColor": "#30232D",
-            "fillOpacity": 1,
-            "strokeColor": "#C9A477",
-            "strokeOpacity": 0.5,
-            "lineWidth": 2,
-            "depthSorted": true,
-            "zPosition": 0
-        }
-    ]
+        "offsetY": 44,
+        "followSpeed": 8
+    }
 }

@@ -1,34 +1,38 @@
 // swift-tools-version: 6.2
 import PackageDescription
 
-// Headless test harness for the exact DSP and export files used by the iOS app.
+// Headless test harness for the exact music and resource files used by the iOS app.
 let package = Package(
     name: "EnvoyAudioCore",
     platforms: [.macOS(.v15), .iOS(.v17)],
     targets: [
         .target(name: "EnvoyAudioCore", path: "Envoy of Above/Models",
-                exclude: ["EnvoyGameMenu.swift",
-                          "ColorExtension.swift",
-                          "EnvoyAudioEngine.swift",
-                          "ArtworkConfiguration.swift",
-                          "MetalArtworkRenderer.swift",
-                          "MetalArtworkParameters.swift",
-                          "StudioPanel.swift",
-                          "ArtworkMasks.swift",
-                          "ArtworkRenderMode.swift",
+                exclude: ["ArtworkConfiguration.swift",
                           "ArtworkExportError.swift",
+                          "ArtworkMasks.swift",
                           "ArtworkPreset.swift",
-                          "PNGDocument.swift"],
-                sources: ["EnvoyAnalysis.swift",
-                          "EnvoyArrangement.swift",
-                          "EnvoyAudioExport.swift",
-                          "EnvoyAudioFusion.swift",
-                          "EnvoyAudioLook.swift",
-                          "EnvoyGameplay.swift",
-                          "EnvoyMaster.swift",
-                          "EnvoyMusicGenerator.swift",
-                          "EnvoyScore.swift",
-                          "EnvoySynthesis.swift"]),
-        .testTarget(name: "EnvoyAudioTests", dependencies: ["EnvoyAudioCore"])
+                          "ArtworkRenderMode.swift",
+                          "ColorExtension.swift",
+                          "CombatManager.swift",
+                          "EnvoyGameMenu.swift",
+                          "IconEditor.swift",
+                          "MetalArtworkParameters.swift",
+                          "MetalArtworkRenderer.swift",
+                          "StudioPanel.swift",
+                          "VectorIcon.swift",
+                          "VectorIconRenderer.swift"],
+                sources: ["GameJSON.swift", "GameMusic.swift", "CardDefinition.swift",
+                          "LevelDefinition.swift", "DungeonEncounters.swift", "AttackDefinition.swift"]),
+        .testTarget(
+            name: "EnvoyAudioTests",
+            dependencies: ["EnvoyAudioCore"],
+            path: ".",
+            exclude: ["Envoy of Above.xcodeproj", "README.md", "Envoy of Above/AI",
+                      "Envoy of Above/Components", "Envoy of Above/Models", "Envoy of Above/Scene",
+                      "Envoy of Above/Views", "Envoy of Above/Assets.xcassets",
+                      "Envoy of Above/metalShader", "Envoy of Above/Envoy_of_AboveApp.swift"],
+            sources: ["Tests/EnvoyAudioTests"],
+            resources: [.process("Envoy of Above/Ressource")]
+        )
     ]
 )

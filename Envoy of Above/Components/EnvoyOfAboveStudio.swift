@@ -178,7 +178,6 @@ struct EnvoyOfAboveStudio: View {
 
             shareButton
         }
-        .padding(16)
     }
 
     // MARK: - Landscape
@@ -228,7 +227,6 @@ struct EnvoyOfAboveStudio: View {
                 )
             }
         }
-        .padding(16)
     }
 
     // MARK: - Navigation
@@ -398,7 +396,6 @@ struct EnvoyOfAboveStudio: View {
             .font(.caption2.monospaced())
             .foregroundStyle(gold)
         }
-        .padding(12)
         .envoyPanel(ornamented: true)
     }
 

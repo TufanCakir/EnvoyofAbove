@@ -1,3 +1,4 @@
+
 //
 //  SettingsView.swift
 //  Envoy of Above
@@ -9,6 +10,9 @@ import SwiftUI
 
 struct SettingsView: View {
 
+    // MARK: - Dependencies
+
+    let music: GameMusic
     let onClose: () -> Void
 
     // MARK: - Environment
@@ -16,29 +20,29 @@ struct SettingsView: View {
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
 
-    // MARK: - Audio
+    @Environment(\.dynamicTypeSize)
+    private var dynamicTypeSize
 
-    @AppStorage("menuMusicEnabled")
-    private var musicEnabled = true
+    // MARK: - Defaults
 
-    @AppStorage("menuMusicVolume")
-    private var musicVolume = 0.5
+    private enum Defaults {
+        static let frameRate = 60
+        static let hapticsEnabled = true
+        static let hudLayout = "adaptive"
+        static let musicEnabled = true
+        static let musicVolume = 0.4
+    }
 
-    @AppStorage("menuMusicLook")
-    private var musicLook: EnvoyAudioLook = .cinematic
-
-    // MARK: - Graphics
+    // MARK: - Storage
 
     @AppStorage("gameFrameRate")
-    private var frameRate = 60
-
-    // MARK: - Controls
+    private var frameRate = Defaults.frameRate
 
     @AppStorage("gameHapticsEnabled")
-    private var hapticsEnabled = true
+    private var hapticsEnabled = Defaults.hapticsEnabled
 
     @AppStorage("gameHUDLayout")
-    private var hudLayout = "adaptive"
+    private var hudLayout = Defaults.hudLayout
 
     // MARK: - State
 
@@ -48,16 +52,86 @@ struct SettingsView: View {
 
     private let gold = EnvoyMenuTheme.gold
 
+    private static let appVersion =
+        Bundle.main.object(
+            forInfoDictionaryKey: "CFBundleShortVersionString"
+        ) as? String ?? "1.0"
+
+    // MARK: - Frame Rate
+
+    private enum FrameRate: Int, CaseIterable, Identifiable {
+        case low = 30
+        case standard = 60
+        case high = 120
+
+        var id: Int { rawValue }
+
+        var title: String {
+            "\(rawValue) FPS"
+        }
+
+        var description: LocalizedStringKey {
+            switch self {
+            case .low:
+                "Lower power consumption."
+
+            case .standard:
+                "Balanced performance and visual fluidity."
+
+            case .high:
+                "Maximum fluidity on supported devices."
+            }
+        }
+    }
+
+    // MARK: - HUD Layout
+
+    private enum HUDLayout: String, CaseIterable, Identifiable {
+        case adaptive
+        case compact
+
+        var id: String { rawValue }
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .adaptive:
+                "Adaptive"
+
+            case .compact:
+                "Compact"
+            }
+        }
+
+        var description: LocalizedStringKey {
+            switch self {
+            case .adaptive:
+                "Adjusts to portrait and landscape layouts."
+
+            case .compact:
+                "Uses the standard HUD arrangement."
+            }
+        }
+    }
+
+    // MARK: - Selection
+
+    private var selectedFrameRate: FrameRate {
+        FrameRate(rawValue: frameRate) ?? .standard
+    }
+
+    private var selectedHUDLayout: HUDLayout {
+        HUDLayout(rawValue: hudLayout) ?? .adaptive
+    }
+
     // MARK: - Body
 
     var body: some View {
-
         GeometryReader { geometry in
-
-            let isWide = geometry.size.width >= 650
+            let isWide =
+                geometry.size.width >= 650 &&
+                !dynamicTypeSize.isAccessibilitySize
 
             VStack(spacing: 0) {
-
                 header
                     .padding(.horizontal, 20)
                     .padding(.vertical, 12)
@@ -65,9 +139,7 @@ struct SettingsView: View {
                 EnvoyMenuDivider()
 
                 ScrollView {
-
-                    VStack(spacing: 20) {
-
+                    VStack(spacing: 24) {
                         settingsLayout(isWide: isWide)
 
                         resetButton
@@ -78,8 +150,8 @@ struct SettingsView: View {
                     .frame(maxWidth: isWide ? 960 : 520)
                     .frame(maxWidth: .infinity)
                 }
-                .scrollIndicators(.hidden)
                 .scrollBounceBehavior(.basedOnSize)
+                .scrollIndicators(.hidden)
             }
         }
         .background {
@@ -93,7 +165,6 @@ struct SettingsView: View {
             isPresented: $showResetConfirmation,
             titleVisibility: .visible
         ) {
-
             Button(
                 "Restore Defaults",
                 role: .destructive,
@@ -101,78 +172,40 @@ struct SettingsView: View {
             )
 
             Button("Cancel", role: .cancel) {}
-
         } message: {
-
             Text(
                 "Audio, graphics, display and control settings will be reset."
             )
         }
+        .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape) {
             onClose()
-        }
-    }
-
-    // MARK: - Adaptive Layout
-
-    private func settingsLayout(
-        isWide: Bool
-    ) -> some View {
-
-        LazyVGrid(
-            columns: Array(
-                repeating: GridItem(
-                    .flexible(),
-                    spacing: 16,
-                    alignment: .top
-                ),
-                count: isWide ? 2 : 1
-            ),
-            alignment: .center,
-            spacing: 16
-        ) {
-
-            audioSection
-
-            graphicsSection
-
-            displaySection
-
-            controlsSection
         }
     }
 
     // MARK: - Header
 
     private var header: some View {
-
         HStack(spacing: 14) {
-
-            GameIcon(id: "settings")
-                .frame(width: 42, height: 42)
+            GameIcon(id: GameJSON.settings.rawValue)
+                .frame(width: 40, height: 40)
                 .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 5) {
-
+            VStack(alignment: .leading, spacing: 4) {
                 Text("SETTINGS")
                     .font(
                         .system(
-                            size: 24,
-                            weight: .light,
-                            design: .serif
+                            .title2,
+                            design: .serif,
+                            weight: .light
                         )
                     )
-                    .tracking(4)
+                    .tracking(3)
                     .foregroundStyle(gold)
                     .accessibilityAddTraits(.isHeader)
 
                 Text("ENVOY OF ABOVE")
-                    .font(
-                        .system(
-                            size: 9,
-                            design: .monospaced
-                        )
-                    )
+                    .font(.caption2.monospaced())
                     .tracking(2)
                     .foregroundStyle(.secondary)
             }
@@ -180,296 +213,184 @@ struct SettingsView: View {
             Spacer(minLength: 8)
 
             Button(action: onClose) {
-
-                GameIcon(id: "close")
-                    .frame(width: 22, height: 22)
+                GameIcon(id: GameJSON.close.rawValue)
+                    .frame(width: 24, height: 24)
                     .frame(width: 44, height: 44)
-                    .background {
-                        Circle()
-                            .fill(gold.opacity(0.05))
-                    }
-                    .overlay {
-                        Circle()
-                            .strokeBorder(
-                                gold.opacity(0.25)
-                            )
-                    }
-                    .contentShape(Circle())
+                    .contentShape(Rectangle())
             }
             .buttonStyle(EnvoyButtonStyle())
             .accessibilityLabel("Close settings")
         }
     }
 
+    // MARK: - Layout
+
+    @ViewBuilder
+    private func settingsLayout(
+        isWide: Bool
+    ) -> some View {
+        if isWide {
+            HStack(alignment: .top, spacing: 32) {
+                VStack(spacing: 24) {
+                    audioSection
+
+                    sectionDivider
+
+                    graphicsSection
+                }
+                .frame(maxWidth: .infinity)
+
+                VStack(spacing: 24) {
+                    displaySection
+
+                    sectionDivider
+
+                    controlsSection
+                }
+                .frame(maxWidth: .infinity)
+            }
+        } else {
+            VStack(spacing: 24) {
+                audioSection
+
+                sectionDivider
+
+                graphicsSection
+
+                sectionDivider
+
+                displaySection
+
+                sectionDivider
+
+                controlsSection
+            }
+        }
+    }
+
     // MARK: - Audio
 
     private var audioSection: some View {
-
         settingsSection("AUDIO") {
-
-            Toggle(
-                "Background Music",
-                isOn: $musicEnabled
-            )
-
-            sectionDivider
-
-            VStack(alignment: .leading, spacing: 10) {
-
-                HStack {
-
-                    Text("Music Volume")
-
-                    Spacer()
-
-                    Text(
-                        musicVolume,
-                        format: .percent
-                            .precision(.fractionLength(0))
-                    )
-                    .monospacedDigit()
-                    .foregroundStyle(gold)
-                }
-
-                Slider(
-                    value: $musicVolume,
-                    in: 0...1,
-                    step: 0.01
-                )
-                .accessibilityLabel("Music volume")
-            }
-            .disabled(!musicEnabled)
-
-            sectionDivider
-
-            Picker(
-                "Music Style",
-                selection: $musicLook
-            ) {
-
-                ForEach(
-                    EnvoyAudioLook.allCases,
-                    id: \.self
-                ) { look in
-
-                    Text(
-                        String(describing: look)
-                            .capitalized
-                    )
-                    .tag(look)
-                }
-            }
-            .pickerStyle(.menu)
-            .disabled(!musicEnabled)
+            MusicSettingsControls(music: music)
         }
     }
 
     // MARK: - Graphics
 
     private var graphicsSection: some View {
-
         settingsSection("GRAPHICS") {
-
-            settingLabel("Frame Rate")
+            Text("Frame Rate")
+                .font(.subheadline.weight(.medium))
 
             Picker(
                 "Frame Rate",
                 selection: $frameRate
             ) {
-
-                Text("30 FPS").tag(30)
-
-                Text("60 FPS").tag(60)
-
-                Text("120 FPS").tag(120)
+                ForEach(FrameRate.allCases) { option in
+                    Text(option.title)
+                        .tag(option.rawValue)
+                }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(
+                .segmented
+            )
+            .accessibilityLabel("Target Frame Rate")
 
-            Text(frameRateDescription)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            sectionDivider
-
-            HStack {
-
-                Text("Target Frame Rate")
-
-                Spacer()
-
-                Text("\(frameRate) FPS")
-                    .monospacedDigit()
-                    .foregroundStyle(gold)
-            }
-        }
-    }
-
-    private var frameRateDescription: String {
-
-        switch frameRate {
-
-        case 30:
-            "Lower power consumption."
-
-        case 60:
-            "Balanced performance and visual fluidity."
-
-        case 120:
-            "Maximum fluidity on supported devices."
-
-        default:
-            "Actual performance depends on your device."
+            description(selectedFrameRate.description)
         }
     }
 
     // MARK: - Display
 
     private var displaySection: some View {
-
         settingsSection("DISPLAY") {
-
-            settingLabel("HUD Layout")
+            Text("HUD Layout")
+                .font(.subheadline.weight(.medium))
 
             Picker(
                 "HUD Layout",
                 selection: $hudLayout
             ) {
-
-                Text("Adaptive")
-                    .tag("adaptive")
-
-                Text("Compact")
-                    .tag("compact")
+                ForEach(HUDLayout.allCases) { option in
+                    Text(option.title)
+                        .tag(option.rawValue)
+                }
             }
             .pickerStyle(.segmented)
 
-            Text(hudLayoutDescription)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private var hudLayoutDescription: String {
-
-        switch hudLayout {
-
-        case "compact":
-            "Uses the standard HUD arrangement."
-
-        default:
-            "Adjusts the HUD to portrait and landscape layouts."
+            description(selectedHUDLayout.description)
         }
     }
 
     // MARK: - Controls
 
     private var controlsSection: some View {
-
         settingsSection("CONTROLS") {
-
             Toggle(
                 "Haptic Feedback",
                 isOn: $hapticsEnabled
             )
+            .font(.subheadline.weight(.medium))
 
-            Text(
+            description(
                 "Physical feedback during movement and combat."
             )
-            .font(.caption)
-            .foregroundStyle(.secondary)
         }
     }
 
-    // MARK: - Reusable Section
+    // MARK: - Section
 
     private func settingsSection<Content: View>(
-        _ title: String,
+        _ title: LocalizedStringKey,
         @ViewBuilder content: () -> Content
     ) -> some View {
-
-        VStack(alignment: .leading, spacing: 16) {
-
-            HStack(spacing: 10) {
-
-                Rectangle()
-                    .fill(gold)
-                    .frame(width: 4, height: 4)
-                    .rotationEffect(.degrees(45))
-
-                Text(title)
-                    .font(
-                        .system(
-                            size: 11,
-                            weight: .medium,
-                            design: .monospaced
-                        )
-                    )
-                    .tracking(3)
-                    .foregroundStyle(gold)
-                    .accessibilityAddTraits(.isHeader)
-
-                Rectangle()
-                    .fill(
-                        LinearGradient(
-                            colors: [
-                                gold.opacity(0.4),
-                                .clear,
-                            ],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(height: 1)
-            }
+        VStack(alignment: .leading, spacing: 14) {
+            sectionHeader(title)
 
             content()
-                .font(.subheadline)
         }
-        .padding(16)
         .frame(
             maxWidth: .infinity,
             alignment: .leading
         )
-        .background {
+    }
 
+    private func sectionHeader(
+        _ title: LocalizedStringKey
+    ) -> some View {
+        HStack(spacing: 10) {
             Rectangle()
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            gold.opacity(0.055),
-                            gold.opacity(0.015),
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-        }
-        .overlay {
+                .fill(gold)
+                .frame(width: 5, height: 5)
+                .rotationEffect(.degrees(45))
+                .accessibilityHidden(true)
 
-            Rectangle()
-                .strokeBorder(
-                    gold.opacity(0.2),
-                    lineWidth: 1
-                )
-                .allowsHitTesting(false)
+            Text(title)
+                .font(.caption.monospaced().weight(.medium))
+                .tracking(3)
+                .foregroundStyle(gold)
+                .accessibilityAddTraits(.isHeader)
+
+            Spacer(minLength: 0)
         }
     }
 
-    // MARK: - Components
-
-    private func settingLabel(
-        _ title: String
+    private func description(
+        _ text: LocalizedStringKey
     ) -> some View {
-
-        Text(title)
-            .font(.subheadline)
+        Text(text)
+            .font(.caption)
             .foregroundStyle(.secondary)
+            .fixedSize(
+                horizontal: false,
+                vertical: true
+            )
     }
 
     private var sectionDivider: some View {
-
         Rectangle()
-            .fill(gold.opacity(0.12))
+            .fill(gold.opacity(0.15))
             .frame(height: 1)
             .accessibilityHidden(true)
     }
@@ -477,78 +398,65 @@ struct SettingsView: View {
     // MARK: - Reset
 
     private var resetButton: some View {
-
         Button {
-
             showResetConfirmation = true
-
         } label: {
-
             Text("RESTORE DEFAULTS")
+                .font(.caption.weight(.medium))
+                .tracking(2)
+                .foregroundStyle(gold)
                 .frame(maxWidth: .infinity)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(EnvoyMenuButtonStyle())
+        .buttonStyle(EnvoyButtonStyle())
     }
 
     private func resetSettings() {
-
         withAnimation(
             reduceMotion
                 ? nil
                 : .easeInOut(duration: 0.2)
         ) {
-
-            musicEnabled = true
-            musicVolume = 0.5
-            musicLook = .cinematic
-
-            frameRate = 60
-            hapticsEnabled = true
-            hudLayout = "adaptive"
+            frameRate = Defaults.frameRate
+            hapticsEnabled = Defaults.hapticsEnabled
+            hudLayout = Defaults.hudLayout
         }
+
+        music.setVolume(Defaults.musicVolume)
+        music.setEnabled(Defaults.musicEnabled)
     }
 
     // MARK: - Footer
 
     private var footer: some View {
-
         VStack(spacing: 8) {
-
             EnvoyMenuDivider()
 
             Text("POWERED BY ENVOY ENGINE")
                 .tracking(3)
 
-            Text("VERSION \(appVersion)")
+            Text("VERSION \(Self.appVersion)")
                 .tracking(2)
         }
-        .font(
-            .system(
-                size: 9,
-                design: .monospaced
-            )
-        )
+        .font(.caption2.monospaced())
         .foregroundStyle(.secondary)
         .padding(.top, 8)
-    }
-
-    private var appVersion: String {
-
-        Bundle.main.object(
-            forInfoDictionaryKey:
-                "CFBundleShortVersionString"
-        ) as? String ?? "1.0"
     }
 }
 
 // MARK: - Previews
 
 #Preview("Portrait") {
-
-    SettingsView(onClose: {})
+    SettingsView(
+        music: GameMusic(),
+        onClose: {}
+    )
 }
 
 #Preview("Landscape", traits: .landscapeLeft) {
-
-    SettingsView(onClose: {})
+    SettingsView(
+        music: GameMusic(),
+        onClose: {}
+    )
 }

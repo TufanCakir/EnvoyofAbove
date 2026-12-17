@@ -1,0 +1,10 @@
+{
+    "pairs": 3,
+    "colors": [
+        "#69F1EE",
+        "#DC89FF",
+        "#9CFF77"
+    ],
+    "exitColor": "#FFD275",
+    "interactionDistance": 1.35
+}

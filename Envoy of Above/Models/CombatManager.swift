@@ -12,6 +12,14 @@ import Observation
 @Observable
 final class CombatManager {
 
+    var health: CGFloat = 100
+    var coins = 0
+    var sigils = 0
+    var floorNumber = 1
+    var interaction: String?
+    var objective = ""
+    var direction = ""
+
     private(set) var energy: Double = 100
 
     let maxEnergy: Double = 100
@@ -28,21 +36,7 @@ final class CombatManager {
 
     func loadAttacks() throws {
 
-        guard
-            let url = Bundle.main.url(
-                forResource: "attacks",
-                withExtension: "json"
-            )
-        else {
-            throw CocoaError(.fileNoSuchFile)
-        }
-
-        let data = try Data(contentsOf: url)
-
-        let definitions = try JSONDecoder().decode(
-            [AttackDefinition].self,
-            from: data
-        )
+        let definitions = try GameJSON.attacks.decode([AttackDefinition].self)
 
         guard
             Set(definitions.map(\.id)).count
@@ -196,6 +190,10 @@ final class CombatManager {
 
     func reset() {
 
+        health = 100
+        interaction = nil
+        objective = ""
+        direction = ""
         energy = maxEnergy
         cooldowns.removeAll()
         recoveryRemaining = 0

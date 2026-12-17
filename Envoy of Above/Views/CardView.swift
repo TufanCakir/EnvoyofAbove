@@ -597,13 +597,3 @@ private struct CardArrow: Shape {
     }
 }
 
-#Preview {
-
-    CardView(
-        cards: (try? CardLoader.loadAll()) ?? [],
-        onConsume: { card in
-            print("Consumed:", card.name)
-        },
-        onClose: {}
-    )
-}

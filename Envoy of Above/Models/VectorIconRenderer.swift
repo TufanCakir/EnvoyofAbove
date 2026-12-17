@@ -98,11 +98,11 @@ final class VectorIconRenderer {
 
     func load(_ id: String) throws -> VectorIcon {
         if let icon = documents[id] { return icon }
-        guard let url = Bundle.main.url(forResource: id, withExtension: "json")
+        guard let resource = GameJSON(rawValue: id)
         else {
             throw CocoaError(.fileNoSuchFile)
         }
-        let icon = try decode(Data(contentsOf: url))
+        let icon = try decode(resource.data())
         guard icon.id == id else { throw CocoaError(.fileReadCorruptFile) }
         documents[id] = icon
         return icon

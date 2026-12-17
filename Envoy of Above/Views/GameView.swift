@@ -29,7 +29,7 @@ struct GameView: View {
 
     // MARK: - Configuration
 
-    let levelID: String
+    let level: GameJSON
 
     // MARK: - State
 
@@ -39,13 +39,10 @@ struct GameView: View {
     @State private var isPaused = false
     @State private var errorMessage: String?
     @State private var attackTrigger = 0
-    @State private var health: CGFloat = 100
     @State private var maxHealth: CGFloat = 100
     @State private var showInventory = false
     @State private var inventoryItems: [InventoryItem] = []
     @State private var inventoryCapacity = 16
-    @State private var coins = 0
-    @State private var sigil = 0
     @State private var showCards = false
     @State private var availableCards: [CardDefinition] = []
     @State private var hellfireWounds = 0
@@ -58,17 +55,16 @@ struct GameView: View {
 
     // MARK: - Initialization
 
-    init(levelID: String = "hell_arena") {
+    init(level: GameJSON = .hellArena) {
 
-        self.levelID = levelID
+        self.level = level
 
         let gameScene = GameScene(
             size: CGSize(width: 400, height: 800)
         )
 
         gameScene.scaleMode = .resizeFill
-
-        gameScene.configure(levelID: levelID)
+        gameScene.configure(level: level)
 
         _scene = State(initialValue: gameScene)
     }
@@ -87,6 +83,21 @@ struct GameView: View {
                 gameRuntime
 
                 gameHUD(isLandscape: isLandscape)
+                if let action = scene.combat.interaction, !isPaused && !showCards && !showInventory {
+                    Button {
+                        do { try scene.interact() }
+                        catch { errorMessage = error.localizedDescription }
+                    } label: {
+                        Label(action, systemImage: "hand.tap.fill")
+                            .font(.subheadline.bold())
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(.black.opacity(0.85), in: Capsule())
+                            .foregroundStyle(gold)
+                    }
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, isLandscape ? 100 : 150)
+                }
 
                 if isPaused && !showInventory && !showCards {
 
@@ -99,8 +110,8 @@ struct GameView: View {
                     InventoryView(
                         items: inventoryItems,
                         capacity: inventoryCapacity,
-                        coins: coins,
-                        sigil: sigil,
+                        coins: scene.combat.coins,
+                        sigil: scene.combat.sigils,
                         onClose: closeInventory
                     )
                     .zIndex(200)
@@ -123,17 +134,15 @@ struct GameView: View {
         .persistentSystemOverlays(.hidden)
         .onAppear {
 
-            loadLevelInformation()
-
             do {
-                availableCards = try CardLoader.loadAll()
+                levelName = try level.decode(LevelDefinition.self).name
+                availableCards = try GameJSON.loadCards()
             } catch {
                 errorMessage = error.localizedDescription
             }
         }
-        .onDisappear {
-            scene.stopMovement()
-            scene.isPaused = true
+        .onChange(of: scene.combat.health) { _, value in
+            if value <= 0 { pauseGame() }
         }
         .onChange(of: scenePhase) { _, phase in
 
@@ -245,8 +254,15 @@ struct GameView: View {
 
         VStack(spacing: 4) {
 
+            if !scene.combat.objective.isEmpty {
+                Text("\(scene.combat.floorNumber) · \(scene.combat.direction) \(scene.combat.objective)")
+                    .font(.caption.bold())
+                    .foregroundStyle(gold)
+                    .padding(5)
+                    .background(.black.opacity(0.75), in: Capsule())
+            }
             HealthBarView(
-                health: health,
+                health: scene.combat.health,
                 maxHealth: maxHealth
             )
 
@@ -385,9 +401,9 @@ struct GameView: View {
 
         case .heal:
 
-            health = min(
+            scene.combat.health = min(
                 maxHealth,
-                health + CGFloat(card.effect.value)
+                scene.combat.health + CGFloat(card.effect.value)
             )
 
         default:
@@ -577,7 +593,7 @@ struct GameView: View {
                         .tracking(4)
                         .foregroundStyle(gold)
 
-                    Text("PAUSED")
+                    Text(scene.combat.health > 0 ? "PAUSED" : "DEFEATED")
                         .font(
                             .system(
                                 size: 36,
@@ -596,10 +612,9 @@ struct GameView: View {
 
                     VStack(spacing: 12) {
 
-                        pauseButton(
-                            "CONTINUE",
-                            action: resumeGame
-                        )
+                        if scene.combat.health > 0 {
+                            pauseButton("CONTINUE", action: resumeGame)
+                        }
 
                         pauseButton(
                             "RESTART LEVEL",
@@ -646,35 +661,7 @@ struct GameView: View {
         .buttonStyle(EnvoyMenuButtonStyle())
     }
 
-    // MARK: - Level Information
-
-    private func loadLevelInformation() {
-
-        do {
-
-            let level = try LevelLoader.load(levelID)
-
-            levelName = level.name
-
-        } catch {
-
-            errorMessage = error.localizedDescription
-        }
-    }
-
     // MARK: - Game Actions
-
-    private func performAttack() {
-
-        guard !isPaused, !showInventory else {
-            return
-        }
-
-        attackTrigger += 1
-
-        // Future combat system:
-        // scene.performAttack()
-    }
 
     private func pauseGame() {
 
@@ -702,10 +689,10 @@ struct GameView: View {
 
             scene.stopMovement()
 
-            try scene.loadLevel(levelID)
+            try scene.loadLevel(level)
 
             levelName =
-                scene.currentLevel?.name ?? levelID
+                scene.currentLevel?.name ?? level.rawValue
 
             resumeGame()
 
@@ -757,10 +744,10 @@ struct GameControlButtonStyle: ButtonStyle {
 
 #Preview("Portrait") {
 
-    GameView(levelID: "hell_arena")
+    GameView(level: .hellArena)
 }
 
 #Preview("Landscape", traits: .landscapeLeft) {
 
-    GameView(levelID: "hell_arena")
+    GameView(level: .hellArena)
 }

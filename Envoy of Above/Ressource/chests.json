@@ -1,0 +1,23 @@
+{
+    "chance": 0.38,
+    "types": [
+        {
+            "name": "Ember Chest",
+            "color": "#F8B54D",
+            "coins": 25,
+            "sigils": 1
+        },
+        {
+            "name": "Moon Reliquary",
+            "color": "#7CE2FF",
+            "coins": 12,
+            "sigils": 4
+        },
+        {
+            "name": "Royal Coffer",
+            "color": "#E5A4FF",
+            "coins": 60,
+            "sigils": 2
+        }
+    ]
+}
