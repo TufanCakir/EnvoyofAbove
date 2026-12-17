@@ -68,6 +68,7 @@ final class GameScene: SKScene {
         var pending: Windup?
     }
     private var tiles: [Int: SKSpriteNode] = [:]
+    private var encounterTextures: [String: SKTexture] = [:]
     private var textures: [Int: SKTexture] = [:]
     private var visibleBounds = CGRect.null
 
@@ -601,6 +602,41 @@ final class GameScene: SKScene {
 
     // MARK: - Dungeon encounters
 
+    // JSON coordinates start at the upper left. Rasterize each design once per scene.
+    private func encounterSprite(
+        key: String,
+        size: CGSize,
+        colors: [String: String],
+        layers: [DungeonEncounters.Layer]
+    ) -> SKSpriteNode {
+        let sprite = SKSpriteNode()
+        sprite.size = size
+        sprite.anchorPoint = CGPoint(x: 0.5, y: 0)
+        if let texture = encounterTextures[key] {
+            sprite.texture = texture
+            return sprite
+        }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        let image = UIGraphicsImageRenderer(size: size, format: format).image {
+            output in
+            let context = output.cgContext
+            for layer in layers {
+                guard let hex = colors[layer.paint] else { continue }
+                context.setFillColor(
+                    color(hex, opacity: layer.opacity ?? 1).cgColor
+                )
+                context.addLines(between: layer.points)
+                context.closePath()
+                context.fillPath()
+            }
+        }
+        let texture = SKTexture(image: image)
+        encounterTextures[key] = texture
+        sprite.texture = texture
+        return sprite
+    }
+
     private func place(
         _ spawn: DungeonEncounters.Spawn,
         at index: Int,
@@ -611,20 +647,6 @@ final class GameScene: SKScene {
         node.zPosition = -node.position.y
         actors.addChild(node)
         markers[index] = node
-
-        func shape(_ rect: CGRect, _ tint: UIColor, oval: Bool = false)
-            -> SKShapeNode
-        {
-            let part =
-                oval
-                ? SKShapeNode(ellipseIn: rect)
-                : SKShapeNode(rect: rect, cornerRadius: 4)
-            part.fillColor = tint.withAlphaComponent(0.25)
-            part.strokeColor = tint
-            part.lineWidth = 3
-            node.addChild(part)
-            return part
-        }
 
         switch spawn {
         case .enemy(let baseType), .boss(let baseType, _):
@@ -637,38 +659,55 @@ final class GameScene: SKScene {
             let tint = color(type.color)
             node.name = type.name
             node.setScale(boss ? 1.45 : 1)
-            let path = CGMutablePath()
-            path.addLines(between: [
-                CGPoint(x: -31, y: 0), CGPoint(x: -20, y: 44),
-                CGPoint(x: -32, y: 85),
-                CGPoint(x: -10, y: 65), CGPoint(x: 10, y: 65),
-                CGPoint(x: 32, y: 85),
-                CGPoint(x: 20, y: 44), CGPoint(x: 31, y: 0),
-                CGPoint(x: 0, y: 12),
-            ])
-            path.closeSubpath()
-            let body = SKShapeNode(path: path)
-            body.fillColor = color("#180F23")
-            body.strokeColor = tint
-            body.lineWidth = 3
-            body.glowWidth = boss ? 6 : 2
-            node.addChild(body)
-            if let form = baseType.form {
-                node.addChild(demon(form: form.rawValue, tint: tint))
-            }
-            for x in [-14, 6] {
-                _ = shape(
-                    CGRect(x: x, y: 45, width: 8, height: 4),
-                    tint,
-                    oval: true
+            if boss {
+                let path = CGMutablePath()
+                path.addLines(between: [
+                    CGPoint(x: -31, y: 0), CGPoint(x: -20, y: 44),
+                    CGPoint(x: -32, y: 85),
+                    CGPoint(x: -10, y: 65), CGPoint(x: 10, y: 65),
+                    CGPoint(x: 32, y: 85),
+                    CGPoint(x: 20, y: 44), CGPoint(x: 31, y: 0),
+                    CGPoint(x: 0, y: 12),
+                ])
+                path.closeSubpath()
+                let body = SKShapeNode(path: path)
+                body.fillColor = color("#180F23")
+                body.strokeColor = tint
+                body.lineWidth = 3
+                body.glowWidth = 6
+                node.addChild(body)
+                if let form = baseType.form {
+                    node.addChild(demon(form: form.rawValue, tint: tint))
+                }
+                for x in [-14, 6] {
+                    let eye = SKShapeNode(
+                        ellipseIn: CGRect(x: x, y: 45, width: 8, height: 4)
+                    )
+                    eye.fillColor = tint.withAlphaComponent(0.25)
+                    eye.strokeColor = tint
+                    eye.lineWidth = 3
+                    node.addChild(eye)
+                }
+            } else if let size = type.size, let colors = type.colors,
+                let layers = type.layers
+            {
+                node.addChild(
+                    encounterSprite(
+                        key: "enemy." + type.name,
+                        size: size,
+                        colors: colors,
+                        layers: layers
+                    )
                 )
             }
+            let width = boss ? 64 : type.size?.width ?? 64
+            let height = boss ? 85 : type.size?.height ?? 85
             let bar = SKSpriteNode(
                 color: tint,
-                size: CGSize(width: 64, height: 5)
+                size: CGSize(width: width, height: 5)
             )
             bar.anchorPoint = CGPoint(x: 0, y: 0.5)
-            bar.position = CGPoint(x: -32, y: 94)
+            bar.position = CGPoint(x: -width / 2, y: height + 9)
             bar.name = "hp"
             node.addChild(bar)
             foes[index] = Foe(
@@ -679,29 +718,40 @@ final class GameScene: SKScene {
             )
         case .chest(let chest):
             node.name = chest.name
-            let tint = color(chest.color)
-            _ = shape(CGRect(x: -34, y: 0, width: 68, height: 42), tint)
-            _ = shape(CGRect(x: -35, y: 26, width: 70, height: 18), tint)
-            shape(CGRect(x: -6, y: 15, width: 12, height: 15), tint).fillColor =
-                tint
-        case .portal(_, let hex), .exit(let hex):
-            let tint = color(hex)
-            node.name = "portal"
-            let ring = shape(
-                CGRect(x: -35, y: 0, width: 70, height: 106),
-                tint,
-                oval: true
+            node.addChild(
+                encounterSprite(
+                    key: "chest." + chest.name,
+                    size: chest.size,
+                    colors: chest.colors,
+                    layers: chest.layers
+                )
             )
-            ring.glowWidth = 7
-            _ = shape(
-                CGRect(x: -26, y: 9, width: 52, height: 88),
-                tint,
-                oval: true
-            )
-            if case .exit = spawn {
+        case .portal, .exit:
+            guard let portals = content?.portals else { return }
+            let design: DungeonEncounters.Portals.Design
+            var colors: [String: String]
+            let key: String
+            if case .portal(_, let hex) = spawn {
+                design = portals.portal
+                colors = design.colors
+                colors["glow"] = hex
+                key = "portal." + hex
+                node.name = "portal"
+            } else {
+                design = portals.exit
+                colors = design.colors
+                key = "exit"
                 node.alpha = bossAlive ? 0.35 : 1
                 node.name = "exit"
             }
+            node.addChild(
+                encounterSprite(
+                    key: key,
+                    size: design.size,
+                    colors: colors,
+                    layers: design.layers
+                )
+            )
         }
     }
 

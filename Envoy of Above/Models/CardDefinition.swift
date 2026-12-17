@@ -10,8 +10,8 @@ import Foundation
 nonisolated enum CardRarity:
     String, Codable, CaseIterable, Sendable
 {
-
     case common
+    case uncommon
     case rare
     case epic
     case legendary

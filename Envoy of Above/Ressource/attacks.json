@@ -1,24 +1,24 @@
 [
     {
         "id": "attack",
-        "name": "Normal Attack",
+        "name": "Infernal Strike",
         "iconID": "attack",
-        "damage": 20,
+        "damage": 22,
         "energyCost": 0,
-        "cooldown": 0.35,
-        "range": 110,
-        "angle": 90,
-        "knockback": 15
+        "cooldown": 0.32,
+        "range": 120,
+        "angle": 100,
+        "knockback": 20
     },
     {
         "id": "heavy-attack",
-        "name": "Heavy Attack",
+        "name": "Infernal Cleave",
         "iconID": "heavy-attack",
-        "damage": 55,
+        "damage": 85,
         "energyCost": 25,
-        "cooldown": 1.4,
-        "range": 160,
-        "angle": 140,
-        "knockback": 65
+        "cooldown": 1.25,
+        "range": 185,
+        "angle": 160,
+        "knockback": 90
     }
 ]

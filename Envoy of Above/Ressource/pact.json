@@ -1,8 +1,8 @@
 {
     "capacity": 12000,
-    "blessingChance": 0.05,
+    "blessingChance": 0.08,
     "blessingMultiplier": 2,
-    "graceSeconds": 18,
-    "damagePerWound": 3,
-    "tickSeconds": 2
+    "graceSeconds": 30,
+    "damagePerWound": 2,
+    "tickSeconds": 3
 }

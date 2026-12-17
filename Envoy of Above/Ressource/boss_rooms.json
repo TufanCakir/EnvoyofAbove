@@ -23,34 +23,58 @@
                             {
                                 "pattern": "ring",
                                 "range": 205,
-                                "width": 105,
                                 "windup": 0.95,
-                                "cooldown": 1.3
+                                "cooldown": 1.3,
+                                "width": 105
                             }
                         ]
                     },
                     {
-                        "atOrBelowHealth": 0.5,
+                        "atOrBelowHealth": 0.65,
                         "attacks": [
                             {
-                                "pattern": "beam",
-                                "range": 235,
-                                "width": 42,
-                                "windup": 0.8,
-                                "cooldown": 1.25
-                            },
-                            {
                                 "pattern": "ring",
-                                "range": 205,
-                                "width": 105,
-                                "windup": 0.95,
-                                "cooldown": 1.3
+                                "range": 220,
+                                "windup": 1.0,
+                                "cooldown": 1.25,
+                                "width": 100
                             },
                             {
                                 "pattern": "pulse",
-                                "range": 96,
-                                "windup": 0.72,
-                                "cooldown": 1.65
+                                "range": 110,
+                                "windup": 0.78,
+                                "cooldown": 1.4
+                            },
+                            {
+                                "pattern": "beam",
+                                "range": 220,
+                                "windup": 0.9,
+                                "cooldown": 1.5,
+                                "width": 38
+                            }
+                        ]
+                    },
+                    {
+                        "atOrBelowHealth": 0.3,
+                        "attacks": [
+                            {
+                                "pattern": "pulse",
+                                "range": 125,
+                                "windup": 0.85,
+                                "cooldown": 1.2
+                            },
+                            {
+                                "pattern": "ring",
+                                "range": 235,
+                                "windup": 1.0,
+                                "cooldown": 1.2,
+                                "width": 95
+                            },
+                            {
+                                "pattern": "pulse",
+                                "range": 105,
+                                "windup": 0.7,
+                                "cooldown": 1.35
                             }
                         ]
                     }
@@ -90,9 +114,9 @@
                             {
                                 "pattern": "beam",
                                 "range": 285,
-                                "width": 42,
                                 "windup": 0.8,
-                                "cooldown": 1.25
+                                "cooldown": 1.25,
+                                "width": 42
                             },
                             {
                                 "pattern": "pulse",
@@ -103,27 +127,53 @@
                         ]
                     },
                     {
-                        "atOrBelowHealth": 0.5,
+                        "atOrBelowHealth": 0.7,
                         "attacks": [
+                            {
+                                "pattern": "beam",
+                                "range": 300,
+                                "windup": 0.8,
+                                "cooldown": 1.15,
+                                "width": 38
+                            },
                             {
                                 "pattern": "ring",
                                 "range": 205,
-                                "width": 105,
                                 "windup": 0.95,
-                                "cooldown": 1.3
+                                "cooldown": 1.3,
+                                "width": 105
                             },
                             {
                                 "pattern": "beam",
-                                "range": 285,
-                                "width": 42,
-                                "windup": 0.8,
-                                "cooldown": 1.25
+                                "range": 270,
+                                "windup": 0.75,
+                                "cooldown": 1.25,
+                                "width": 42
+                            }
+                        ]
+                    },
+                    {
+                        "atOrBelowHealth": 0.35,
+                        "attacks": [
+                            {
+                                "pattern": "ring",
+                                "range": 220,
+                                "windup": 1,
+                                "cooldown": 1.2,
+                                "width": 90
+                            },
+                            {
+                                "pattern": "beam",
+                                "range": 315,
+                                "windup": 0.85,
+                                "cooldown": 1.1,
+                                "width": 48
                             },
                             {
                                 "pattern": "pulse",
-                                "range": 90,
-                                "windup": 0.72,
-                                "cooldown": 1.45
+                                "range": 100,
+                                "windup": 0.75,
+                                "cooldown": 1.3
                             }
                         ]
                     }
@@ -169,28 +219,28 @@
                             {
                                 "pattern": "ring",
                                 "range": 205,
-                                "width": 105,
                                 "windup": 0.95,
-                                "cooldown": 1.3
+                                "cooldown": 1.3,
+                                "width": 105
                             }
                         ]
                     },
                     {
-                        "atOrBelowHealth": 0.5,
+                        "atOrBelowHealth": 0.75,
                         "attacks": [
                             {
                                 "pattern": "beam",
                                 "range": 235,
-                                "width": 42,
                                 "windup": 0.8,
-                                "cooldown": 1.25
+                                "cooldown": 1.25,
+                                "width": 42
                             },
                             {
                                 "pattern": "ring",
                                 "range": 205,
-                                "width": 105,
                                 "windup": 0.95,
-                                "cooldown": 1.3
+                                "cooldown": 1.3,
+                                "width": 105
                             },
                             {
                                 "pattern": "pulse",
@@ -201,14 +251,39 @@
                         ]
                     },
                     {
+                        "atOrBelowHealth": 0.5,
+                        "attacks": [
+                            {
+                                "pattern": "ring",
+                                "range": 240,
+                                "windup": 0.95,
+                                "cooldown": 1.2,
+                                "width": 100
+                            },
+                            {
+                                "pattern": "beam",
+                                "range": 290,
+                                "windup": 0.8,
+                                "cooldown": 1.15,
+                                "width": 50
+                            },
+                            {
+                                "pattern": "pulse",
+                                "range": 125,
+                                "windup": 0.85,
+                                "cooldown": 1.3
+                            }
+                        ]
+                    },
+                    {
                         "atOrBelowHealth": 0.25,
                         "attacks": [
                             {
                                 "pattern": "beam",
                                 "range": 330,
-                                "width": 60,
-                                "windup": 0.65,
-                                "cooldown": 1.05
+                                "windup": 0.8,
+                                "cooldown": 1.05,
+                                "width": 60
                             },
                             {
                                 "pattern": "pulse",
@@ -219,9 +294,16 @@
                             {
                                 "pattern": "ring",
                                 "range": 260,
-                                "width": 100,
-                                "windup": 0.85,
-                                "cooldown": 1.1
+                                "windup": 0.95,
+                                "cooldown": 1.1,
+                                "width": 100
+                            },
+                            {
+                                "pattern": "beam",
+                                "range": 300,
+                                "windup": 0.75,
+                                "cooldown": 1.2,
+                                "width": 48
                             }
                         ]
                     }

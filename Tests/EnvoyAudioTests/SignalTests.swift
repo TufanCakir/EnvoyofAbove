@@ -225,3 +225,29 @@ extension DungeonTests {
         }
     }
 }
+
+@Test func layeredCharacterAndPortalArtwork() throws {
+    let base = try PlayerArtwork.read(GameJSON.player.data(bundle: .module))
+    let campaign = try Campaign(bundle: .module)
+    for fighter in campaign.fighters {
+        let artwork = fighter.appearance(base)
+        #expect(artwork.layers.count == base.layers.count + fighter.layers.count)
+        #expect(try PlayerArtwork.read(artwork.data()) == artwork)
+    }
+    let oldExport = """
+    {"colors":{"ink":["#221122"],"cloth":["#221122"],"jacket":["#221122"],
+    "skin":["#221122"],"eyes":["#221122"],"hair":["#221122"],
+    "hairLight":["#221122"],"hairShadow":["#221122"]},
+    "crown":false,"cape":true,"shoulder":false,
+    "seal":[{"paint":"ink","points":[[-1,0],[0,1],[1,0]]}],
+    "lowerBody":[{"paint":"ink","points":[[-10,420],[0,460],[10,420]]}],
+    "torso":[{"seal":[2,160,4]}],
+    "head":[{"paint":"ink","points":[[-20,60],[0,100],[20,60]]}]}
+    """
+    let migrated = try PlayerArtwork.studioArtwork(Data(oldExport.utf8), base: base)
+    #expect(migrated.layers[1].points.first == CGPoint(x: 158, y: 160))
+    #expect(migrated.cape && !migrated.crown)
+    let portals = try DungeonEncounters(bundle: .module).portals
+    #expect(portals.portal.layers.contains { $0.paint == "glow" })
+    #expect(portals.exit.layers.contains { $0.paint == "glow" })
+}

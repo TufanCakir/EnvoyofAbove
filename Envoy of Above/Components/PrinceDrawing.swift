@@ -19,7 +19,10 @@ final class PrinceAppearance {
     private init() {
         original = try? PlayerArtwork.read(GameJSON.player.data())
         current =
-            (try? PlayerArtwork.read(Data(contentsOf: Self.url))) ?? original
+            (try? PlayerArtwork.studioArtwork(
+                Data(contentsOf: Self.url),
+                base: original
+            )) ?? original
     }
 
     func apply(_ artwork: PlayerArtwork) throws {
@@ -40,10 +43,20 @@ final class PrinceAppearance {
 
 struct PrinceDrawing {
     let artwork: PlayerArtwork
+    private let groups: [PlayerArtwork.Group: [PlayerArtwork.Layer]]
     private let paints: [String: Gradient]
 
     init(_ artwork: PlayerArtwork) {
         self.artwork = artwork
+        let normalized = artwork.layers.map { layer in
+            var result = layer.scaled(
+                from: artwork.size,
+                to: CGSize(width: 320, height: 480)
+            )
+            for i in result.points.indices { result.points[i].x -= 160 }
+            return result
+        }
+        groups = Dictionary(grouping: normalized) { $0.group ?? .badge }
         paints = artwork.colors.mapValues { stops in
             Gradient(colors: stops.map { Color(hex: $0) })
         }
@@ -83,18 +96,19 @@ struct PrinceDrawing {
         )
         g.translateBy(x: size.width / 2, y: size.height - height * scale)
         g.scaleBy(x: scale, y: scale)
-        if !portrait { render(artwork.lowerBody, in: g, time: time) }
+        if !portrait { render(.lowerBody, in: g, time: time) }
 
         let breath = 1.6 * sin(time * 1.4)
         g.translateBy(x: 0, y: breath)
         g.scaleBy(x: 1, y: 1 - breath / 238)
-        render(artwork.torso, in: g, time: time)
+        render(.torso, in: g, time: time)
+        render(.badge, in: g, time: time)
         g.translateBy(x: 0, y: 97)
         g.rotate(
             by: .degrees(thinking ? -8 + sin(time * 1.2) : 0.8 * sin(time))
         )
         g.translateBy(x: 0, y: -97)
-        render(artwork.head, in: g, time: time)
+        render(.head, in: g, time: time)
     }
 
     // Five angles from front to back. SpriteKit mirrors the three rightward views.
@@ -295,23 +309,8 @@ struct PrinceDrawing {
         if profile > 0.5 { arm(-near) }
         let upright = g
         g.scaleBy(x: width, y: 1)
-        polygon(
-            "cloth",
-            [
-                CGPoint(x: -65, y: 115), CGPoint(x: 0, y: 93),
-                CGPoint(x: 65, y: 115), CGPoint(x: 43, y: 204),
-                CGPoint(x: 59, y: 295), CGPoint(x: 0, y: 264),
-                CGPoint(x: -59, y: 295),
-            ]
-        )
-        polygon(
-            "jacket",
-            [
-                CGPoint(x: -66, y: 114), CGPoint(x: 0, y: 85),
-                CGPoint(x: 66, y: 114), CGPoint(x: 42, y: 181),
-                CGPoint(x: 0, y: rear ? 186 : 155), CGPoint(x: -42, y: 181),
-            ]
-        )
+        render(.walk, in: g, time: 0)
+        render(rear ? .back : .front, in: g, time: 0)
         segment("sash", CGPoint(x: -48, y: 216), CGPoint(x: 48, y: 205), 14, 14)
         segment("trim", CGPoint(x: -48, y: 225), CGPoint(x: 48, y: 214), 3, 3)
         if !rear {
@@ -321,65 +320,26 @@ struct PrinceDrawing {
         }
         g = upright
         if rear { cloak() }
+        g.scaleBy(x: width, y: 1)
+        render(rear ? .backBadge : .badge, in: g, time: 0)
+        g = upright
         if profile <= 0.5 { arm(-near) }
         arm(near)
         g.translateBy(x: profile * 9, y: 5)
         if angle <= 1 {
             g.scaleBy(x: 1 - profile * 0.2, y: 1)
-            render(artwork.head, in: g, time: 0)
+            render(.head, in: g, time: 0)
         } else {
-            if angle == 2 {
-                polygon(
-                    "skin",
-                    [
-                        CGPoint(x: -17, y: 40), CGPoint(x: 24, y: 45),
-                        CGPoint(x: 34, y: 76), CGPoint(x: 42, y: 81),
-                        CGPoint(x: 32, y: 84), CGPoint(x: 27, y: 101),
-                        CGPoint(x: -12, y: 94),
-                    ]
-                )
-                segment(
-                    "eyes",
-                    CGPoint(x: 17, y: 71),
-                    CGPoint(x: 30, y: 69),
-                    3,
-                    2
-                )
-            }
-            let fringe: CGFloat = angle == 2 ? 10 : 33
-            polygon(
-                "hair",
-                [
-                    CGPoint(x: -40, y: 55), CGPoint(x: -27, y: 32),
-                    CGPoint(x: 3, y: 21), CGPoint(x: 33, y: 37),
-                    CGPoint(x: 40, y: 61), CGPoint(x: fringe, y: 56),
-                    CGPoint(x: fringe - 3, y: 95), CGPoint(x: -5, y: 107),
-                    CGPoint(x: -22, y: 94), CGPoint(x: -39, y: 102),
-                ]
-            )
-            polygon(
-                "hairLight",
-                [
-                    CGPoint(x: -37, y: 55), CGPoint(x: 0, y: 27),
-                    CGPoint(x: 22, y: 38), CGPoint(x: 0, y: 35),
-                ]
-            )
-            polygon(
-                "hairShadow",
-                [
-                    CGPoint(x: -36, y: 64), CGPoint(x: -6, y: 97),
-                    CGPoint(x: -25, y: 90),
-                ]
-            )
+            render(angle == 2 ? .sideHead : .backHead, in: g, time: 0)
         }
     }
 
     private func render(
-        _ layers: [PlayerArtwork.Layer],
+        _ group: PlayerArtwork.Group,
         in context: GraphicsContext,
         time: Double
     ) {
-        for layer in layers {
+        for layer in groups[group] ?? [] {
             switch layer.part {
             case .crown where !artwork.crown, .cape where !artwork.cape,
                 .shoulder where !artwork.shoulder:
@@ -389,16 +349,9 @@ struct PrinceDrawing {
             for side: CGFloat in layer.mirror == true ? [-1, 1] : [1] {
                 var g = context
                 g.scaleBy(x: side, y: 1)
-                if let seal = layer.seal {
-                    let rise = layer.part == .crown ? 1.4 * sin(time * 1.6) : 0
-                    g.translateBy(x: seal[0], y: seal[1] + rise)
-                    g.scaleBy(x: seal[2], y: seal[2])
-                    render(artwork.seal, in: g, time: time)
-                    continue
-                }
-                guard let name = layer.paint, let gradient = paints[name],
-                    var points = layer.points
-                else { continue }
+                g.opacity *= layer.opacity ?? 1
+                guard let gradient = paints[layer.paint] else { continue }
+                var points = layer.points
                 if layer.part == .cape {
                     for i in points.indices where points[i].y > 340 {
                         if side < 0 { points[i].y -= 50 }

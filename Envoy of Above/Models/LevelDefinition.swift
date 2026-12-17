@@ -207,16 +207,14 @@ nonisolated struct Dungeon {
                 ? rooms[0]
                 : rooms[Int.random(in: 1..<rooms.count, using: &random)]
             func cell(_ j: Int) -> Int { origin(i) + (j / w) * width + j % w }
-            if i == bossIndex, let boss, let content {
+            if i == bossIndex, let boss {
                 template = boss.map.flatMap { $0.utf8 }
                 for j in template.indices {
                     switch template[j] {
                     case UInt8(ascii: "B"):
                         placements[cell(j)] = .boss(boss.boss, room: boss.name)
                     case UInt8(ascii: "X"):
-                        placements[cell(j)] = .exit(
-                            color: content.portals.exitColor
-                        )
+                        placements[cell(j)] = .exit
                     default: continue
                     }
                     template[j] = Self.floorTile
@@ -279,8 +277,8 @@ nonisolated struct Dungeon {
                     using: &random
                 )
                 let b = portalSites.remove(at: other)
-                let color = content.portals.colors[
-                    i % content.portals.colors.count
+                let color = content.portals.pairColors[
+                    i % content.portals.pairColors.count
                 ]
                 placements[a] = .portal(destination: b, color: color)
                 placements[b] = .portal(destination: a, color: color)

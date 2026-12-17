@@ -1,4 +1,3 @@
-
 //
 //  MusicView.swift
 //  Envoy of Above
@@ -9,77 +8,112 @@
 import SwiftUI
 
 struct MusicView: View {
-
     @Environment(\.dismiss) private var dismiss
-
     @State private var searchText = ""
-
     let music: GameMusic
-
     // MARK: - Tracks
-
     private var filteredTracks: [Int] {
         let query = searchText.trimmingCharacters(
             in: .whitespacesAndNewlines
         )
-
         guard !query.isEmpty else {
             return Array(music.tracks.indices)
         }
-
         return music.tracks.indices.filter {
             music.tracks[$0].localizedStandardContains(query)
         }
     }
-
     private var canPlay: Bool {
-        music.isEnabled &&
-        !music.isLoading &&
-        !music.loadFailed &&
-        !music.tracks.isEmpty
+        !changingTrack && music.isEnabled && !music.isLoading
+            && !music.loadFailed && !music.tracks.isEmpty
     }
-
     // MARK: - Body
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var changingTrack = false
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 24) {
-                    player
-                    MusicSettingsControls(music: music)
-                    Divider()
-                    trackList
-                }
-                .padding(20)
-                .frame(maxWidth: 680)
-                .frame(maxWidth: .infinity)
-            }
-            .background(Color.envoyVoid)
-            .navigationTitle("Soundtrack")
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(
-                text: $searchText,
-                prompt: "Search soundtrack"
-            )
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+        GeometryReader { geometry in
+            let wide =
+                geometry.size.width >= 760
+                && !dynamicTypeSize.isAccessibilitySize
+            VStack(spacing: 12) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 5) {
+                        Text("SOUNDTRACK")
+                            .font(.system(.title2, design: .serif))
+                            .tracking(3)
+                            .foregroundStyle(Color.envoyGold)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("ECHOES OF THE PACT")
+                            .font(.caption2.monospaced())
+                            .foregroundStyle(Color.envoyTextSecondary)
+                    }
+                    Spacer()
+                    EnvoyNavigationButton("RETURN", symbol: "chevron.left") {
                         dismiss()
                     }
                 }
+                .padding(.horizontal, 20)
+                EnvoyMenuDivider()
+                ScrollView {
+                    if wide {
+                        HStack(alignment: .top, spacing: 20) {
+                            playerColumn.frame(maxWidth: .infinity)
+                            library.frame(maxWidth: .infinity)
+                        }.padding(20)
+                    } else {
+                        VStack(spacing: 20) {
+                            playerColumn
+                            library
+                        }.padding(16).frame(maxWidth: 560)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
         }
+        .background { EnvoyStudioBackground().ignoresSafeArea() }
         .tint(Color.envoyGoldLight)
         .preferredColorScheme(.dark)
+        .accessibilityAction(.escape) { dismiss() }
+    }
+
+    private var playerColumn: some View {
+        VStack(spacing: 16) {
+            player.envoyPanel(ornamented: true)
+            MusicSettingsControls(music: music).envoyPanel()
+        }
+    }
+
+    private var library: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Image(systemName: "magnifyingglass")
+                TextField("Search soundtrack", text: $searchText)
+                    .autocorrectionDisabled()
+                if !searchText.isEmpty {
+                    Button {
+                        searchText = ""
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel("Clear search")
+                }
+            }
+            .foregroundStyle(Color.envoyGold)
+            .padding(12)
+            .background(Color.envoyVoid)
+            .overlay { Rectangle().strokeBorder(Color.envoyBorder) }
+            trackList
+        }.envoyPanel(ornamented: true)
     }
 
     // MARK: - Player
-
     private var player: some View {
         VStack(spacing: 22) {
             artwork
             playerHeader
-
             if music.isLoading {
                 loadingState
             } else if music.loadFailed {
@@ -89,92 +123,83 @@ struct MusicView: View {
             } else {
                 playbackTimeline
             }
-
             playbackControls
         }
         .frame(maxWidth: .infinity)
     }
-
     // MARK: - Artwork
-
     // MARK: - Artwork
-
     private var artwork: some View {
-        GameIcon(id: GameJSON.crown.rawValue)
-            .frame(width: 128, height: 128)
-            .accessibilityHidden(true)
+        ZStack {
+            Circle().strokeBorder(Color.envoyGold.opacity(0.25))
+            Circle().strokeBorder(
+                Color.envoyGold.opacity(0.45),
+                style: StrokeStyle(lineWidth: 1, dash: [2, 6])
+            ).padding(10)
+            Circle().strokeBorder(Color.envoyBorder).padding(20)
+            GameIcon(id: GameJSON.crown.rawValue).padding(38)
+        }
+        .frame(width: 180, height: 180)
+        .accessibilityHidden(true)
     }
-
     // MARK: - Header
-
     private var playerHeader: some View {
         VStack(spacing: 8) {
             Text("ENVOY OF ABOVE")
                 .font(.caption.weight(.semibold))
                 .tracking(3)
                 .foregroundStyle(Color.envoyGoldLight)
-
             Text(music.title)
-                .font(.title2.weight(.bold))
+                .font(.system(.title2, design: .serif).weight(.medium))
+                .foregroundStyle(Color.envoyGoldLight)
                 .multilineTextAlignment(.center)
-                .contentTransition(.numericText())
 
             if !music.tracks.isEmpty {
                 Text(
                     "Original Soundtrack · \(music.selectedIndex + 1) of \(music.tracks.count)"
                 )
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.envoyTextSecondary)
             }
-
             playbackStatus
         }
     }
-
     private var playbackStatus: some View {
         HStack(spacing: 6) {
             Circle()
                 .fill(
                     music.isPlaying
-                    ? Color.envoyGoldLight
-                    : Color.secondary
+                        ? Color.envoyGoldLight
+                        : Color.secondary
                 )
                 .frame(width: 6, height: 6)
-
             Text(statusText)
                 .font(.caption2.weight(.semibold))
                 .tracking(1.2)
         }
         .foregroundStyle(
             music.isPlaying
-            ? Color.envoyGoldLight
-            : Color.secondary
+                ? Color.envoyGoldLight
+                : Color.secondary
         )
         .accessibilityElement(children: .combine)
     }
-
     private var statusText: LocalizedStringKey {
         if !music.isEnabled {
             return "DISABLED"
         }
-
         if music.isLoading {
             return "PREPARING"
         }
-
         if music.loadFailed {
             return "UNAVAILABLE"
         }
-
         if music.tracks.isEmpty {
             return "NO TRACKS"
         }
-
         return music.isPlaying ? "NOW PLAYING" : "PAUSED"
     }
-
     // MARK: - Timeline
-
     private var playbackTimeline: some View {
         TimelineView(
             .animation(
@@ -184,29 +209,23 @@ struct MusicView: View {
         ) { _ in
             let duration = music.duration
             let elapsed = music.position
-
             let progress = normalizedProgress(
                 elapsed: elapsed,
                 duration: duration
             )
-
             VStack(spacing: 10) {
                 if !music.waveform.isEmpty {
                     waveform(progress: progress)
                 }
-
                 ProgressView(value: progress)
                     .tint(Color.envoyGoldLight)
-
                 HStack {
                     Text(time(elapsed))
-
                     Spacer()
-
                     Text(time(duration))
                 }
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.envoyTextSecondary)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Playback Progress")
@@ -215,81 +234,75 @@ struct MusicView: View {
             )
         }
     }
-
     private func normalizedProgress(
         elapsed: TimeInterval,
         duration: TimeInterval
     ) -> Double {
         guard elapsed.isFinite,
-              duration.isFinite,
-              duration > 0
+            duration.isFinite,
+            duration > 0
         else {
             return 0
         }
-
         return min(1, max(0, elapsed / duration))
     }
-
     // MARK: - Waveform
-
     private func waveform(progress: Double) -> some View {
         Canvas { context, size in
             let samples = music.waveform
-
             guard !samples.isEmpty,
-                  size.width > 0,
-                  size.height > 0
+                size.width > 0,
+                size.height > 0
             else {
                 return
             }
-
-            let step = size.width / CGFloat(samples.count)
-
+            let strideSize = max(1, Int(ceil(Double(samples.count) / 160)))
+            let count = (samples.count - 1) / strideSize + 1
+            let step = size.width / CGFloat(count)
             var playedPath = Path()
             var remainingPath = Path()
-
-            for (index, amplitude) in samples.enumerated() {
-                let value = CGFloat(amplitude)
-
-                let normalized = value.isFinite
+            for index in 0..<count {
+                let start = index * strideSize
+                let end = start + min(strideSize, samples.count - start)
+                let value = samples[start..<end].reduce(CGFloat.zero) {
+                    peak,
+                    sample in
+                    let v = CGFloat(sample)
+                    return v.isFinite ? max(peak, abs(v)) : peak
+                }
+                let normalized =
+                    value.isFinite
                     ? min(1, max(0, value))
                     : 0
-
                 let height = max(
                     3,
                     size.height * normalized * 0.9
                 )
-
                 let rect = CGRect(
                     x: CGFloat(index) * step + step * 0.15,
                     y: (size.height - height) / 2,
                     width: step * 0.7,
                     height: height
                 )
-
                 let bar = Path(
                     roundedRect: rect,
                     cornerRadius: step * 0.35
                 )
-
                 let played =
-                    Double(index) / Double(samples.count)
+                    Double(index) / Double(count)
                     < progress
-
                 if played {
                     playedPath.addPath(bar)
                 } else {
                     remainingPath.addPath(bar)
                 }
             }
-
             context.fill(
                 remainingPath,
                 with: .color(
                     Color.envoyGoldLight.opacity(0.20)
                 )
             )
-
             context.fill(
                 playedPath,
                 with: .color(Color.envoyGoldLight)
@@ -298,29 +311,23 @@ struct MusicView: View {
         .frame(height: 76)
         .accessibilityHidden(true)
     }
-
     // MARK: - Playback Controls
-
     private var playbackControls: some View {
-        HStack(spacing: 24) {
-
+        HStack(spacing: 12) {
             playbackButton(
                 icon: "backward.end.fill",
                 title: "Previous Track"
             ) {
-                Task {
-                    await music.previousTrack()
-                }
+                changeTrack { await music.previousTrack() }
             }
             .disabled(music.tracks.count < 2)
-
             Button {
                 music.togglePlayback()
             } label: {
                 Image(
                     systemName: music.isPlaying
-                    ? "pause.fill"
-                    : "play.fill"
+                        ? "pause.fill"
+                        : "play.fill"
                 )
                 .font(.system(size: 26, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
@@ -328,24 +335,20 @@ struct MusicView: View {
                 .frame(width: 68, height: 68)
                 .background(
                     Color.envoyGoldLight,
-                    in: Circle()
+                    in: Rectangle()
                 )
             }
             .buttonStyle(.plain)
             .accessibilityLabel(
                 music.isPlaying ? "Pause" : "Play"
             )
-
             playbackButton(
                 icon: "forward.end.fill",
                 title: "Next Track"
             ) {
-                Task {
-                    await music.nextTrack()
-                }
+                changeTrack { await music.nextTrack() }
             }
             .disabled(music.tracks.count < 2)
-
             playbackButton(
                 icon: "arrow.counterclockwise",
                 title: "Restart Track"
@@ -357,7 +360,6 @@ struct MusicView: View {
         .disabled(!canPlay)
         .opacity(canPlay ? 1 : 0.4)
     }
-
     private func playbackButton(
         icon: String,
         title: LocalizedStringKey,
@@ -366,30 +368,33 @@ struct MusicView: View {
         Button(action: action) {
             Image(systemName: icon)
                 .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(.primary)
+                .foregroundStyle(Color.envoyGold)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(title)
     }
-
+    private func changeTrack(_ action: @escaping @MainActor () async -> Void) {
+        guard !changingTrack, !music.isLoading else { return }
+        changingTrack = true
+        Task { @MainActor in
+            defer { changingTrack = false }
+            await action()
+        }
+    }
     // MARK: - Track List
-
     private var trackList: some View {
-        LazyVStack(alignment: .leading, spacing: 0) {
+        LazyVStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("Tracks")
                     .font(.title3.bold())
-
                 Spacer()
-
                 Text("\(filteredTracks.count) songs")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.envoyTextSecondary)
             }
             .padding(.bottom, 16)
-
             if filteredTracks.isEmpty {
                 ContentUnavailableView(
                     "No Tracks Found",
@@ -401,20 +406,18 @@ struct MusicView: View {
             } else {
                 ForEach(filteredTracks, id: \.self) { index in
                     trackRow(index)
-
                     Divider()
                         .padding(.leading, 40)
                 }
             }
         }
-        .disabled(music.isLoading)
+        .disabled(music.isLoading || changingTrack)
     }
-
     private func trackRow(_ index: Int) -> some View {
         let selected = index == music.selectedIndex
-
         return Button {
-            Task {
+            changeTrack {
+                guard music.tracks.indices.contains(index) else { return }
                 await music.selectTrack(index)
             }
         } label: {
@@ -423,35 +426,40 @@ struct MusicView: View {
                     String(format: "%02d", index + 1)
                 )
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.envoyTextSecondary)
                 .frame(width: 26, alignment: .leading)
-
                 Text(music.tracks[index])
-                    .font(.subheadline.weight(
-                        selected ? .semibold : .regular
-                    ))
+                    .font(
+                        .subheadline.weight(
+                            selected ? .semibold : .regular
+                        )
+                    )
                     .multilineTextAlignment(.leading)
-
                 Spacer(minLength: 12)
-
                 Image(
                     systemName: selected
-                    ? "waveform"
-                    : "play"
+                        ? "waveform"
+                        : "play"
                 )
                 .font(.system(size: 16))
                 .symbolEffect(
                     .variableColor,
                     options: .repeating,
-                    isActive: selected && music.isPlaying
+                    isActive: selected && music.isPlaying && !reduceMotion
                 )
             }
             .foregroundStyle(
                 selected
-                ? Color.envoyGoldLight
-                : Color.primary
+                    ? Color.envoyGoldLight
+                    : Color.primary
             )
-            .padding(.vertical, 14)
+            .padding(10)
+            .background(selected ? Color.envoyElevated : Color.envoySurface)
+            .overlay {
+                Rectangle().strokeBorder(
+                    selected ? Color.envoyGold : Color.envoyBorder
+                )
+            }
             .frame(minHeight: 48)
             .contentShape(Rectangle())
         }
@@ -460,22 +468,18 @@ struct MusicView: View {
             selected ? .isSelected : []
         )
     }
-
     // MARK: - States
-
     private var loadingState: some View {
         VStack(spacing: 12) {
             ProgressView()
                 .tint(Color.envoyGoldLight)
-
             Text("Preparing music...")
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.envoyTextSecondary)
         }
         .frame(maxWidth: .infinity)
         .frame(minHeight: 110)
     }
-
     private var errorState: some View {
         ContentUnavailableView(
             "Music Unavailable",
@@ -485,7 +489,6 @@ struct MusicView: View {
             )
         )
     }
-
     private var emptyState: some View {
         ContentUnavailableView(
             "No Music",
@@ -495,19 +498,15 @@ struct MusicView: View {
             )
         )
     }
-
     // MARK: - Time
-
     private func time(_ seconds: TimeInterval) -> String {
         guard seconds.isFinite,
-              seconds >= 0,
-              seconds < Double(Int.max)
+            seconds >= 0,
+            seconds < Double(Int.max)
         else {
             return "0:00"
         }
-
         let whole = Int(seconds)
-
         return String(
             format: "%d:%02d",
             whole / 60,
@@ -515,13 +514,9 @@ struct MusicView: View {
         )
     }
 }
-
 // MARK: - Music Settings
-
 struct MusicSettingsControls: View {
-
     let music: GameMusic
-
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             musicToggle
@@ -529,35 +524,36 @@ struct MusicSettingsControls: View {
         }
         .tint(Color.envoyGoldLight)
     }
-
     // MARK: - Toggle
-
     private var musicToggle: some View {
-        Toggle(
-            isOn: Binding(
-                get: { music.isEnabled },
-                set: music.setEnabled
-            )
-        ) {
-            Label(
-                "Music",
-                systemImage: "music.note"
-            )
-            .font(.subheadline.weight(.medium))
+        Button {
+            music.setEnabled(!music.isEnabled)
+        } label: {
+            HStack {
+                Label("Music", systemImage: "music.note")
+                Spacer()
+                Text(music.isEnabled ? "◆ ON" : "◇ OFF")
+                    .font(.caption.monospaced())
+                    .padding(10)
+                    .background(Color.envoyElevated)
+                    .overlay { Rectangle().strokeBorder(Color.envoyGoldDark) }
+            }
+            .foregroundStyle(Color.envoyGold)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Music")
+        .accessibilityValue(music.isEnabled ? "On" : "Off")
     }
-
     // MARK: - Volume
-
     private var volumeControls: some View {
         VStack(spacing: 10) {
             HStack {
                 Text("Volume")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
-
+                    .foregroundStyle(Color.envoyTextSecondary)
                 Spacer()
-
                 Text(
                     music.volume,
                     format: .percent.precision(
@@ -565,13 +561,11 @@ struct MusicSettingsControls: View {
                     )
                 )
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.envoyTextSecondary)
             }
-
             HStack(spacing: 12) {
                 Image(systemName: "speaker.fill")
                     .accessibilityHidden(true)
-
                 Slider(
                     value: Binding(
                         get: { music.volume },
@@ -580,11 +574,10 @@ struct MusicSettingsControls: View {
                     in: 0...1
                 )
                 .accessibilityLabel("Music Volume")
-
                 Image(systemName: "speaker.wave.3.fill")
                     .accessibilityHidden(true)
             }
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.envoyTextSecondary)
         }
         .disabled(!music.isEnabled)
         .opacity(music.isEnabled ? 1 : 0.4)

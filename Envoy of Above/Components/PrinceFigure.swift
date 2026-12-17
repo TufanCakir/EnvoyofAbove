@@ -140,8 +140,9 @@ struct PrinceStudio: View {
                         url.stopAccessingSecurityScopedResource()
                     }
                 }
-                draft = try PlayerArtwork.read(
-                    Data(contentsOf: url, options: .mappedIfSafe)
+                draft = try PlayerArtwork.studioArtwork(
+                    Data(contentsOf: url, options: .mappedIfSafe),
+                    base: PrinceAppearance.shared.original
                 )
                 hasChanges = true
             } catch {

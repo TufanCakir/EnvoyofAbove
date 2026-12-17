@@ -3,9 +3,9 @@
         "version": 1,
         "id": "divine_protection",
         "name": "Divine Protection",
-        "iconID": "card",
+        "iconID": "defense",
         "rarity": "rare",
-        "description": "Protects the Envoy from incoming attacks.",
+        "description": "Verdoppelt die Verteidigung für 20 Sekunden.",
         "effect": {
             "type": "defenseMultiplier",
             "value": 2,
@@ -21,9 +21,10 @@
         "version": 1,
         "id": "infernal_wrath",
         "name": "Infernal Wrath",
-        "iconID": "card",
+        "iconID": "heavy-attack",
         "rarity": "legendary",
-        "description": "Unleashes the wrath of Hell.",
+        "description":
+            "Erhöht den Angriffsschaden für 15 Sekunden auf das 2,5-Fache.",
         "effect": {
             "type": "damageMultiplier",
             "value": 2.5,
@@ -41,7 +42,7 @@
         "name": "Soul Recovery",
         "iconID": "health",
         "rarity": "epic",
-        "description": "Restores the vitality of the Envoy.",
+        "description": "Regeneriert sofort 50 Lebenspunkte.",
         "effect": {
             "type": "heal",
             "value": 50,
@@ -56,10 +57,10 @@
     {
         "version": 1,
         "id": "breath",
-        "name": "Atem der Tiefe",
+        "name": "Abyssal Breath",
         "iconID": "energy",
         "rarity": "rare",
-        "description": "Füllt deine Energie sofort auf.",
+        "description": "Regeneriert sofort 60 Energiepunkte.",
         "effect": {
             "type": "restoreEnergy",
             "value": 60,
@@ -74,10 +75,11 @@
     {
         "version": 1,
         "id": "wind",
-        "name": "Ascheschritt",
+        "name": "Ashen Step",
         "iconID": "dodge",
-        "rarity": "rare",
-        "description": "Du läufst schneller durch die Schatten.",
+        "rarity": "uncommon",
+        "description":
+            "Erhöht die Bewegungsgeschwindigkeit für 9 Sekunden um 65 %.",
         "effect": {
             "type": "movementSpeedMultiplier",
             "value": 1.65,
@@ -92,10 +94,10 @@
     {
         "version": 1,
         "id": "veil",
-        "name": "Schleier der Stille",
+        "name": "Veil of Silence",
         "iconID": "defense",
-        "rarity": "rare",
-        "description": "Gegnerische Treffer gehen durch dich hindurch.",
+        "rarity": "epic",
+        "description": "Gewährt 4 Sekunden Unverwundbarkeit.",
         "effect": {
             "type": "invulnerability",
             "value": 1,
@@ -110,10 +112,11 @@
     {
         "version": 1,
         "id": "blood",
-        "name": "Blutzoll",
+        "name": "Blood Tribute",
         "iconID": "health",
-        "rarity": "rare",
-        "description": "Ein Viertel des verursachten Schadens heilt dich.",
+        "rarity": "epic",
+        "description":
+            "Wandelt 10 Sekunden lang 25 % des verursachten Schadens in Heilung um.",
         "effect": {
             "type": "drain",
             "value": 0.25,
@@ -128,10 +131,10 @@
     {
         "version": 1,
         "id": "frost",
-        "name": "Eisgelübde",
+        "name": "Frozen Oath",
         "iconID": "magic",
-        "rarity": "rare",
-        "description": "Hält alle Gegner und ihre Angriffe kurz an.",
+        "rarity": "epic",
+        "description": "Friert Gegner und ihre Angriffe für 4 Sekunden ein.",
         "effect": {
             "type": "freeze",
             "value": 1,
@@ -146,11 +149,11 @@
     {
         "version": 1,
         "id": "nova",
-        "name": "Sonnenbruch",
+        "name": "Solar Rupture",
         "iconID": "sigil",
-        "rarity": "rare",
+        "rarity": "legendary",
         "description":
-            "Trifft Gegner in Sichtweite im Umkreis von drei Feldern.",
+            "Verursacht 85 Schaden an sichtbaren Gegnern innerhalb von drei Feldern.",
         "effect": {
             "type": "nova",
             "value": 85,

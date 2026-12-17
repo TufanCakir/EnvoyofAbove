@@ -10,6 +10,13 @@ import SwiftUI
 struct IconInspector: View {
     @Bindable var editor: IconEditor
     @State private var tab = 0
+    private let tabNames = ["PAINT", "TRANSFORM", "LAYERS", "CANVAS"]
+    private let tabSymbols = [
+        "paintpalette", "move.3d", "square.3.layers.3d", "square.dashed",
+    ]
+    private var validLayer: Bool {
+        editor.icon.layers.indices.contains(editor.layer)
+    }
 
     private func binding<T>(_ key: ReferenceWritableKeyPath<IconEditor, T>)
         -> Binding<T>
@@ -21,16 +28,51 @@ struct IconInspector: View {
             }
         )
     }
-
     var body: some View {
         VStack(spacing: 12) {
-            Picker("Inspector", selection: $tab) {
-                Text("Paint").tag(0)
-                Text("Transform").tag(1)
-                Text("Layers").tag(2)
-                Text("Canvas").tag(3)
+            HStack(spacing: 6) {
+                ForEach(0..<4) { index in
+                    Button {
+                        tab = index
+                    } label: {
+                        VStack(spacing: 5) {
+                            Image(systemName: tabSymbols[index])
+                                .font(.system(size: 15))
+                            Text(tabNames[index])
+                                .font(
+                                    .system(
+                                        size: 9,
+                                        weight: .medium,
+                                        design: .monospaced
+                                    )
+                                )
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .foregroundStyle(
+                            tab == index
+                                ? Color.envoyGoldLight
+                                : Color.envoyTextSecondary
+                        )
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(
+                            tab == index
+                                ? Color.envoyElevated : Color.envoySurface
+                        )
+                        .overlay {
+                            Rectangle().strokeBorder(
+                                Color.envoyGold.opacity(
+                                    tab == index ? 0.8 : 0.2
+                                )
+                            )
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(tab == index ? .isSelected : [])
+                }
             }
-            .pickerStyle(.segmented)
+            EnvoyMenuDivider()
             ScrollView {
                 VStack(spacing: 12) {
                     switch tab {
@@ -40,13 +82,21 @@ struct IconInspector: View {
                     default: document
                     }
                 }
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.envoySurface)
+                .overlay {
+                    Rectangle().strokeBorder(Color.envoyGold.opacity(0.2))
+                        .allowsHitTesting(false)
+                }
                 .padding(.bottom)
             }
             .scrollDismissesKeyboard(.interactively)
         }
         .font(.subheadline)
+        .foregroundStyle(Color.envoyTextPrimary)
+        .tint(Color.envoyGold)
     }
-
     private var paint: some View {
         VStack(spacing: 10) {
             HStack {
@@ -91,23 +141,24 @@ struct IconInspector: View {
             slider("Opacity", binding(\.paint.opacity), 0...1)
         }
     }
-
     private func slider(
         _ label: LocalizedStringKey,
         _ value: Binding<Double>,
         _ range: ClosedRange<Double>
     ) -> some View {
         HStack {
-            Text(label)
+            Text(label).foregroundStyle(Color.envoyTextSecondary)
             Slider(value: value, in: range, onEditingChanged: editor.sliding)
+                .tint(Color.envoyGold)
             Text(
                 value.wrappedValue,
                 format: .number.precision(.fractionLength(2))
             )
             .monospacedDigit()
+            .foregroundStyle(Color.envoyGoldLight)
+            .frame(minWidth: 42, alignment: .trailing)
         }
     }
-
     private func shapeValue<T>(
         _ key: WritableKeyPath<IconShape, T>,
         _ fallback: T
@@ -115,7 +166,11 @@ struct IconInspector: View {
         Binding(
             get: { editor.selection?[keyPath: key] ?? fallback },
             set: { value in
-                guard let index = editor.index else { return }
+                guard validLayer, let index = editor.index,
+                    editor.icon.layers[editor.layer].shapes.indices.contains(
+                        index
+                    )
+                else { return }
                 editor.edit {
                     editor.icon.layers[editor.layer].shapes[index][
                         keyPath: key
@@ -124,7 +179,6 @@ struct IconInspector: View {
             }
         )
     }
-
     @ViewBuilder private var transform: some View {
         if editor.selection != nil {
             slider("Scale", shapeValue(\.scale, 1), 0.05...5)
@@ -132,7 +186,11 @@ struct IconInspector: View {
             Toggle("Flip horizontally", isOn: shapeValue(\.flipX, false))
             Toggle("Flip vertically", isOn: shapeValue(\.flipY, false))
             Button("Delete shape", role: .destructive) {
-                if let index = editor.index {
+                if validLayer, let index = editor.index,
+                    editor.icon.layers[editor.layer].shapes.indices.contains(
+                        index
+                    )
+                {
                     editor.edit {
                         editor.icon.layers[editor.layer].shapes.remove(
                             at: index
@@ -145,7 +203,6 @@ struct IconInspector: View {
             Text("Select a shape on the canvas or in Layers.")
         }
     }
-
     private var layers: some View {
         VStack {
             HStack {
@@ -165,12 +222,15 @@ struct IconInspector: View {
                 Button("Delete layer", systemImage: "trash", role: .destructive)
                 {
                     editor.edit {
+                        guard validLayer, editor.icon.layers.count > 1 else {
+                            return
+                        }
                         editor.icon.layers.remove(at: editor.layer)
                         editor.layer = max(0, editor.layer - 1)
                         editor.selected = nil
                     }
                 }
-                .disabled(editor.icon.layers.count == 1)
+                .disabled(!validLayer || editor.icon.layers.count <= 1)
             }
             ForEach(
                 Array(editor.icon.layers.enumerated().reversed()),
@@ -192,6 +252,9 @@ struct IconInspector: View {
                         "Visibility",
                         systemImage: layer.visible ? "eye" : "eye.slash"
                     ) {
+                        guard editor.icon.layers.indices.contains(i) else {
+                            return
+                        }
                         editor.edit { editor.icon.layers[i].visible.toggle() }
                         editor.selected = nil
                     }
@@ -201,63 +264,70 @@ struct IconInspector: View {
                         .disabled(i == 0)
                 }
                 .labelStyle(.iconOnly)
-
             }
-            slider(
-                "Layer opacity",
-                Binding(
-                    get: { editor.icon.layers[editor.layer].opacity },
-                    set: { value in
-                        editor.edit {
-                            editor.icon.layers[editor.layer].opacity = value
-                        }
-                    }
-                ),
-                0...1
-            )
-            ForEach(editor.icon.layers[editor.layer].shapes.reversed()) {
-                shape in
-                HStack {
-                    Button(
-                        shape.tool.rawValue.capitalized,
-                        systemImage: shape.tool.symbol
-                    ) {
-                        editor.tool = .select
-                        editor.selected = shape.id
-                    }
-                    .foregroundStyle(
-                        editor.selected == shape.id
-                            ? EnvoyMenuTheme.gold : .white
-                    )
-                    Spacer()
-                    Button(
-                        "Visibility",
-                        systemImage: shape.visible ? "eye" : "eye.slash"
-                    ) {
-                        if let i = editor.icon.layers[editor.layer].shapes
-                            .firstIndex(where: { $0.id == shape.id })
-                        {
+            if validLayer {
+                slider(
+                    "Layer opacity",
+                    Binding(
+                        get: {
+                            validLayer
+                                ? editor.icon.layers[editor.layer].opacity : 1
+                        },
+                        set: { value in
                             editor.edit {
-                                editor.icon.layers[editor.layer].shapes[i]
-                                    .visible.toggle()
+                                guard validLayer else { return }
+                                editor.icon.layers[editor.layer].opacity = value
                             }
                         }
+                    ),
+                    0...1
+                )
+                ForEach(editor.icon.layers[editor.layer].shapes.reversed()) {
+                    shape in
+                    HStack {
+                        Button(
+                            shape.tool.rawValue.capitalized,
+                            systemImage: shape.tool.symbol
+                        ) {
+                            editor.tool = .select
+                            editor.selected = shape.id
+                        }
+                        .foregroundStyle(
+                            editor.selected == shape.id
+                                ? EnvoyMenuTheme.gold : .white
+                        )
+                        Spacer()
+                        Button(
+                            "Visibility",
+                            systemImage: shape.visible ? "eye" : "eye.slash"
+                        ) {
+                            if validLayer,
+                                let i = editor.icon.layers[editor.layer].shapes
+                                    .firstIndex(where: { $0.id == shape.id })
+                            {
+                                editor.edit {
+                                    editor.icon.layers[editor.layer].shapes[i]
+                                        .visible.toggle()
+                                }
+                            }
+                        }
+                        .labelStyle(.iconOnly)
                     }
-                    .labelStyle(.iconOnly)
                 }
             }
         }
         .buttonStyle(.borderless)
     }
-
     private func move(_ index: Int, _ delta: Int) {
+        guard editor.icon.layers.indices.contains(index),
+            editor.icon.layers.indices.contains(index + delta)
+        else { return }
         editor.edit {
             editor.icon.layers.swapAt(index, index + delta)
             editor.layer = index + delta
             editor.selected = nil
         }
     }
-
     private var document: some View {
         VStack {
             TextField("Name", text: binding(\.icon.name))
@@ -282,12 +352,11 @@ struct IconInspector: View {
         .textFieldStyle(.roundedBorder)
     }
 }
-
 private struct HexField: View {
     let title: LocalizedStringKey
     @Binding var hex: String
     @State private var draft = ""
-
+    @Environment(\.self) private var environment
     var body: some View {
         HStack {
             ColorPicker(
@@ -295,9 +364,12 @@ private struct HexField: View {
                 selection: Binding(
                     get: { IconPaint.color(hex) },
                     set: { value in
-                        let color = value.resolve(in: EnvironmentValues())
+                        let color = value.resolve(in: environment)
                         func byte(_ component: Float) -> Int {
-                            Int((min(1, max(0, component)) * 255).rounded())
+                            component.isFinite
+                                ? Int(
+                                    (min(1, max(0, component)) * 255).rounded()
+                                ) : 0
                         }
                         hex = String(
                             format: "#%02X%02X%02X",
@@ -318,7 +390,12 @@ private struct HexField: View {
                 .onChange(of: draft) { _, value in
                     let digits =
                         value.hasPrefix("#") ? String(value.dropFirst()) : value
-                    if digits.count == 6 && digits.allSatisfy(\.isHexDigit) {
+                    if digits.count == 6
+                        && digits.utf8.allSatisfy({
+                            (48...57).contains($0) || (65...70).contains($0)
+                                || (97...102).contains($0)
+                        })
+                    {
                         hex = "#" + digits.uppercased()
                     }
                 }

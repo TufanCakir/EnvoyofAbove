@@ -10,67 +10,60 @@ import SwiftUI
 
 @MainActor
 struct GameView: View {
-
     // MARK: - Environment
-
     @Environment(\.dismiss)
     private var dismiss
-
     @Environment(\.scenePhase)
     private var scenePhase
-
     // MARK: - Settings
-
     @AppStorage("gameHapticsEnabled")
     private var hapticsEnabled = true
-
     @AppStorage("gameFrameRate")
     private var frameRate = 60
-
     // MARK: - Configuration
-
     @State private var level: GameJSON
     let fighter: Fighter
     let campaign: Campaign
-
     // MARK: - State
-
     @State private var scene: GameScene
-
     @State private var levelName = "Loading..."
-    @State private var isPaused = false
+    @State private var overlay: Overlay?
+    @State private var manuallyPaused = false
+    private enum Overlay: Equatable { case inventory, cards }
+    private var isPaused: Bool { manuallyPaused }
+    private var showInventory: Bool { overlay == .inventory }
+    private var showCards: Bool { overlay == .cards }
+    private var acceptsInput: Bool {
+        scenePhase == .active && !manuallyPaused && overlay == nil
+            && dialogue == nil && scene.combat.health > 0
+    }
     @State private var errorMessage: String?
     @State private var attackTrigger = 0
     @Environment(PlayerManager.self) private var playerManager
     private var maxHealth: CGFloat { scene.combat.maxHealth }
-    @State private var showInventory = false
+
     @State private var inventoryItems: [InventoryItem] = []
     @State private var inventoryCapacity = 16
-    @State private var showCards = false
-    private enum Chapter { case death, ending, door, audience, intro, outro }
+
+    private enum Chapter: Equatable {
+        case death, ending, door, audience, intro, outro
+    }
     @State private var dialogue: Chapter?
     @State private var freeProgress = PlayerStatus()
     @AppStorage("gameHUDLayout")
     private var hudLayout = "adaptive"
-
     // MARK: - Theme
-
     private let gold = EnvoyMenuTheme.gold
-
     // MARK: - Initialization
-
     init(fighter: Fighter, campaign: Campaign, journey: PlayerStatus.Journey) {
         self.fighter = fighter
         self.campaign = campaign
-
         let level: GameJSON =
             fighter.isEnvoy && journey.inHell ? .ashHall : .hellArena
         _level = State(initialValue: level)
-
         let gameScene = GameScene(
             size: CGSize(width: 400, height: 800)
         )
-
         if fighter.isEnvoy,
             campaign.story.chapters.indices.contains(journey.completed)
         {
@@ -79,26 +72,18 @@ struct GameView: View {
         }
         gameScene.scaleMode = .resizeFill
         gameScene.configure(level: level, fighter: fighter, pact: campaign.pact)
-
         _scene = State(initialValue: gameScene)
     }
-
     // MARK: - Body
-
     var body: some View {
-
         GeometryReader { geometry in
-
             let isLandscape =
                 geometry.size.width > geometry.size.height
-
             ZStack {
-
                 gameRuntime
-
                 gameHUD(isLandscape: isLandscape)
                 if let action = scene.combat.interaction,
-                    !isPaused && !showCards && !showInventory
+                    acceptsInput
                 {
                     Button {
                         do { try scene.interact() } catch {
@@ -109,21 +94,26 @@ struct GameView: View {
                             .font(.subheadline.bold())
                             .padding(.horizontal, 14)
                             .frame(minHeight: 44)
-                            .background(.black.opacity(0.85), in: Capsule())
+                            .background(
+                                Color.envoySurface.opacity(0.94),
+                                in: Rectangle()
+                            )
+                            .overlay {
+                                Rectangle().strokeBorder(
+                                    gold.opacity(0.35),
+                                    lineWidth: 1
+                                )
+                            }
                             .foregroundStyle(gold)
                     }
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .padding(.bottom, isLandscape ? 100 : 150)
                 }
-
-                if isPaused && !showInventory && !showCards {
-
+                if isPaused && overlay == nil && dialogue == nil {
                     pauseOverlay
                         .zIndex(100)
                 }
-
                 if showInventory {
-
                     InventoryView(
                         items: inventoryItems,
                         capacity: inventoryCapacity,
@@ -133,9 +123,7 @@ struct GameView: View {
                     )
                     .zIndex(200)
                 }
-
                 if showCards {
-
                     CardView(
                         cards: campaign.cards,
                         remaining: playerManager.status.availableCards,
@@ -198,7 +186,6 @@ struct GameView: View {
                     combat.applyProgress(progress.wrappedValue)
                 }
             }
-
             do {
                 let name = try level.decode(LevelDefinition.self).name
                 levelName =
@@ -207,7 +194,11 @@ struct GameView: View {
                 errorMessage = error.localizedDescription
             }
         }
+        .onChange(of: overlay) { _, _ in synchronizePause() }
+        .onChange(of: dialogue) { _, _ in synchronizePause() }
+        .onChange(of: manuallyPaused) { _, _ in synchronizePause() }
         .onDisappear {
+            scene.isPaused = true
             scene.onDefeat = nil
             scene.onDoor = nil
             scene.onChest = nil
@@ -215,6 +206,7 @@ struct GameView: View {
         }
         .onChange(of: scene.combat.health) { _, value in
             if value <= 0 {
+                overlay = nil
                 pauseGame()
                 if fighter.isEnvoy {
                     playerManager.update { $0.journey.inHell = true }
@@ -223,7 +215,6 @@ struct GameView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-
             if phase != .active {
                 pauseGame()
             }
@@ -252,11 +243,8 @@ struct GameView: View {
             Text(errorMessage ?? "")
         }
     }
-
     // MARK: - Runtime
-
     private var gameRuntime: some View {
-
         SpriteView(
             scene: scene,
             preferredFramesPerSecond: safeFrameRate
@@ -264,33 +252,22 @@ struct GameView: View {
         .ignoresSafeArea()
         .allowsHitTesting(false)
     }
-
     private var safeFrameRate: Int {
-
         switch frameRate {
-
         case 30, 60, 120:
             frameRate
-
         default:
             60
         }
     }
-
     // MARK: - HUD
-
     private func gameHUD(
         isLandscape: Bool
     ) -> some View {
-
         Group {
-
             if isLandscape && hudLayout == "adaptive" {
-
                 landscapeHUD
-
             } else {
-
                 portraitHUD
             }
         }
@@ -299,39 +276,28 @@ struct GameView: View {
             maxHeight: .infinity
         )
         .allowsHitTesting(
-            !isPaused && !showInventory && !showCards
+            acceptsInput
         )
     }
-
     // MARK: - Portrait HUD
-
     private var portraitHUD: some View {
-
         VStack(spacing: 12) {
-
             header
-
             playerStatus
                 .frame(maxWidth: 240)
                 .frame(
                     maxWidth: .infinity,
                     alignment: .leading
                 )
-
             Spacer(minLength: 0)
-
             controls(isLandscape: false)
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
     }
-
     // MARK: - Player Status
-
     private var playerStatus: some View {
-
         VStack(spacing: 4) {
-
             if !scene.combat.objective.isEmpty {
                 Text(
                     "\(scene.combat.floorNumber) · \(scene.combat.direction) \(scene.combat.objective)"
@@ -339,7 +305,7 @@ struct GameView: View {
                 .font(.caption.bold())
                 .foregroundStyle(gold)
                 .padding(5)
-                .background(.black.opacity(0.75), in: Capsule())
+                .background(Color.envoySurface.opacity(0.92), in: Rectangle())
             }
             if fighter.isEnvoy {
                 let stock = playerManager.status.journey
@@ -378,7 +344,16 @@ struct GameView: View {
                     }
                     .font(.caption.bold()).foregroundStyle(gold)
                     .padding(.horizontal, 8).frame(minHeight: 44)
-                    .background(.black.opacity(0.85), in: Capsule())
+                    .background(
+                        Color.envoySurface.opacity(0.94),
+                        in: Rectangle()
+                    )
+                    .overlay {
+                        Rectangle().strokeBorder(
+                            gold.opacity(0.35),
+                            lineWidth: 1
+                        )
+                    }
                 }
                 .disabled(empty)
             }
@@ -386,47 +361,33 @@ struct GameView: View {
                 health: scene.combat.health,
                 maxHealth: maxHealth
             )
-
             EnergyBarView(
                 energy: scene.combat.energy,
                 maxEnergy: scene.combat.maxEnergy
             )
         }
     }
-
     // MARK: - Landscape HUD
-
     private var landscapeHUD: some View {
-
         ZStack {
-
             VStack(spacing: 6) {
-
                 header
-
                 playerStatus
                     .frame(maxWidth: 200)
                     .frame(
                         maxWidth: .infinity,
                         alignment: .leading
                     )
-
                 Spacer(minLength: 0)
             }
-
             HStack(alignment: .bottom) {
-
                 joystick(size: 120)
-
                 Spacer(minLength: 16)
-
                 HStack(
                     alignment: .bottom,
                     spacing: 12
                 ) {
-
                     powerButton
-
                     combatControls
                 }
             }
@@ -438,38 +399,28 @@ struct GameView: View {
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
     }
-
     // MARK: - Joystick
-
     private func joystick(
         size: CGFloat
     ) -> some View {
-
         GameJoystick(
             size: size,
             knobSize: 48,
             deadZone: 0.12,
             hapticsEnabled: hapticsEnabled
         ) { vector in
-
-            guard !isPaused,
-                !showInventory,
-                !showCards
+            guard acceptsInput
             else {
-
                 scene.stopMovement()
                 return
             }
-
             scene.setMovement(
                 x: vector.dx,
                 y: vector.dy
             )
         }
     }
-
     // MARK: - Card Actions
-
     @ViewBuilder
     private var powerButton: some View {
         if fighter.isEnvoy {
@@ -482,6 +433,7 @@ struct GameView: View {
             )
         } else {
             Button {
+                guard acceptsInput else { return }
                 scene.summon()
             } label: {
                 ZStack {
@@ -504,40 +456,24 @@ struct GameView: View {
             .disabled(scene.combat.summonCooldown > 0)
         }
     }
-
     private func openCards() {
-
-        guard !isPaused,
-            !showInventory,
-            !showCards
+        guard acceptsInput
         else {
             return
         }
-
         scene.stopMovement()
         scene.isPaused = true
-
-        showCards = true
+        overlay = .cards
     }
-
     private func closeCards() {
-
-        showCards = false
-
+        overlay = nil
         scene.stopMovement()
-
-        if scenePhase == .active && !isPaused && !showInventory {
-
-            scene.isPaused = false
-
-        } else {
-
-            pauseGame()
-        }
+        synchronizePause()
     }
-
     private func consumeCard(_ card: CardDefinition) {
-        guard fighter.isEnvoy, showCards, scene.combat.health > 0,
+        guard fighter.isEnvoy, showCards, dialogue == nil,
+            scenePhase == .active,
+            !manuallyPaused, level != .ashHall, scene.combat.health > 0,
             card.consumable,
             playerManager.status.canConsumeCard
         else { return }
@@ -562,15 +498,10 @@ struct GameView: View {
             dialogue = .ending
         }
     }
-
     // MARK: - Header
-
     private var header: some View {
-
         HStack(alignment: .top, spacing: 16) {
-
             VStack(alignment: .leading, spacing: 6) {
-
                 Text(verbatim: fighter.name.uppercased())
                     .font(
                         .system(
@@ -581,7 +512,6 @@ struct GameView: View {
                     )
                     .tracking(3)
                     .foregroundStyle(gold)
-
                 Text(levelName.uppercased())
                     .font(
                         .system(
@@ -591,23 +521,19 @@ struct GameView: View {
                         )
                     )
                     .tracking(2)
-                    .foregroundStyle(.secondary)
-
+                    .foregroundStyle(Color.envoyTextSecondary)
                 Rectangle()
                     .fill(gold.opacity(0.35))
                     .frame(width: 100, height: 1)
             }
-
             Spacer()
-
             InventoryButton(
                 itemCount: inventoryItems.count,
                 action: openInventory
             )
-
             Button(action: pauseGame) {
-
-                GameIcon(id: "close")
+                Image(systemName: "pause.fill")
+                    .foregroundStyle(gold)
                     .frame(width: 22, height: 22)
                     .frame(width: 48, height: 48)
                     .background(
@@ -626,100 +552,61 @@ struct GameView: View {
             .accessibilityLabel("Pause game")
         }
     }
-
     // MARK: - Inventory Actions
-
     private func openInventory() {
-
-        guard !isPaused else { return }
-
+        guard acceptsInput else { return }
         scene.stopMovement()
         scene.isPaused = true
-
-        showInventory = true
+        overlay = .inventory
     }
-
     private func closeInventory() {
-
-        showInventory = false
-
+        overlay = nil
         scene.stopMovement()
-
-        if scenePhase == .active && !isPaused {
-
-            scene.isPaused = false
-
-        } else {
-
-            pauseGame()
-        }
+        synchronizePause()
     }
-
     // MARK: - Controls
-
     private func controls(
         isLandscape: Bool
     ) -> some View {
-
         HStack(alignment: .bottom) {
-
-            joystick(
-                size: isLandscape ? 120 : 130
-            )
-
+            joystick(size: isLandscape ? 110 : 104)
             Spacer(minLength: 16)
-
             powerButton
-
             combatControls
         }
     }
-
     // MARK: - Attack
-
     private var combatControls: some View {
-
         HStack(alignment: .bottom, spacing: 10) {
-
             ForEach(scene.combat.attacks) { attack in
-
                 CombatButton(
                     attack: attack,
                     combat: scene.combat,
                     action: {
-
                         guard !isPaused,
                             !showInventory,
                             !showCards
                         else {
                             return
                         }
-
                         if scene.performAttack(attack.id) {
-                            attackTrigger += 1
+                            attackTrigger &+= 1
                         }
                     },
                     size: attack.id == "heavy-attack"
-                        ? 60 : 76
+                        ? 48 : 56
                 )
             }
         }
     }
-
     // MARK: - Pause Overlay
-
     private var pauseOverlay: some View {
-
         ZStack {
-
             Color.black
                 .opacity(0.82)
                 .ignoresSafeArea()
-
             ScrollView {
-
                 VStack(spacing: 24) {
-
                     Text("ENVOY OF ABOVE")
                         .font(
                             .system(
@@ -729,7 +616,6 @@ struct GameView: View {
                         )
                         .tracking(4)
                         .foregroundStyle(gold)
-
                     Text(
                         scene.combat.health > 0
                             ? "PAUSED" : fighter.isEnvoy ? "HÖLLE" : "DEFEATED"
@@ -742,20 +628,15 @@ struct GameView: View {
                         )
                     )
                     .tracking(8)
-
                     Text(levelName.uppercased())
                         .font(.caption)
                         .tracking(3)
-                        .foregroundStyle(.secondary)
-
+                        .foregroundStyle(Color.envoyTextSecondary)
                     EnvoyMenuDivider()
-
                     VStack(spacing: 12) {
-
                         if scene.combat.health > 0 {
                             pauseButton("CONTINUE", action: resumeGame)
                         }
-
                         if fighter.isEnvoy {
                             pauseButton("TÜR DER ELTERN") {
                                 dialogue = .door
@@ -765,15 +646,12 @@ struct GameView: View {
                             "RESTART LEVEL",
                             action: restartLevel
                         )
-
                         pauseButton(
                             "RETURN TO MENU",
                             action: exitGame
                         )
                     }
-
                     EnvoyMenuDivider()
-
                     Text("ENVOY ENGINE")
                         .font(
                             .system(
@@ -782,7 +660,7 @@ struct GameView: View {
                             )
                         )
                         .tracking(4)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.envoyTextSecondary)
                 }
                 .frame(maxWidth: 320)
                 .padding(32)
@@ -792,42 +670,37 @@ struct GameView: View {
             .defaultScrollAnchor(.center)
         }
     }
-
     private func pauseButton(
         _ title: String,
         action: @escaping () -> Void
     ) -> some View {
-
         Button(action: action) {
-
             Text(title)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(EnvoyMenuButtonStyle())
     }
-
     // MARK: - Game Actions
-
+    private func synchronizePause() {
+        let blocked = !acceptsInput
+        if blocked { scene.stopMovement() }
+        scene.isPaused = blocked
+    }
     private func pauseGame() {
-
         scene.stopMovement()
         scene.isPaused = true
-
-        isPaused = true
+        manuallyPaused = true
     }
-
     private func resumeGame() {
-
-        guard scenePhase == .active else {
+        guard scenePhase == .active, overlay == nil, dialogue == nil,
+            scene.combat.health > 0
+        else {
             return
         }
-
         scene.stopMovement()
-        scene.isPaused = false
-
-        isPaused = false
+        manuallyPaused = false
+        synchronizePause()
     }
-
     private func dialogueLines(_ chapter: Chapter) -> [DialogueLine] {
         let story = campaign.story
         switch chapter {
@@ -839,7 +712,6 @@ struct GameView: View {
         case .outro: return scene.chapter?.outro ?? story.audience
         }
     }
-
     private func handleDoor(_ id: String) {
         switch id {
         case "well":
@@ -864,7 +736,6 @@ struct GameView: View {
         scene.stopMovement()
         scene.isPaused = true
     }
-
     private func travel(to destination: GameJSON) {
         let progress = playerManager.status.journey.completed
         let chapters = campaign.story.chapters
@@ -877,10 +748,11 @@ struct GameView: View {
             let hall = destination == .ashHall
             playerManager.update { $0.journey.inHell = hall }
             scene.combat.setWounds(playerManager.status.hellfireWounds)
+            scene.combat.applyProgress(playerManager.status)
             levelName =
                 (hall ? nil : scene.chapter?.title) ?? scene.currentLevel?.name
                 ?? destination.rawValue
-            isPaused = false
+            manuallyPaused = false
             if !hall && scene.chapter != nil {
                 dialogue = .intro
                 scene.isPaused = true
@@ -889,47 +761,37 @@ struct GameView: View {
             }
         } catch { errorMessage = error.localizedDescription }
     }
-
     private func restartLevel() {
-
         do {
-
             scene.stopMovement()
-
             try scene.loadLevel(level)
-
+            if fighter.isEnvoy {
+                scene.combat.applyProgress(playerManager.status)
+                scene.combat.setWounds(playerManager.status.hellfireWounds)
+            } else {
+                scene.combat.applyProgress(freeProgress)
+            }
             levelName =
                 (level == .ashHall ? nil : scene.chapter?.title) ?? scene
                 .currentLevel?.name ?? level.rawValue
-
             resumeGame()
-
         } catch {
-
             errorMessage = error.localizedDescription
         }
     }
-
     private func exitGame() {
-
         scene.stopMovement()
         scene.isPaused = true
-
         dismiss()
     }
 }
-
 // MARK: - Control Button Style
-
 struct GameControlButtonStyle: ButtonStyle {
-
     @Environment(\.accessibilityReduceMotion)
     private var reduceMotion
-
     func makeBody(
         configuration: Configuration
     ) -> some View {
-
         configuration.label
             .scaleEffect(
                 configuration.isPressed && !reduceMotion
@@ -947,11 +809,8 @@ struct GameControlButtonStyle: ButtonStyle {
             )
     }
 }
-
 // MARK: - Previews
-
 #Preview("Portrait") {
-
     if let campaign = try? Campaign.bundled.get(),
         let fighter = campaign.fighters.first
     {
@@ -959,9 +818,7 @@ struct GameControlButtonStyle: ButtonStyle {
             .environment(PlayerManager())
     }
 }
-
 #Preview("Landscape", traits: .landscapeLeft) {
-
     if let campaign = try? Campaign.bundled.get(),
         let fighter = campaign.fighters.first
     {

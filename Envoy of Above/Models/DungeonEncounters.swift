@@ -12,6 +12,11 @@ nonisolated struct DungeonEncounters {
         let name, color: String
         let health, damage, speed, range, cooldown: Double
 
+        // Bosses use their own animated forms from boss_rooms.json.
+        var size: CGSize?
+        var colors: [String: String]?
+        var layers: [Layer]?
+
         enum Form: Int, Decodable { case guardian, blade, king }
         var form: Form? = nil
         var profile: BossProfile? = nil
@@ -36,6 +41,9 @@ nonisolated struct DungeonEncounters {
                 speed: speed * speedMultiplier,
                 range: range,
                 cooldown: cooldown,
+                size: size,
+                colors: colors,
+                layers: layers,
                 form: form,
                 profile: profile
             )
@@ -43,8 +51,17 @@ nonisolated struct DungeonEncounters {
     }
 
     struct Chest: Decodable, Equatable {
-        let name, color: String
+        let name: String
         let coins, sigils, food, water: Int
+        let size: CGSize
+        let colors: [String: String]
+        let layers: [Layer]
+    }
+
+    struct Layer: Decodable, Equatable {
+        let paint: String
+        let points: [CGPoint]
+        let opacity: CGFloat?
     }
 
     struct BossRoom: Decodable {
@@ -55,8 +72,17 @@ nonisolated struct DungeonEncounters {
 
     struct Portals: Decodable {
         let pairs: Int
-        let colors: [String]
-        let exitColor: String
+        let additionalPairColors: [String]
+        var pairColors: [String] {
+            [portal.colors["glow"]].compactMap { $0 } + additionalPairColors
+        }
+        let portal, exit: Design
+
+        struct Design: Decodable {
+            let size: CGSize
+            let colors: [String: String]
+            let layers: [Layer]
+        }
         let interactionDistance: Double
     }
 
@@ -76,7 +102,7 @@ nonisolated struct DungeonEncounters {
         case boss(Enemy, room: String)
         case chest(Chest)
         case portal(destination: Int, color: String)
-        case exit(color: String)
+        case exit
     }
 
     let enemies: Enemies
@@ -94,15 +120,46 @@ nonisolated struct DungeonEncounters {
             color.count == 7 && color.first == "#"
                 && color.dropFirst().allSatisfy(\.isHexDigit)
         }
+        func validArtwork(
+            _ size: CGSize,
+            _ colors: [String: String],
+            _ layers: [Layer]
+        ) -> Bool {
+            (1...512).contains(size.width) && (1...512).contains(size.height)
+                && colors.values.allSatisfy(valid)
+                && (1...128).contains(layers.count)
+                && layers.allSatisfy { layer in
+                    colors[layer.paint] != nil
+                        && (0...1).contains(layer.opacity ?? 1)
+                        && (3...128).contains(layer.points.count)
+                        && layer.points.allSatisfy {
+                            (0...size.width).contains($0.x)
+                                && (0...size.height).contains($0.y)
+                        }
+                }
+        }
+
         guard !enemies.types.isEmpty, !chests.types.isEmpty, !bosses.isEmpty,
             (0...1).contains(enemies.chance), (0...1).contains(chests.chance),
             (1...12).contains(enemies.maxPerRoom),
             (0...64).contains(portals.pairs),
             (0.5...3).contains(portals.interactionDistance),
-            valid(portals.exitColor),
-            !portals.colors.isEmpty, portals.colors.allSatisfy(valid),
+            !portals.pairColors.isEmpty, portals.pairColors.allSatisfy(valid),
+            [portals.portal, portals.exit].allSatisfy({
+                $0.colors["glow"] != nil
+                    && validArtwork($0.size, $0.colors, $0.layers)
+            }),
+            Set(enemies.types.map(\.name)).count == enemies.types.count,
+            enemies.types.allSatisfy({ enemy in
+                guard let size = enemy.size, let colors = enemy.colors,
+                    let layers = enemy.layers
+                else { return false }
+                return validArtwork(size, colors, layers)
+            }),
+            Set(chests.types.map(\.name)).count == chests.types.count,
             chests.types.allSatisfy({
-                valid($0.color) && !$0.name.isEmpty && (0...9).contains($0.food)
+                validArtwork($0.size, $0.colors, $0.layers)
+                    && !$0.name.isEmpty && (0...9).contains($0.food)
                     && (0...9).contains($0.water)
                     && (0...1_000_000).contains($0.coins)
                     && (0...1_000_000).contains($0.sigils)

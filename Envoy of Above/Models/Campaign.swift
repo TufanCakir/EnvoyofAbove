@@ -11,7 +11,9 @@ nonisolated struct Fighter: Decodable, Identifiable {
     let id, name, role, bio, power: String
     let speed, damage: Double
     let cape, shoulder: Bool
-    let colors: [String: [String]]
+    let size: CGSize
+    let layers: [PlayerArtwork.Layer]
+    let colors: ArtworkColors
     let summon: Summon?
 
     struct Summon: Decodable {
@@ -26,7 +28,8 @@ nonisolated struct Fighter: Decodable, Identifiable {
         result.crown = false
         result.cape = cape
         result.shoulder = shoulder
-        result.colors.merge(colors) { _, fighter in fighter }
+        result.colors.merge(colors.stops) { _, fighter in fighter }
+        result.layers += layers.map { $0.scaled(from: size, to: base.size) }
         return result
     }
 }
@@ -105,6 +108,8 @@ nonisolated struct Campaign {
         else { throw invalid }
         for fighter in fighters {
             guard !fighter.name.isEmpty, !fighter.id.isEmpty,
+                (1...2048).contains(fighter.size.width),
+                (1...2048).contains(fighter.size.height),
                 fighter.isEnvoy == (fighter.summon == nil),
                 (0.25...3).contains(fighter.speed),
                 (0.25...3).contains(fighter.damage)
