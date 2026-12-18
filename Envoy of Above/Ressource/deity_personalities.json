@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "city",
+      "name": "gewissenhafter Hüter der Gassen",
+      "kin": "yarma",
+      "goal": "Will das Viertel vor Yarmas Schulden schützen."
+    },
+    {
+      "id": "white",
+      "name": "geduldiger Fährgast",
+      "kin": "black",
+      "goal": "Sucht die Schritte, die Schwarz nachts verschweigt."
+    },
+    {
+      "id": "yarma",
+      "name": "stolzer Hüter der Aschentür, will das Monopol der Richter brechen",
+      "kin": "yan",
+      "goal": "Stahl dem fünften Gericht ein leeres Blatt, um Namen vor dem Urteil zu retten."
+    },
+    {
+      "id": "black",
+      "name": "wortkarger Grenzwächter",
+      "kin": "white",
+      "goal": "Hält die Fähre für Weiß offen."
+    },
+    {
+      "id": "yan",
+      "name": "unbestechlicher Richter",
+      "kin": "yarma",
+      "goal": "Muss Yarmas gefälschte Vorladungen prüfen."
+    },
+    {
+      "id": "zhong",
+      "name": "argwöhnischer Geisterfänger",
+      "kin": "monkey",
+      "goal": "Jagt den Dieb der Masken und verdächtigt den Affenkönig."
+    },
+    {
+      "id": "dragon",
+      "name": "nachtragender Hüter der Ströme",
+      "kin": "nezha",
+      "goal": "Verlangt von Nezha Wasser für die trockenen Kanäle."
+    },
+    {
+      "id": "guan",
+      "name": "strenger Zeuge von Eiden",
+      "kin": "jade",
+      "goal": "Prüft, ob der Kaiser selbst seinen Eid hält."
+    },
+    {
+      "id": "nezha",
+      "name": "ungestümer Rebell",
+      "kin": "dragon",
+      "goal": "Will den Strom ohne Erlaubnis des Drachenkönigs umlenken."
+    },
+    {
+      "id": "jade",
+      "name": "kühler Verwalter",
+      "kin": "guan",
+      "goal": "Fürchtet Guan Yus Aussage über den Handel mit Namen."
+    },
+    {
+      "id": "monkey",
+      "name": "spöttischer Grenzgänger",
+      "kin": "zhong",
+      "goal": "Legte Zhong Kui eine falsche Spur, um die Weber zu schützen."
+    },
+    {
+      "id": "mazu",
+      "name": "entschlossene Beschützerin der Reisenden",
+      "kin": "dragon",
+      "goal": "Handelte mit dem Drachenkönig eine letzte Überfahrt aus."
+    }
+  ]
+}

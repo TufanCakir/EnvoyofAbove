@@ -157,7 +157,13 @@ extension DungeonTests {
             #expect(boss.speed == room.boss.speed * 1.2)
             let profile = try #require(boss.profile)
             #expect(profile.isValid)
-            #expect(profile.attacks(healthFraction: 0.51) != profile.attacks(healthFraction: 0.5))
+            #expect(profile.phases.count >= 2)
+            for (previous, next) in zip(profile.phases, profile.phases.dropFirst()) {
+                let boundary = next.atOrBelowHealth
+                #expect(profile.attacks(healthFraction: boundary.nextUp) == previous.attacks)
+                #expect(profile.attacks(healthFraction: boundary) == next.attacks)
+                #expect(previous.attacks != next.attacks)
+            }
         }
     }
 

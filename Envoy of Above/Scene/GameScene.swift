@@ -11,6 +11,238 @@ import UIKit
 @MainActor
 final class GameScene: SKScene {
 
+    // The existing SpriteKit scene owns movement, collision and combat for every realm.
+    weak var soundtrack: GameMusic?
+    weak var spiritManager: PlayerManager?
+    private(set) var stage: SpiritTrials.Stage?
+    private var guardianIndex: Int?
+    private var sites: [Int: String] = [:]
+    private var spiritClock = 0.0
+    private var scenery: [String: SKTexture] = [:]
+
+    func saveRealmPosition() {
+        guard let stage, let manager = spiritManager, combat.health > 0,
+            manager.status.spirit?.active == true else { return }
+        let point = SpiritJourney.Checkpoint(id: stage.id, x: player.position.x,
+                                              y: player.position.y, health: combat.health)
+        if manager.status.spirit?.checkpoint != point {
+            manager.update { $0.spirit?.checkpoint = point }
+        }
+    }
+
+    override func didChangeSize(_ oldSize: CGSize) {
+        super.didChangeSize(oldSize)
+        let side = max(size.width, size.height)
+        (gameCamera.childNode(withName: "landscape") as? SKSpriteNode)?.size = CGSize(width: side, height: side)
+    }
+
+    func loadRealm(_ destination: SpiritTrials.Stage, state: SpiritJourney) throws {
+        let layout = destination.map
+        let definition = try layout.definition(name: destination.place.name)
+        let previousHealth = combat.health
+        let coins = combat.coins
+        let sigils = combat.sigils
+        try loadLevel(definition)
+        guard let map = dungeon, let content, let escort = content.enemies.types.first(where: { $0.phase == destination.spirit.second }) ?? content.enemies.types.first else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        stage = destination
+        combat.health = min(combat.maxHealth, previousHealth)
+        if let point = state.checkpoint, point.id == destination.id,
+            (0...Double(map.columns) * map.tileSize).contains(point.x),
+            (-Double(map.rows) * map.tileSize...0).contains(point.y),
+            map.canStand(at: CGPoint(x: point.x, y: point.y), radius: definition.player.radius) {
+            player.position = CGPoint(x: point.x, y: point.y)
+            player.zPosition = -point.y
+            combat.health = max(1, min(combat.maxHealth, point.health))
+            updateCameraImmediately()
+            refreshTiles()
+        }
+        let realm = destination.realm.id
+        if scenery[realm] == nil {
+            scenery[realm] = RealmBackdrop.texture(realm: realm, edge: color(map.palette.edge),
+                                                    glow: color(map.palette.glow))
+        }
+        let backdrop = SKSpriteNode(texture: scenery[realm])
+        backdrop.name = "landscape"
+        let extent = max(size.width, size.height)
+        backdrop.size = CGSize(width: extent, height: extent)
+        backdrop.zPosition = -300_000
+        gameCamera.addChild(backdrop)
+        combat.coins = coins
+        combat.sigils = sigils
+        let spirit = destination.spirit
+        let enemy = DungeonEncounters.Enemy(
+            name: spirit.name, color: destination.boss?.tint ?? map.palette.glow,
+            health: Double(spirit.hp), damage: Double(spirit.attack),
+            speed: spirit.speed, range: 98, cooldown: 1.4, phase: spirit.phase,
+            form: .guardian
+        )
+        let key = layout.index(layout.guardian)
+        guardianIndex = key
+        bossAlive = true
+        encounters[key] = .boss(enemy, room: destination.place.name)
+        encounters[layout.index(layout.gate)] = .exit
+        if state.history["escort." + destination.id] == nil {
+            encounters[layout.index(layout.escort)] = .enemy(escort)
+        }
+        if state.history["chest." + destination.id] == nil, let chest = content.chests.types.first {
+            encounters[layout.index(layout.chest)] = .chest(chest)
+        }
+        placeSite("passage", at: layout.index(layout.passage), map: map)
+        if state.history["quiet." + destination.id] == nil {
+            placeSite("hazard", at: layout.index(layout.hazard), map: map)
+        }
+        placeSite("shrine", at: layout.index(layout.shrine), map: map)
+        if state.history["path." + destination.id] == nil {
+            placeSite("trail", at: layout.index(layout.trail), map: map)
+        }
+        if state.history["clue." + destination.id] == nil {
+            placeSite("secret", at: layout.index(layout.secret), map: map)
+        }
+        guideRealm()
+        // Static maps are small. Instantiate the two actors once so a restored
+        // guardian has the correct HP before any input or camera movement.
+        for (index, spawn) in encounters where markers[index] == nil {
+            place(spawn, at: index, map: map)
+        }
+        let remaining = max(0, spirit.hp - state.wounds)
+        foes[key]?.hp = Double(remaining)
+        markers[key]?.childNode(withName: "hp")?.xScale = CGFloat(remaining) / CGFloat(spirit.hp)
+    }
+
+    private func placeSite(_ id: String, at index: Int, map: Dungeon) {
+        let node = SKNode()
+        node.position = map.center(index)
+        node.zPosition = -node.position.y
+        let arch = SKShapeNode(rectOf: CGSize(width: 62, height: 94), cornerRadius: 16)
+        arch.position.y = 47
+        arch.strokeColor = color(map.palette.edge)
+        arch.fillColor = color(map.palette.wall)
+        arch.glowWidth = 5
+        node.addChild(arch)
+        let label = SKLabelNode(text: ["shrine": "祭", "trail": "跡", "secret": "隱", "realm": "門", "passage": "道", "hazard": "煞"][id])
+        label.fontSize = 36
+        label.position.y = 34
+        label.fontColor = arch.strokeColor
+        node.addChild(label)
+        actors.addChild(node)
+        sites[index] = id
+        markers[index] = node
+    }
+
+    private func guideRealm() {
+        guard let stage, let map = dungeon else { return }
+        let trail = stage.map.index(stage.map.trail)
+        let target: Int
+        if !bossAlive {
+            target = stage.map.index(stage.map.gate)
+            combat.objective = String(localized: "Tor zum nächsten Auftrag")
+        } else if sites[trail] != nil {
+            target = trail
+            combat.objective = stage.place.path
+        } else {
+            target = stage.map.index(stage.map.guardian)
+            combat.objective = stage.spirit.name
+        }
+        route = map.route(to: target)
+        lastCell = nil
+    }
+
+    private func visitSite(_ id: String, index: Int) {
+        guard id != "realm" else { onDoor?("realm"); return }
+        guard let stage, let manager = spiritManager, let db = try? SpiritTrials.bundled.get(),
+            var state = manager.status.spirit, state.active else { return }
+        switch id {
+        case "passage":
+            let key = "passage." + stage.id
+            if state.previous == stage.map.keyPhase || divineForm != nil || state.contract == stage.patron.id {
+                state.history[key] = 1
+                manager.update { $0.spirit = state }
+            }
+            if state.history[key] == 1, let map = dungeon {
+                stopMovement()
+                player.position = map.center(stage.map.index(stage.map.landing))
+                player.zPosition = -player.position.y
+                updateCameraImmediately()
+                refreshTiles()
+            } else {
+                state.message = String(localized: "Wirke die angezeigte Phase oder manifestiere dich. Der normale Weg bleibt offen.")
+                manager.update { $0.spirit = state }
+                onDoor?("realm")
+            }
+        case "hazard":
+            if abs(state.polarity) <= db.laws.rules.balance.center || divineForm != nil {
+                state.history["quiet." + stage.id] = 1
+                state.add("karma", 3, db.laws)
+                manager.update { $0.spirit = state }
+                sites[index] = nil
+                dismissActor(index)
+            }
+        case "shrine":
+            soundtrack?.chime(523)
+            onDoor?("shrine")
+            return
+        case "trail", "secret":
+            state.explore(db, hidden: id == "secret")
+            let key = (id == "secret" ? "clue." : "path.") + stage.id
+            if state.history[key] != nil {
+                sites[index] = nil
+                dismissActor(index)
+                guideRealm()
+            } else {
+                state.message = String(localized: "Erkunde zuerst den Weg. Die Spur verlangt Yin oder ein Artefakt und den passenden Rang.")
+            }
+            manager.update { $0.spirit = state }
+            onDoor?("realm")
+        default: break
+        }
+    }
+
+    func canReachGuardian() -> Bool {
+        guard let key = guardianIndex, let foe = foes[key], let map = dungeon else { return false }
+        let dx = player.position.x - foe.node.position.x
+        let dy = player.position.y - foe.node.position.y
+        return hypot(dx, dy) <= map.tileSize * 3.2 &&
+            clearPath(from: player.position, to: foe.node.position, map: map)
+    }
+
+    func resolveGuardian(_ outcome: String) {
+        guard combat.health > 0, let stage, guardianIndex != nil, let manager = spiritManager,
+            let db = try? SpiritTrials.bundled.get(), var state = manager.status.spirit,
+            db.next(state)?.id == stage.id, canReachGuardian() else { return }
+        let xp = state.finish(outcome, db)
+        guard xp > 0 else { return }
+        manager.update {
+            $0.spirit = state
+            _ = $0.gainXP(xp)
+        }
+        combat.applyProgress(manager.status)
+        if let key = guardianIndex {
+            foes[key]?.mind.set(outcome == "seal" ? .sealed : .pacified)
+            if let node = foes[key]?.node {
+                node.run(outcome == "seal" ? .scale(to: 0.04, duration: 0.35) : .moveBy(x: 0, y: 42, duration: 0.35))
+            }
+        }
+        for index in Array(foes.keys) {
+            foes[index]?.pending?.marker.removeFromParent()
+            foes[index] = nil
+            encounters[index] = nil
+            dismissActor(index)
+        }
+        for index in Array(sites.keys) {
+            dismissActor(index)
+        }
+        sites.removeAll()
+        guardianIndex = nil
+        bossAlive = false
+        markers[stage.map.index(stage.map.gate)]?.alpha = 1
+        combat.interaction = nil
+        nearby = nil
+        guideRealm()
+    }
+
+
     // MARK: - Nodes
 
     private let world = SKNode()
@@ -18,6 +250,66 @@ final class GameScene: SKScene {
     private let actors = SKNode()
 
     private let player = SKSpriteNode()
+    private var divineForm: SpiritLaws.Form?
+    private var castPhase: String?
+    private var previousPhase: String?
+    private var formTime = 0.0
+
+    @discardableResult
+    func manifest() -> Bool {
+        guard divineForm == nil, combat.health > 0, let manager = spiritManager,
+            let db = try? SpiritTrials.bundled.get(), var state = manager.status.spirit,
+            let form = state.manifest(db.laws) else { return false }
+        manager.update { $0.spirit = state }
+        soundtrack?.chime(880)
+        embody(form)
+        return true
+    }
+
+    private func embody(_ form: SpiritLaws.Form) {
+        divineForm = form
+        formTime = Double(form.duration) * 3
+        combat.manifestSeconds = Int(formTime)
+        let tint = color(form.tint)
+        player.color = tint
+        player.colorBlendFactor = 0.4
+        player.childNode(withName: "manifestation")?.removeFromParent()
+        let halo = SKShapeNode(circleOfRadius: max(28, player.size.width * 0.55))
+        halo.name = "manifestation"
+        halo.strokeColor = tint
+        halo.glowWidth = 5
+        halo.lineWidth = 2
+        halo.run(.repeatForever(.sequence([.fadeAlpha(to: 0.25, duration: 0.5), .fadeIn(withDuration: 0.5)])))
+        player.addChild(halo)
+    }
+
+    @discardableResult
+    func cast(_ seal: SpiritRules.Seal) -> Bool {
+        guard combat.health > 0, combat.sealCooldowns[seal.id, default: 0] == 0,
+            let manager = spiritManager, let db = try? SpiritTrials.bundled.get() else { return false }
+        var state = manager.status.spirit ?? SpiritJourney()
+        let phase = state.previous
+        guard state.spend(seal, in: stage, db: db) else { return false }
+        manager.update { $0.spirit = state }
+        soundtrack?.chime(seal.tone)
+        combat.beginCooldown(seal, extra: stage?.id == "office" ? 1 : 0)
+        let level = state.upgrades[seal.id, default: 0]
+        castPhase = seal.id
+        previousPhase = phase
+        defer { castPhase = nil; previousPhase = nil }
+        let duration = Double(seal.duration)
+        let power = Double(seal.power + level * db.archive.blessings["power", default: 4])
+        switch seal.id {
+        case "wood": combat.activate(.init(type: .heal, value: power, duration: 0), blessed: false)
+        case "earth" where stage?.id == "kiln": break
+        case "earth": combat.activate(.init(type: .invulnerability, value: 1, duration: duration), blessed: false)
+        case "metal": combat.activate(.init(type: .freeze, value: 1, duration: duration), blessed: false)
+        case "water": combat.activate(.init(type: .drain, value: 0.25, duration: duration), blessed: false)
+        default: break
+        }
+        activate(.init(type: .nova, value: power, duration: 0), blessed: false, multiplier: 1)
+        return true
+    }
     private var walker: PrinceDrawing?
     private var frames: [Int: SKTexture] = [:]
     private var walkPhase: CGFloat = 0
@@ -34,9 +326,9 @@ final class GameScene: SKScene {
     private var pursuit: [Int: Int] = [:]
 
     private struct Windup {
-        let attack: BossProfile.Attack
-        let hazard: BossHazard
-        let marker: SKShapeNode
+        let rest: Double
+        let areas: [BossHazard]
+        let marker: SKNode
     }
 
     private var facingDirection = CGVector(
@@ -58,12 +350,21 @@ final class GameScene: SKScene {
     private var route: [Int] = []
     private var lastCell: Int?
 
+    private func dismissActor(_ index: Int) {
+        guard let node = markers.removeValue(forKey: index) else { return }
+        if let figure = node.childNode(withName: "figure") as? BossFigure {
+            figure.animate(.dissolve)
+        } else { node.removeFromParent() }
+    }
+
     private struct Foe {
+        var figure: BossFigure? { node.childNode(withName: "figure") as? BossFigure }
         let type: DungeonEncounters.Enemy
         let boss: Bool
         let node: SKNode
         var hp: Double
         var cooldown: Double = 0.8
+        var mind = SpiritMind()
         var attackIndex = 0
         var pending: Windup?
     }
@@ -78,6 +379,55 @@ final class GameScene: SKScene {
     // MARK: - State
 
     private var movement = CGVector.zero
+    private var evade = CGVector.zero
+    private var evadeTime = 0.0
+    private var impactPause = 0.0
+    private var displacement = 0.0
+
+    func dodge() {
+        guard !isPaused, let db = try? SpiritTrials.bundled.get(), currentLevel?.doors == nil else { return }
+        let rules = db.archive.status
+        let duration = Double(rules["dodgeFrames", default: 11]) / 60
+        guard combat.evade(cost: Double(rules["dodgeCost", default: 18]), duration: duration,
+                           cooldown: Double(rules["dodgeCooldown", default: 85]) / 100) else { return }
+        evade = facingDirection
+        evadeTime = duration
+        player.run(.sequence([.fadeAlpha(to: 0.42, duration: duration / 2),
+                              .fadeIn(withDuration: duration / 2)]), withKey: "evade")
+    }
+
+    private func registerHit(_ foe: Foe, amount: Double, map: Dungeon) {
+        guard amount > 0, let db = try? SpiritTrials.bundled.get() else { return }
+        if combat.lifeSteal > 0 {
+            combat.health = min(combat.maxHealth, combat.health + min(amount, foe.hp) * combat.lifeSteal)
+        }
+        combat.confirmHit()
+        let settings = db.archive.status
+        if displacement > 0 {
+            let distance = displacement * Double(settings["pushPercent", default: 42]) / (foe.boss ? 250 : 100)
+            let steps = max(1, Int(ceil(distance / 8)))
+            for _ in 0..<steps {
+                let position = CGPoint(x: foe.node.position.x + facingDirection.dx * distance / Double(steps),
+                                       y: foe.node.position.y + facingDirection.dy * distance / Double(steps))
+                guard map.canStand(at: position, radius: 16) else { break }
+                foe.node.position = position
+                foe.node.zPosition = -position.y
+            }
+        }
+        if !UIAccessibility.isReduceMotionEnabled && displacement > 30 {
+            impactPause = Double(settings["hitstopMS", default: 32]) / 1000
+        }
+        foe.node.childNode(withName: "impact")?.removeFromParent()
+        let number = SKLabelNode(text: "−" + Int(ceil(amount)).formatted())
+        number.name = "impact"
+        number.position.y = 107
+        number.fontSize = 21
+        number.fontColor = color(db.laws.rules.seals.first { $0.id == castPhase }?.tint ?? "#E8E5DC")
+        number.zPosition = 100
+        foe.node.addChild(number)
+        number.run(.sequence([.group([.moveBy(x: 0, y: 19, duration: 0.48),
+                                       .fadeOut(withDuration: 0.55)]), .removeFromParent()]))
+    }
     private var lastUpdateTime: TimeInterval?
 
     private var isConfigured = false
@@ -114,7 +464,7 @@ final class GameScene: SKScene {
 
         do {
             try combat.loadAttacks()
-            try loadLevel(initialLevel)
+            if stage == nil { try loadLevel(initialLevel) }
         } catch {
             showLevelError(error)
         }
@@ -159,6 +509,15 @@ final class GameScene: SKScene {
             bossName: definition.generator == nil
                 ? nil : chapter?.boss ?? contract
         )
+        stage = nil
+        sites.removeAll()
+        guardianIndex = nil
+        divineForm = nil
+        formTime = 0
+        spiritClock = 0
+        player.colorBlendFactor = 0
+        evadeTime = 0
+        impactPause = 0
         combat.reset()
         combat.floorNumber = floorNumber
         if !advancing {
@@ -184,6 +543,7 @@ final class GameScene: SKScene {
 
         lastUpdateTime = nil
 
+        gameCamera.childNode(withName: "landscape")?.removeFromParent()
         environment.removeAllChildren()
         tiles.removeAll()
         textures.removeAll()
@@ -248,6 +608,11 @@ final class GameScene: SKScene {
                 )
                 node.addChild(flame)
             }
+        }
+        if fighter?.isEnvoy == true && definition.generator != nil,
+            let entry = [map.start + 1, map.start - 1, map.start + map.columns, map.start - map.columns]
+                .first(where: { map.cells.indices.contains($0) && Dungeon.walkable(map.cells[$0]) && encounters[$0] == nil }) {
+            placeSite("realm", at: entry, map: map)
         }
         gameCamera.setScale(definition.camera.scale)
         updateCameraImmediately()
@@ -653,40 +1018,24 @@ final class GameScene: SKScene {
             let boss: Bool
             if case .boss = spawn { boss = true } else { boss = false }
             let type = baseType.scaled(
-                forFloor: combat.floorNumber,
+                forFloor: stage == nil ? combat.floorNumber : 1,
                 isBoss: boss
             )
             let tint = color(type.color)
             node.name = type.name
             node.setScale(boss ? 1.45 : 1)
             if boss {
-                let path = CGMutablePath()
-                path.addLines(between: [
-                    CGPoint(x: -31, y: 0), CGPoint(x: -20, y: 44),
-                    CGPoint(x: -32, y: 85),
-                    CGPoint(x: -10, y: 65), CGPoint(x: 10, y: 65),
-                    CGPoint(x: 32, y: 85),
-                    CGPoint(x: 20, y: 44), CGPoint(x: 31, y: 0),
-                    CGPoint(x: 0, y: 12),
-                ])
-                path.closeSubpath()
-                let body = SKShapeNode(path: path)
-                body.fillColor = color("#180F23")
-                body.strokeColor = tint
-                body.lineWidth = 3
-                body.glowWidth = 6
-                node.addChild(body)
-                if let form = baseType.form {
+                if let design = try? SpiritTrials.bundled.get().bodies[stage?.id ?? type.name] {
+                    let figure = BossFigure(design, trim: color(design.trim), robe: color(design.robe))
+                    node.addChild(figure)
+                    figure.animate(.awaken)
+                } else if let form = baseType.form {
                     node.addChild(demon(form: form.rawValue, tint: tint))
                 }
-                for x in [-14, 6] {
-                    let eye = SKShapeNode(
-                        ellipseIn: CGRect(x: x, y: 45, width: 8, height: 4)
-                    )
-                    eye.fillColor = tint.withAlphaComponent(0.25)
-                    eye.strokeColor = tint
-                    eye.lineWidth = 3
-                    node.addChild(eye)
+                if let boss = stage?.boss {
+                    let halo = CourtAnimation.insignia(boss, tint: tint)
+                    halo.zPosition = -1
+                    node.addChild(halo)
                 }
             } else if let size = type.size, let colors = type.colors,
                 let layers = type.layers
@@ -786,6 +1135,18 @@ final class GameScene: SKScene {
         let p = player.position
         let cell =
             Int(-p.y / map.tileSize) * map.columns + Int(p.x / map.tileSize)
+        if let stage {
+            let hidden = stage.map.index(stage.map.secret)
+            let path = spiritManager?.status.spirit
+            markers[hidden]?.alpha = (path?.polarity ?? 0) < 0 || path?.artifact != nil ? 1 : 0.1
+            if sites[cell] == "hazard" && lastCell != cell && divineForm == nil,
+                let db = try? SpiritTrials.bundled.get() {
+                spiritManager?.update {
+                    $0.spirit?.shift(stage.place.shift, db.laws)
+                    $0.spirit?.add("qi", -8, db.laws)
+                }
+            }
+        }
         if lastCell != cell {
             lastCell = cell
             pursuit = map.pursuitSteps(to: cell)
@@ -807,15 +1168,53 @@ final class GameScene: SKScene {
             let dy = p.y - node.position.y
             let distance = hypot(dx, dy)
             if var foe = foes[index] {
-                guard !combat.frozen else { continue }
-                guard distance < map.tileSize * 4 || foe.pending != nil else {
+                if index == guardianIndex, distance <= map.tileSize * 3.2, let state = spiritManager?.status.spirit,
+                    let db = try? SpiritTrials.bundled.get() {
+                    if let stage, state.discoveries?.contains("spirit." + stage.id) != true,
+                        clearPath(from: p, to: node.position, map: map) {
+                        spiritManager?.update { $0.spirit?.discoverGuardian(stage) }
+                    }
+                    let choices = foe.hp * 100 <= foe.type.health * Double(db.laws.gate.threshold)
+                        || (state.round == 0 && state.canResolve("soothe", db))
+                    if choices && canReachGuardian() {
+                        prompt = String(localized: "Schicksal wählen")
+                        target = index
+                        closest = 0
+                    }
+                    if state.round == 0 && state.canResolve("soothe", db) { continue }
+                }
+                if let stage, hypot(p.x - map.center(stage.map.index(stage.map.shrine)).x,
+                                    p.y - map.center(stage.map.index(stage.map.shrine)).y) < map.tileSize {
+                    foe.pending?.marker.removeFromParent()
+                    foe.pending = nil
+                    foes[index] = foe
                     continue
                 }
-                updateFoe(&foe, distance: distance, delta: delta, map: map)
+                guard foe.hp > 0, !combat.frozen else { continue }
+                let sight = foe.boss ? CGFloat(stage?.spirit.perception ?? 4) : 4
+                guard distance < map.tileSize * sight || foe.pending != nil else {
+                    continue
+                }
+                updateFoe(&foe, index: index, distance: distance, delta: delta, map: map)
                 foes[index] = foe
             } else if distance < closest,
                 clearPath(from: p, to: node.position, map: map)
             {
+                if let site = sites[index] {
+                    switch site {
+                    case "passage":
+                        let phase = try? SpiritTrials.bundled.get().laws.rules.phases.first { $0.id == stage?.map.keyPhase }
+                        prompt = String(localized: "Abkürzung · \(phase?.name ?? "")")
+                    case "hazard": prompt = String(localized: "Mit Balance beruhigen")
+                    case "trail": prompt = stage?.place.path
+                    case "secret": prompt = String(localized: "Spur lesen")
+                    case "shrine": prompt = String(localized: "Schrein")
+                    default: prompt = String(localized: "Reiche betreten")
+                    }
+                    closest = distance
+                    target = index
+                    continue
+                }
                 if let door = doors[index] {
                     prompt = doorName(door)
                     closest = distance
@@ -842,6 +1241,7 @@ final class GameScene: SKScene {
 
     private func updateFoe(
         _ foe: inout Foe,
+        index: Int,
         distance: CGFloat,
         delta: CGFloat,
         map: Dungeon
@@ -851,10 +1251,12 @@ final class GameScene: SKScene {
         foe.cooldown = max(0, foe.cooldown - delta)
         if let pending = foe.pending {
             guard foe.cooldown == 0 else { return }
+            foe.figure?.animate(.attack)
             pending.marker.removeFromParent()
             foe.pending = nil
-            foe.cooldown = pending.attack.cooldown
-            if pending.hazard.contains(target),
+            foe.cooldown = pending.rest
+            foe.mind.set(.recover, for: pending.rest * 0.35)
+            if pending.areas.contains(where: { $0.contains(target) }),
                 clearPath(from: origin, to: target, map: map)
             {
                 hitPlayer(foe.type.damage)
@@ -863,6 +1265,82 @@ final class GameScene: SKScene {
         }
 
         let visible = clearPath(from: origin, to: target, map: map)
+        let spirit = foe.boss ? stage?.spirit : nil
+        let state = spiritManager?.status.spirit
+        let exhausted = (state?.stock["qi"] ?? 100) < 20
+        let opposed = (state?.polarity ?? 0) * (spirit?.polarity ?? 0) < 0
+        let second = stage.map { state?.targets($0).count == 2 } ?? false
+        let wasSummoned = foe.mind.summoned
+        let nearHazard = sites[Int(-origin.y / map.tileSize) * map.columns + Int(origin.x / map.tileSize)] == "hazard"
+        let sense = SpiritMind.Sense(
+            visible: visible, threatened: state?.previous == spirit?.phase && spirit != nil,
+            casting: divineForm != nil || combat.frozen, ally: foes.count > 1, second: second,
+            hazard: nearHazard, opposed: opposed, depleted: exhausted,
+            distance: distance / map.tileSize, life: foe.hp / foe.type.health, range: foe.type.range / map.tileSize)
+        foe.mind.update(sense, spirit: spirit, elapsed: delta)
+        switch foe.mind.state {
+        case .idle, .alert, .stagger, .recover, .sealed, .pacified: return
+        case .defend:
+            foe.figure?.animate(.block)
+            return
+        case .summon:
+            if !wasSummoned, let stage, let escort = content?.enemies.types.last {
+                let key = stage.map.index(stage.map.escort)
+                if markers[key] == nil {
+                    encounters[key] = .enemy(escort)
+                    place(.enemy(escort), at: key, map: map)
+                    foe.figure?.animate(.awaken)
+                }
+            }
+            return
+        case .patrol, .dodge, .retreat:
+            let path: CGVector
+            if foe.mind.state == .patrol {
+                let center = map.center(index)
+                let angle = (lastUpdateTime ?? 0) * 0.8 + Double(index)
+                path = CGVector(dx: center.x + cos(angle) * 32 - origin.x, dy: center.y + sin(angle) * 32 - origin.y)
+            } else {
+                let dx = origin.x - target.x, dy = origin.y - target.y
+                path = foe.mind.state == .dodge ? CGVector(dx: -dy, dy: dx) : CGVector(dx: dx, dy: dy)
+            }
+            let speed = foe.mind.state == .patrol ? 26.0 : 210.0
+            let factor = min(1, delta * speed / max(1, hypot(path.dx, path.dy)))
+            let point = CGPoint(x: origin.x + factor * path.dx, y: origin.y + factor * path.dy)
+            if map.canStand(at: point, radius: 16) {
+                foe.node.position = point
+                foe.node.zPosition = -point.y
+            }
+            return
+        default: break
+        }
+        if let boss = stage?.boss, foe.boss, let stage, let state {
+            let enraged = state.targets(stage).count > 1
+            let counter = spirit?.temper == .counter && state.previous == spirit?.phase
+            let move = boss.moves[enraged ? (foe.attackIndex % 2 + 1) : (counter ? 1 : 0)]
+            if visible && distance <= move.reach {
+                guard foe.cooldown == 0 else { return }
+                let areas = move.areas(from: origin, to: target)
+                let group = SKNode()
+                let tint = color(boss.tint)
+                for area in areas {
+                    let marker = SKShapeNode(path: area.path)
+                    marker.strokeColor = tint
+                    marker.fillColor = tint.withAlphaComponent(0.28)
+                    marker.lineWidth = 3
+                    group.addChild(marker)
+                }
+                group.zPosition = 2
+                environment.addChild(group)
+                if let figure = foe.figure { soundtrack?.chime(figure.design.tone * (enraged ? 1.5 : 1)) }
+                CourtAnimation.telegraph(move, on: foe.node, tint: tint)
+                foe.mind.set(.cast)
+                foe.pending = Windup(rest: move.rest, areas: areas, marker: group)
+                foe.cooldown = move.delay
+                foe.attackIndex += 1
+                combat.objective = boss.title + (enraged ? " · II" : " · I")
+                return
+            }
+        }
         let patterns =
             foe.type.profile?.attacks(healthFraction: foe.hp / foe.type.health)
             ?? []
@@ -893,8 +1371,25 @@ final class GameScene: SKScene {
             + Int(origin.x / map.tileSize)
         guard let next = pursuit[cell] else { return }
         let radius = min(16, map.tileSize / 5)
-        let destination = visible ? target : map.center(next)
-        let step = foe.type.speed * delta
+        var destination = visible ? target : map.center(next)
+        if foe.mind.state == .protect, let key = guardianIndex, let ally = foes[key] {
+            destination = CGPoint(x: (ally.node.position.x + target.x) / 2, y: (ally.node.position.y + target.y) / 2)
+        }
+        var speed = foe.type.speed
+        if let spirit {
+            if exhausted { speed *= 1.24 }
+            if opposed { speed *= 1.12 }
+            switch spirit.temper {
+            case .watch where state?.round == 0 && distance > map.tileSize * 2.5: return
+            case .pursue: speed *= 1.16
+            case .counter where state?.previous == spirit.phase: speed *= 1.3
+            case .flank where visible && distance > 140:
+                destination.x += (target.y - origin.y) * 0.45
+                destination.y -= (target.x - origin.x) * 0.45
+            default: break
+            }
+        }
+        let step = speed * delta
         func advance(toward point: CGPoint) -> Bool {
             let dx = point.x - origin.x
             let dy = point.y - origin.y
@@ -908,6 +1403,7 @@ final class GameScene: SKScene {
             guard map.canStand(at: candidate, radius: radius) else {
                 return false
             }
+            foe.figure?.animate(.step)
             foe.node.position = candidate
             foe.node.zPosition = -candidate.y
             return true
@@ -919,7 +1415,14 @@ final class GameScene: SKScene {
     }
 
     private func hitPlayer(_ damage: Double) {
-        guard combat.takeDamage(damage) else { return }
+        guard combat.canBeHit else { return }
+        var amount = damage
+        if let stage, let manager = spiritManager, var state = manager.status.spirit,
+            let db = try? SpiritTrials.bundled.get() {
+            amount = state.incoming(damage, stage: stage, db: db)
+            manager.update { $0.spirit = state }
+        }
+        guard combat.takeDamage(amount) else { return }
         player.run(
             .sequence([
                 .fadeAlpha(to: 0.35, duration: 0.07),
@@ -972,11 +1475,21 @@ final class GameScene: SKScene {
         marker.lineWidth = 2
         marker.zPosition = 1
         environment.addChild(marker)
-        return Windup(attack: attack, hazard: hazard, marker: marker)
+        return Windup(rest: attack.cooldown, areas: [hazard], marker: marker)
     }
 
     func interact() throws {
         guard !isPaused, let map = dungeon, let index = nearby else { return }
+        if index == guardianIndex {
+            onDoor?("realm")
+            return
+        }
+        if let site = sites[index] {
+            visitSite(site, index: index)
+            nearby = nil
+            combat.interaction = nil
+            return
+        }
         if let door = doors[index] {
             onDoor?(door)
             return
@@ -984,11 +1497,17 @@ final class GameScene: SKScene {
         guard let spawn = encounters[index] else { return }
         switch spawn {
         case .chest(let chest):
+            if let stage, let db = try? SpiritTrials.bundled.get() {
+                spiritManager?.update {
+                    $0.spirit?.history["chest." + stage.id] = 1
+                    $0.spirit?.add("soul", 8, db.laws)
+                }
+            }
             onChest?(chest)
             combat.coins += chest.coins
             combat.sigils += chest.sigils
             encounters[index] = nil
-            markers.removeValue(forKey: index)?.removeFromParent()
+            dismissActor(index)
             let reward = SKLabelNode(
                 text: String(
                     localized: "+\(chest.coins) coins · +\(chest.sigils) sigils"
@@ -1013,7 +1532,9 @@ final class GameScene: SKScene {
             refreshTiles()
         case .exit:
             guard !bossAlive, let level = currentLevel else { return }
-            if chapter != nil {
+            if stage != nil {
+                onDoor?("gate")
+            } else if chapter != nil {
                 onDoor?("finish")
             } else {
                 try loadLevel(level, advancing: true)
@@ -1027,13 +1548,15 @@ final class GameScene: SKScene {
     private func damageFoes(_ attack: AttackDefinition) {
         guard let map = dungeon else { return }
         // Aim the existing EoA attack arc at the nearest unobstructed opponent.
-        var closest = attack.range
+        displacement = attack.knockback
+        defer { displacement = 0 }
+        var closest = attack.range * (divineForm?.reach ?? 1)
         var targetID = Int.max
         for (id, foe) in foes {
             let dx = foe.node.position.x - player.position.x
             let dy = foe.node.position.y - player.position.y
             let distance = hypot(dx, dy)
-            guard distance > 0,
+            guard foe.hp > 0, distance > 0,
                 distance < closest || (distance == closest && id < targetID),
                 clearPath(
                     from: player.position,
@@ -1046,14 +1569,29 @@ final class GameScene: SKScene {
             targetID = id
         }
         strike(
-            damage: (attack.damage + combat.damageBonus) * combat.damageFactor,
-            range: attack.range,
-            angle: attack.angle,
+            damage: (attack.damage + combat.damageBonus + Double(divineForm?.power ?? 0)) * combat.damageFactor,
+            range: attack.range * (divineForm?.reach ?? 1),
+            angle: divineForm?.arc ?? attack.angle,
             map: map
         )
     }
 
-    func activate(_ effect: CardEffect, blessed: Bool, multiplier: Double) {
+    func activateCard(_ card: CardDefinition, blessed: Bool, multiplier: Double) {
+        if let phase = card.phase, let db = try? SpiritTrials.bundled.get(),
+            let seal = db.laws.rules.seals.first(where: { $0.id == phase }), let manager = spiritManager {
+            var state = manager.status.spirit ?? SpiritJourney()
+            previousPhase = state.previous
+            castPhase = phase
+            state.shift(seal.shift / 2, db.laws)
+            state.previous = phase
+            if blessed { state.add("divine", db.laws.rules.pools["divine"]?.regen ?? 0, db.laws) }
+            manager.update { $0.spirit = state }
+        }
+        defer { castPhase = nil; previousPhase = nil }
+        activate(card.effect, blessed: blessed, multiplier: multiplier)
+    }
+
+    private func activate(_ effect: CardEffect, blessed: Bool, multiplier: Double) {
         combat.activate(effect, blessed: blessed)
         if effect.type == .nova, let map = dungeon {
             strike(
@@ -1063,7 +1601,7 @@ final class GameScene: SKScene {
                 map: map
             )
             let ring = SKShapeNode(circleOfRadius: 3 * map.tileSize)
-            ring.strokeColor = .orange
+            ring.strokeColor = color((try? SpiritTrials.bundled.get().laws.rules.seals.first { $0.id == castPhase }?.tint) ?? "#C6A15B")
             ring.lineWidth = 6
             ring.glowWidth = 8
             ring.setScale(0.1)
@@ -1089,7 +1627,7 @@ final class GameScene: SKScene {
             let dx = foe.node.position.x - player.position.x
             let dy = foe.node.position.y - player.position.y
             let distance = hypot(dx, dy)
-            guard distance <= range,
+            guard foe.hp > 0, distance <= range,
                 dx * facingDirection.dx + dy * facingDirection.dy >= distance
                     * cos(angle * .pi / 360),
                 clearPath(
@@ -1098,13 +1636,46 @@ final class GameScene: SKScene {
                     map: map
                 )
             else { continue }
-            if combat.lifeSteal > 0 {
-                combat.health = min(
-                    combat.maxHealth,
-                    combat.health + min(damage, foe.hp) * combat.lifeSteal
-                )
+            foe.mind.provoked = true
+            let defending = foe.mind.state == .defend
+            var impact = damage * (defending ? 0.48 : 1)
+            if !defending && damage >= 65 && foe.pending == nil { foe.mind.set(.stagger, for: 0.24) }
+            let phase = divineForm?.phase ?? castPhase
+            if index == guardianIndex, let stage, let manager = spiritManager,
+                let db = try? SpiritTrials.bundled.get(), var state = manager.status.spirit, state.active {
+                guard foe.hp > 0 else { continue }
+                let oldCount = state.targets(stage).count
+                let dealt = state.strikeGuardian(base: impact, phase: phase, after: previousPhase,
+                                                 spell: castPhase != nil, stage: stage, db: db)
+                if stage.id == "mirror" && castPhase != nil && previousPhase == phase {
+                    _ = combat.takeDamage(Double(dealt) / 2)
+                } else if stage.id == "mask" && castPhase == nil {
+                    _ = combat.takeDamage(4)
+                }
+                registerHit(foe, amount: Double(dealt), map: map)
+                foe.figure?.animate(state.targets(stage).count > oldCount ? .awaken : (state.armor ? .block : .hit))
+                foe.hp = Double(stage.spirit.hp - state.wounds)
+                if foe.hp == 0 {
+                    foe.pending?.marker.removeFromParent()
+                    foe.pending = nil
+                    combat.objective = String(localized: "Schicksal wählen")
+                }
+                manager.update { $0.spirit = state }
+                foe.node.childNode(withName: "hp")?.xScale = foe.hp / foe.type.health
+                foes[index] = foe
+                continue
             }
-            foe.hp -= damage
+            if let phase, let db = try? SpiritTrials.bundled.get() {
+                impact *= db.laws.rules.multiplier(phase, against: foe.type.phase.map { [$0] } ?? [], after: previousPhase)
+            }
+            if let state = spiritManager?.status.spirit, let db = try? SpiritTrials.bundled.get() {
+                let rank = db.laws.ranks.last { $0.points <= state.points }
+                impact += Double(rank?.bonus ?? 0) + Double(max(0, state.polarity) / 10)
+                if state.companion != nil { impact += Double(db.archive.status["companion", default: 4]) }
+            }
+            registerHit(foe, amount: min(impact, foe.hp), map: map)
+            foe.figure?.animate(.hit)
+            foe.hp -= impact
             if foe.hp > 0 {
                 foe.node.childNode(withName: "hp")?.xScale =
                     foe.hp / foe.type.health
@@ -1112,10 +1683,16 @@ final class GameScene: SKScene {
                 continue
             }
             foe.pending?.marker.removeFromParent()
-            onDefeat?(foe.boss)
+            if let stage {
+                spiritManager?.update { $0.spirit?.history["escort." + stage.id] = 1 }
+            }
+            if stage == nil || spiritManager?.status.spirit?.history["spent." + (stage?.id ?? "")] == nil {
+                onDefeat?(foe.boss)
+                if let stage { spiritManager?.update { $0.spirit?.history["spent." + stage.id] = 1 } }
+            }
             foes[index] = nil
             encounters[index] = nil
-            markers.removeValue(forKey: index)?.removeFromParent()
+            dismissActor(index)
             if foe.boss {
                 bossAlive = false
                 for (key, spawn) in encounters {
@@ -1278,16 +1855,19 @@ final class GameScene: SKScene {
             return
         }
 
-        guard let map = dungeon, movement != .zero else { return }
+        let direction = evadeTime > 0 ? evade : movement
+        guard let map = dungeon, direction != .zero else { return }
+        let boost = evadeTime > 0 ? Double((try? SpiritTrials.bundled.get().archive.status["dodgeSpeed"]) ?? 3) : 1
+        evadeTime = max(0, evadeTime - deltaTime)
         // Short, axis-separated steps prevent tunneling and let players slide along walls.
         let distance =
-            level.player.movementSpeed * combat.speedFactor * deltaTime
+            level.player.movementSpeed * combat.speedFactor * deltaTime * (divineForm?.speed ?? 1) * boost
         let steps = max(1, Int(ceil(distance / (map.tileSize * 0.4))))
         let step = distance / CGFloat(steps)
         var position = player.position
         for _ in 0..<steps {
             let horizontal = CGPoint(
-                x: position.x + movement.dx * step,
+                x: position.x + direction.dx * step,
                 y: position.y
             )
             if map.canStand(at: horizontal, radius: level.player.radius) {
@@ -1295,7 +1875,7 @@ final class GameScene: SKScene {
             }
             let vertical = CGPoint(
                 x: position.x,
-                y: position.y + movement.dy * step
+                y: position.y + direction.dy * step
             )
             if map.canStand(at: vertical, radius: level.player.radius) {
                 position = vertical
@@ -1389,6 +1969,34 @@ final class GameScene: SKScene {
                 min(currentTime - previousTime, 0.05)
             )
         )
+
+        if impactPause > 0 {
+            impactPause -= deltaTime
+            return
+        }
+        if divineForm != nil {
+            formTime -= deltaTime
+            let seconds = max(0, Int(ceil(formTime)))
+            if seconds != combat.manifestSeconds { combat.manifestSeconds = seconds }
+            if formTime <= 0 {
+                divineForm = nil
+                player.colorBlendFactor = 0
+                player.childNode(withName: "manifestation")?.removeFromParent()
+            }
+        }
+
+        if let manager = spiritManager, currentLevel?.doors == nil {
+            spiritClock += deltaTime
+            if spiritClock >= 3 {
+                spiritClock -= 3
+                if var state = manager.status.spirit, let db = try? SpiritTrials.bundled.get(),
+                    let pool = db.laws.rules.pools["qi"], !state.fallen {
+                    let balanced = abs(state.polarity) <= db.laws.rules.balance.center
+                    state.add("qi", max(1, pool.regen / (balanced ? 2 : 4)), db.laws)
+                    if state != manager.status.spirit { manager.update { $0.spirit = state } }
+                }
+            }
+        }
 
         // Combat: Energy & Cooldowns
         if currentLevel?.doors == nil {

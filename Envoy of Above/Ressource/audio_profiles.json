@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "market",
+      "name": "Regenmarkt"
+    },
+    {
+      "id": "ferry",
+      "name": "Papierkai"
+    },
+    {
+      "id": "mirror",
+      "name": "Spiegelhalle"
+    },
+    {
+      "id": "ice",
+      "name": "Eisbrücke"
+    },
+    {
+      "id": "bell",
+      "name": "Glockenturm"
+    },
+    {
+      "id": "scale",
+      "name": "Waagehof"
+    },
+    {
+      "id": "ink",
+      "name": "Aktenlabyrinth"
+    },
+    {
+      "id": "kiln",
+      "name": "Ofenschiff"
+    },
+    {
+      "id": "peak",
+      "name": "Bergtreppe"
+    },
+    {
+      "id": "toll",
+      "name": "Münzgasse"
+    },
+    {
+      "id": "twins",
+      "name": "Zwillingshof"
+    },
+    {
+      "id": "wheel",
+      "name": "Radkammer"
+    },
+    {
+      "id": "mask",
+      "name": "Maskenbühne"
+    },
+    {
+      "id": "office",
+      "name": "Wolkenkanzlei"
+    },
+    {
+      "id": "tide",
+      "name": "Flutaltar"
+    },
+    {
+      "id": "hearth",
+      "name": "Herdstelle"
+    },
+    {
+      "id": "form",
+      "name": "神 · Geliehener Atem"
+    },
+    {
+      "id": "yin",
+      "name": "陰 · Tiefwasser"
+    },
+    {
+      "id": "yang",
+      "name": "陽 · Morgenbronze"
+    },
+    {
+      "id": "shrine",
+      "name": "祭 · Regen am Schrein"
+    },
+    {
+      "id": "end",
+      "name": "輪 · Heimkehr"
+    },
+    {
+      "id": "clash",
+      "name": "碎 · Unter dem Hammer"
+    },
+    {
+      "id": "trial",
+      "name": "印 · Vor dem Richter"
+    },
+    {
+      "id": "threshold",
+      "name": "裂 · Der zweite Spruch"
+    },
+    {
+      "id": "mirror.battle",
+      "name": "Echo Beyond the Portal"
+    },
+    {
+      "id": "mirror.final",
+      "name": "The Forgotten Vessel"
+    },
+    {
+      "id": "ice.battle",
+      "name": "Envoy of Above"
+    },
+    {
+      "id": "ice.final",
+      "name": "Divine Protection"
+    },
+    {
+      "id": "bell.battle",
+      "name": "The Crown Prince"
+    },
+    {
+      "id": "bell.final",
+      "name": "Infernal Wrath"
+    },
+    {
+      "id": "scale.battle",
+      "name": "Heaven Remembers"
+    },
+    {
+      "id": "scale.final",
+      "name": "Soul Recovery"
+    },
+    {
+      "id": "ink.battle",
+      "name": "Throne Beneath the Ashes"
+    },
+    {
+      "id": "ink.final",
+      "name": "Judgment of the Damned"
+    },
+    {
+      "id": "kiln.battle",
+      "name": "The Forgotten Vessel"
+    },
+    {
+      "id": "kiln.final",
+      "name": "Between Heaven and Hell"
+    },
+    {
+      "id": "peak.battle",
+      "name": "Divine Protection"
+    },
+    {
+      "id": "peak.final",
+      "name": "A Pact Written in Fire"
+    },
+    {
+      "id": "toll.battle",
+      "name": "Infernal Wrath"
+    },
+    {
+      "id": "toll.final",
+      "name": "Until We Meet Again"
+    },
+    {
+      "id": "twins.battle",
+      "name": "Soul Recovery"
+    },
+    {
+      "id": "twins.final",
+      "name": "Echo Beyond the Portal"
+    },
+    {
+      "id": "wheel.battle",
+      "name": "Judgment of the Damned"
+    },
+    {
+      "id": "wheel.final",
+      "name": "Envoy of Above"
+    }
+  ]
+}

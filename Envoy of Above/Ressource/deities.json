@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "city",
+      "name": "城隍 · Stadtgott",
+      "realm": "human",
+      "line": "Auf dem Bon fehlt ein Name. Wer saß am Fenster?"
+    },
+    {
+      "id": "white",
+      "name": "白無常 · Weißer Seelenbegleiter",
+      "realm": "dead",
+      "line": "Ich zähle Schritte. Heute höre ich einen mehr als gestern."
+    },
+    {
+      "id": "yarma",
+      "name": "Yarma",
+      "realm": "hell",
+      "line": "Ich schrieb das erste leere Siegel. Es sollte deinen Eltern Zeit kaufen."
+    },
+    {
+      "id": "black",
+      "name": "黑無常 · Schwarzer Seelenbegleiter",
+      "realm": "dead",
+      "line": "Meine Kette hält die Tür offen. Geh."
+    },
+    {
+      "id": "yan",
+      "name": "閻羅王 · Yanluo Wang",
+      "realm": "hell",
+      "line": "Auch Yarma schuldet uns eine Aussage."
+    },
+    {
+      "id": "zhong",
+      "name": "鍾馗 · Zhong Kui",
+      "realm": "human",
+      "line": "Diese Maske weint von innen."
+    },
+    {
+      "id": "dragon",
+      "name": "龍王 · Drachenkönig",
+      "realm": "divine",
+      "line": "Nezha kennt den Preis eines trockenen Flusses."
+    },
+    {
+      "id": "guan",
+      "name": "關羽 · Guan Yu",
+      "realm": "human",
+      "line": "Wer für andere schwört, bindet nur sich selbst."
+    },
+    {
+      "id": "nezha",
+      "name": "哪吒 · Nezha",
+      "realm": "sky",
+      "line": "Ein neuer Leib braucht keinen alten Herrn."
+    },
+    {
+      "id": "jade",
+      "name": "玉皇大帝 · Jade-Kaiser",
+      "realm": "sky",
+      "line": "Ein freier Name kann tausend Urteile kippen."
+    },
+    {
+      "id": "monkey",
+      "name": "孫悟空 · Sun Wukong",
+      "realm": "demon",
+      "line": "Ein Register ohne Rücken lässt sich leicht wenden."
+    },
+    {
+      "id": "mazu",
+      "name": "媽祖 · Mazu",
+      "realm": "divine",
+      "line": "Lass die Laterne brennen, bis auch der letzte Gast an Land ist."
+    }
+  ]
+}

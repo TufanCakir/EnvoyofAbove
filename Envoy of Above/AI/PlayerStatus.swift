@@ -46,6 +46,8 @@ nonisolated struct PlayerStatus: Codable, Sendable, Equatable {
         var inHell = false
     }
 
+    var spirit: SpiritJourney?
+
     private var savedJourney: Journey?
     var journey: Journey {
         get { savedJourney ?? Journey() }

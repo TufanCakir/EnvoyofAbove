@@ -3,6 +3,7 @@
         "name": "Court of Cinders",
         "boss": {
             "name": "Varkos",
+            "phase": "fire",
             "color": "#FF432D",
             "health": 340,
             "damage": 17,
@@ -100,6 +101,7 @@
         "name": "The Frozen Choir",
         "boss": {
             "name": "Elyth",
+            "phase": "metal",
             "color": "#89DFFF",
             "health": 280,
             "damage": 13,
@@ -199,6 +201,7 @@
         "name": "Das letzte Gefäß",
         "boss": {
             "name": "The Demon King",
+            "phase": "earth",
             "color": "#FFB333",
             "health": 540,
             "damage": 20,

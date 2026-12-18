@@ -76,6 +76,7 @@ nonisolated struct CardDefinition:
     let version: Int
     let id: String
     let name: String
+    var phase: String?
     let iconID: String
     let rarity: CardRarity
     let description: String

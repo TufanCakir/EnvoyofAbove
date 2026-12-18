@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "yin",
+      "name": "陰陽 · Yin und Yang sind hier komplementäre Kräfte. Die Skala ist eine Spielregel."
+    },
+    {
+      "id": "wuxing",
+      "name": "五行 · Die fünf Phasen beschreiben Wandel. Die Kampfwerte sind erfunden."
+    },
+    {
+      "id": "wheel",
+      "name": "輪迴 · Wiedergeburt wird in buddhistischen Traditionen unterschiedlich verstanden. Die Rückkehr zur Aschentür ist Fiktion."
+    }
+  ]
+}

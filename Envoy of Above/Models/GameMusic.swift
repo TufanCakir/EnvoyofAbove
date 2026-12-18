@@ -6,6 +6,7 @@
 //
 
 import AVFAudio
+import CryptoKit
 import Foundation
 import OSLog
 import Observation
@@ -80,7 +81,7 @@ final class GameMusic {
             )
         }
     }
-    func selectTrack(_ index: Int) async {
+    func selectTrack(_ index: Int, temporary: Bool = false) async {
         guard !isLoading, tracks.indices.contains(index),
             index != selectedIndex || loadFailed
         else { return }
@@ -91,16 +92,10 @@ final class GameMusic {
             schedulePlaybackUpdate()
         }
         await syncTask?.value
-        let oldPosition = await playback.apply(
-            volume: Float(volume),
-            restart: false,
-            pause: true
-        )
-        updatePosition(oldPosition, playing: false)
         do {
             let track = try await playback.prepare(index: index)
             selectedIndex = index
-            defaults.set(index, forKey: "musicTrackIndex")
+            if !temporary { defaults.set(index, forKey: "musicTrackIndex") }
             title = track.title
             waveform = track.waveform
             duration = track.duration
@@ -114,6 +109,12 @@ final class GameMusic {
             )
         }
     }
+    func chime(_ pitch: Double) {
+        guard shouldPlay, volume > 0 else { return }
+        let gain = Float(volume) * 0.44
+        Task { await playback.chime(pitch, gain: gain) }
+    }
+
     func nextTrack() async {
         guard !tracks.isEmpty else { return }
         await selectTrack((selectedIndex + 1) % tracks.count)
@@ -227,11 +228,50 @@ private actor MusicPlayback {
         case activationFailed, deactivationFailed, playbackFailed
     }
     private var player: AVAudioPlayer?
+    private var fading: AVAudioPlayer?
+    private var effects: [Int: AVAudioPlayer] = [:]
+    private var cacheKey: String?
     private var categoryConfigured = false
+
+    func chime(_ pitch: Double, gain: Float) {
+        guard sessionActive, (60...3000).contains(pitch) else { return }
+        let key = Int(pitch.rounded())
+        if effects[key] == nil {
+            if effects.count >= 32, let unused = effects.first(where: { !$0.value.isPlaying })?.key {
+                effects[unused] = nil
+            }
+            guard effects.count < 32 else { return }
+            effects[key] = try? AVAudioPlayer(data: MusicSynth.chime(Double(key)))
+        }
+        guard let effect = effects[key] else { return }
+        effect.volume = gain
+        effect.currentTime = 0
+        effect.play()
+    }
     private var sessionActive = false
+    // Cache only rendered PCM and its display metadata. Score edits invalidate the key.
+    private func cachedTrack(_ index: Int) throws -> MusicSynth.Track {
+        if cacheKey == nil {
+            cacheKey = SHA256.hash(data: try GameJSON.music.data()).map { String(format: "%02x", $0) }.joined()
+        }
+        guard let digest = cacheKey else { throw CocoaError(.fileReadCorruptFile) }
+        let folder = URL.cachesDirectory.appending(path: "EnvoyMusic-v1")
+        let file = folder.appending(path: "\(digest)-\(index).plist")
+        if let data = try? Data(contentsOf: file),
+            let track = try? PropertyListDecoder().decode(MusicSynth.Track.self, from: data),
+            track.waveform.count == 40, track.audio.starts(with: "RIFF".utf8),
+            (try? AVAudioPlayer(data: track.audio)) != nil {
+            return track
+        }
+        let track = try MusicSynth.renderBundledTrack(index: index)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? PropertyListEncoder().encode(track).write(to: file, options: .atomic)
+        return track
+    }
+
     func prepare(index: Int) throws -> Metadata {
         try Task.checkCancellation()
-        let track = try MusicSynth.renderBundledTrack(index: index)
+        let track = try cachedTrack(index)
         try Task.checkCancellation()
         let audio = try AVAudioPlayer(data: track.audio)
         audio.numberOfLoops = -1
@@ -240,14 +280,31 @@ private actor MusicPlayback {
             waveform: track.waveform,
             duration: audio.duration
         )
-        player?.stop()
+        audio.prepareToPlay()
+        fading?.stop()
+        fading = player?.isPlaying == true ? player : nil
         player = audio
         return info
     }
     func apply(volume: Float, restart: Bool, pause: Bool) -> TimeInterval {
         guard let player else { return 0 }
-        if pause, player.isPlaying { player.pause() }
-        player.volume = volume
+        if pause {
+            player.pause()
+            fading?.stop()
+            fading = nil
+            for effect in effects.values { effect.stop() }
+        }
+        if let prior = fading, !pause {
+            player.volume = 0
+            if player.play() {
+                player.setVolume(volume, fadeDuration: 0.42)
+                prior.setVolume(0, fadeDuration: 0.42)
+                Task {
+                    try? await Task.sleep(for: .milliseconds(460))
+                    if fading === prior { prior.stop(); fading = nil }
+                }
+            }
+        } else { player.volume = volume }
         if restart { player.currentTime = 0 }
         return player.currentTime
     }
@@ -316,7 +373,7 @@ nonisolated enum MusicSynth {
                 }
         }
     }
-    struct Track: Sendable {
+    struct Track: Sendable, Codable {
         let title: String
         let audio: Data
         let waveform: [Double]
@@ -457,6 +514,16 @@ nonisolated enum MusicSynth {
             samples[offset + index] += signal * envelope * gain
         }
     }
+    static func chime(_ pitch: Double) -> Data {
+        let samples: [Double] = (0..<(sampleRate / 3)).map { frame in
+            let time = Double(frame) / Double(sampleRate)
+            let phase = time * pitch * 2 * Double.pi
+            let wave = sin(phase) + 0.32 * sin(phase * 2.01) + 0.14 * sin(phase * 3.97)
+            return wave * min(1, time * 220) * exp(-time * 17)
+        }
+        return wav(samples, gain: 0.58)
+    }
+
     private static func wav(_ samples: [Double], gain: Double) -> Data {
         let bytes = UInt32(samples.count * MemoryLayout<Int16>.size)
         var data = Data()

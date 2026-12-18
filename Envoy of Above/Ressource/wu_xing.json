@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "wood",
+      "name": "木 Holz",
+      "feeds": "fire",
+      "controls": "earth"
+    },
+    {
+      "id": "fire",
+      "name": "火 Feuer",
+      "feeds": "earth",
+      "controls": "metal"
+    },
+    {
+      "id": "earth",
+      "name": "土 Erde",
+      "feeds": "metal",
+      "controls": "water"
+    },
+    {
+      "id": "metal",
+      "name": "金 Metall",
+      "feeds": "water",
+      "controls": "wood"
+    },
+    {
+      "id": "water",
+      "name": "水 Wasser",
+      "feeds": "wood",
+      "controls": "fire"
+    }
+  ]
+}

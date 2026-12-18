@@ -19,6 +19,7 @@ struct Envoy_of_AboveApp: App {
         WindowGroup {
             StartView(music: music)
                 .environment(playerManager)
+                .environment(music)
                 .task { await music.prepare() }
                 .onChange(of: scenePhase, initial: true) { _, phase in
                     music.setActive(phase == .active)

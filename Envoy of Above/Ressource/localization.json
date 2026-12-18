@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "wood",
+      "name": "Returning Branch"
+    },
+    {
+      "id": "fire",
+      "name": "Ember Letter"
+    },
+    {
+      "id": "earth",
+      "name": "Clay Rampart"
+    },
+    {
+      "id": "metal",
+      "name": "Echo Ore"
+    },
+    {
+      "id": "water",
+      "name": "Homeward Tide"
+    }
+  ]
+}

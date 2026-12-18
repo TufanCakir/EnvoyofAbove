@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "mirror",
+      "judge": "秦廣王"
+    },
+    {
+      "id": "ice",
+      "judge": "楚江王"
+    },
+    {
+      "id": "bell",
+      "judge": "宋帝王"
+    },
+    {
+      "id": "scale",
+      "judge": "五官王"
+    },
+    {
+      "id": "ink",
+      "judge": "閻羅王"
+    },
+    {
+      "id": "kiln",
+      "judge": "卞城王"
+    },
+    {
+      "id": "peak",
+      "judge": "泰山王"
+    },
+    {
+      "id": "toll",
+      "judge": "都市王"
+    },
+    {
+      "id": "twins",
+      "judge": "平等王"
+    },
+    {
+      "id": "wheel",
+      "judge": "轉輪王"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "broken",
+      "name": "Der letzte Bruch steht noch im Buch. Wem gibst du diesmal dein Wort?"
+    },
+    {
+      "id": "kept",
+      "name": "Du hast Wort gehalten. Ich werde für dich aussagen."
+    },
+    {
+      "id": "neutral",
+      "name": "Noch ist die Zeile leer. Wer soll sie füllen?"
+    },
+    {
+      "id": "ally",
+      "name": "Ich vertraue dir das Siegel an. Lass den Gast selbst entscheiden."
+    },
+    {
+      "id": "rival",
+      "name": "Du hast mein Gesetz verworfen. Nun hör wenigstens die andere Seite."
+    },
+    {
+      "id": "sealed",
+      "name": "Die Stimmen im Siegel sind leise geworden. Hörst du sie noch?"
+    },
+    {
+      "id": "freed",
+      "name": "Der Kai ist leer. Ein Gast hat seinen Heimweg gefunden."
+    },
+    {
+      "id": "pact",
+      "name": "Dein Eid bindet uns beide. Denk daran, wenn der Wächter fällt."
+    },
+    {
+      "id": "kin",
+      "name": "Jemand, dem ich vertraue, hat für dich gesprochen."
+    },
+    {
+      "id": "cultivated",
+      "name": "Deine Zeichen zittern nicht mehr. Was du hier gelernt hast, trägst du über jedes Tor."
+    }
+  ]
+}

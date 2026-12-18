@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "trial",
+      "value": 5
+    },
+    {
+      "id": "study",
+      "value": 2
+    },
+    {
+      "id": "combo",
+      "value": 1
+    },
+    {
+      "id": "practice",
+      "value": 1
+    }
+  ]
+}

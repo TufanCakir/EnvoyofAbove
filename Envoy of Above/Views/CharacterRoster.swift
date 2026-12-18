@@ -161,7 +161,7 @@ struct CharacterRoster: View {
                         } else {
                             Text("Der König ist gebunden · Weitere Aufträge")
                         }
-                        if !manager.status.journey.inHell, introSeen {
+                        if !manager.status.journey.inHell, introSeen, manager.status.spirit?.active != true {
                             Button("Halle der Asche betreten") {
                                 manager.update { $0.journey.inHell = true }
                                 fighting = fighter
@@ -204,6 +204,8 @@ struct CharacterRoster: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
+            .contentShape(Rectangle())
+            .clipped()
             Button {
                 if fighter.isEnvoy && !introSeen {
                     chapter = .firstRun
@@ -353,6 +355,8 @@ struct StoryDialogue: View {
                 }
                 .defaultScrollAnchor(.center)
                 .scrollBounceBehavior(.basedOnSize)
+            .contentShape(Rectangle())
+            .clipped()
             }
         } else {
             ZStack {

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "offer",
+      "name": "供品 · Gabe für Vertrauen",
+      "cost": 12
+    },
+    {
+      "id": "honor",
+      "name": "祭祀 · Einkehr für Seelenkraft",
+      "cost": 14
+    },
+    {
+      "id": "bless",
+      "name": "祈福 · Vertragssegen",
+      "cost": 20
+    },
+    {
+      "id": "expel",
+      "name": "驅邪 · Panzer lösen",
+      "cost": 22
+    },
+    {
+      "id": "call",
+      "name": "招魂 · Begleiter rufen",
+      "cost": 25
+    },
+    {
+      "id": "cleanse",
+      "name": "淨化 · Polarität ausgleichen",
+      "cost": 16
+    },
+    {
+      "id": "shield",
+      "name": "結界 · Schutzkreis",
+      "cost": 20
+    }
+  ]
+}

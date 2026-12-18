@@ -13,6 +13,7 @@ nonisolated struct DungeonEncounters {
         let health, damage, speed, range, cooldown: Double
 
         // Bosses use their own animated forms from boss_rooms.json.
+        var phase: String?
         var size: CGSize?
         var colors: [String: String]?
         var layers: [Layer]?
@@ -41,6 +42,7 @@ nonisolated struct DungeonEncounters {
                 speed: speed * speedMultiplier,
                 range: range,
                 cooldown: cooldown,
+                phase: phase,
                 size: size,
                 colors: colors,
                 layers: layers,

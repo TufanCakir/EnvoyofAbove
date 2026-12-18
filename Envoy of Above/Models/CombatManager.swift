@@ -32,6 +32,28 @@ final class CombatManager {
     private var effects: [CardEffectType: (value: Double, remaining: Double)] =
         [:]
     private(set) var summonCooldown = 0.0
+    private(set) var sealCooldowns: [String: Double] = [:]
+
+    var manifestSeconds = 0
+    private(set) var dodgeReady = true
+    private var evadeRemaining = 0.0
+    private(set) var hitCount = 0
+
+    func confirmHit() { hitCount &+= 1 }
+
+    func evade(cost: Double, duration: Double, cooldown: Double) -> Bool {
+        guard health > 0, dodgeReady, energy >= cost else { return false }
+        energy -= cost
+        invulnerability = max(invulnerability, duration)
+        evadeRemaining = cooldown
+        dodgeReady = false
+        return true
+    }
+    var canBeHit: Bool { health > 0 && invulnerability <= 0 }
+
+    func beginCooldown(_ seal: SpiritRules.Seal, extra: Double = 0) {
+        sealCooldowns[seal.id] = Double(seal.cooldown) + extra
+    }
     private(set) var wounds = 0
     private(set) var burnSeconds = 0
     private(set) var blessing = false
@@ -231,6 +253,13 @@ final class CombatManager {
             return
         }
 
+        if !dodgeReady {
+            evadeRemaining -= deltaTime
+            if evadeRemaining <= 0 { dodgeReady = true }
+        }
+        if !sealCooldowns.isEmpty {
+            sealCooldowns = sealCooldowns.compactMapValues { $0 > deltaTime ? $0 - deltaTime : nil }
+        }
         if summonCooldown > 0 {
             summonCooldown = max(0, summonCooldown - deltaTime)
         }
@@ -307,6 +336,10 @@ final class CombatManager {
         invulnerability = 0
         effects.removeAll()
         summonCooldown = 0
+        sealCooldowns.removeAll()
+        manifestSeconds = 0
+        dodgeReady = true
+        evadeRemaining = 0
         blessing = false
         blessingTime = 0
         interaction = nil

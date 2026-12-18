@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "city",
+      "vow": "free",
+      "trust": 1,
+      "breach": 2,
+      "blessing": 18
+    },
+    {
+      "id": "white",
+      "vow": "soothe",
+      "trust": 1,
+      "breach": 2,
+      "blessing": 18
+    },
+    {
+      "id": "yarma",
+      "vow": "seal",
+      "trust": 1,
+      "breach": 2,
+      "blessing": 18
+    },
+    {
+      "id": "black",
+      "vow": "banish",
+      "trust": 1,
+      "breach": 2,
+      "blessing": 18
+    },
+    {
+      "id": "yan",
+      "vow": "cleanse",
+      "trust": 1,
+      "breach": 2,
+      "blessing": 18
+    },
+    {
+      "id": "zhong",
+      "vow": "banish",
+      "trust": 1,
+      "breach": 2,
+      "blessing": 18
+    },
+    {
+      "id": "dragon",
+      "vow": "soothe",
+      "trust": 1,
+      "breach": 2,
+      "blessing": 18
+    },
+    {
+      "id": "guan",
+      "vow": "defeat",
+      "trust": 1,
+      "breach": 2,
+      "blessing": 18
+    },
+    {
+      "id": "nezha",
+      "vow": "free",
+      "trust": 1,
+      "breach": 2,
+      "blessing": 18
+    },
+    {
+      "id": "jade",
+      "vow": "seal",
+      "trust": 1,
+      "breach": 2,
+      "blessing": 18
+    },
+    {
+      "id": "monkey",
+      "vow": "cleanse",
+      "trust": 1,
+      "breach": 2,
+      "blessing": 18
+    },
+    {
+      "id": "mazu",
+      "vow": "free",
+      "trust": 1,
+      "breach": 2,
+      "blessing": 18
+    }
+  ]
+}

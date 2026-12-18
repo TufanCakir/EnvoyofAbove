@@ -15,7 +15,7 @@ let package = Package(
                           "ColorExtension.swift",
                           "CombatManager.swift",
                           "EnvoyGameMenu.swift",
-                          "IconEditor.swift",
+                          "IconEditor.swift", "IconWorkspace.swift",
                           "MetalArtworkParameters.swift",
                           "MetalArtworkRenderer.swift",
                           "StudioPanel.swift",
@@ -27,11 +27,11 @@ let package = Package(
             name: "EnvoyAudioTests",
             dependencies: ["EnvoyAudioCore"],
             path: ".",
-            exclude: ["Envoy of Above.xcodeproj", "README.md", "Envoy of Above/AI",
+            exclude: ["Envoy of Above.xcodeproj", "README.md", "SOURCES.md", "Validation", "Envoy of Above/AI",
                       "Envoy of Above/Components", "Envoy of Above/Models", "Envoy of Above/Scene",
                       "Envoy of Above/Views", "Envoy of Above/Assets.xcassets",
                       "Envoy of Above/metalShader", "Envoy of Above/Envoy_of_AboveApp.swift"],
-            sources: ["Tests/EnvoyAudioTests"],
+            sources: ["Tests/EnvoyAudioTests", "Envoy of Above/Spirit"],
             resources: [.process("Envoy of Above/Ressource")]
         )
     ]

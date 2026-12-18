@@ -17,14 +17,24 @@ final class PlayerManager {
     private let defaults: UserDefaults
     private let saveKey = "envoy.pact.v1"
 
+    private var lastValidSave: Data?
+
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         guard let campaign = try? Campaign.bundled.get() else { return }
-        if let data = defaults.data(forKey: saveKey),
-            let saved = try? JSONDecoder().decode(PlayerStatus.self, from: data)
-        {
+        for key in [saveKey, saveKey + ".backup"] {
+            guard let data = defaults.data(forKey: key),
+                let saved = try? JSONDecoder().decode(PlayerStatus.self, from: data) else { continue }
+            lastValidSave = data
             status = saved
             status.normalize()
+            status.journey.completed = min(campaign.story.chapters.count, max(0, status.journey.completed))
+            if status.spirit?.discoveries == nil, var path = status.spirit,
+                let db = try? SpiritTrials.bundled.get() {
+                path.restoreDiscoveries(db)
+                status.spirit = path
+            }
+            break
         }
         status.availableCards = max(
             0,
@@ -34,7 +44,9 @@ final class PlayerManager {
 
     private func save() {
         if let data = try? JSONEncoder().encode(status) {
+            defaults.set(lastValidSave ?? data, forKey: saveKey + ".backup")
             defaults.set(data, forKey: saveKey)
+            lastValidSave = data
         }
     }
 
@@ -69,6 +81,7 @@ final class PlayerManager {
 
     func reset() {
 
+        lastValidSave = nil
         status = PlayerStatus()
         status.availableCards = (try? Campaign.bundled.get().pact.capacity) ?? 0
         save()

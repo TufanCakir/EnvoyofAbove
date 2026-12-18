@@ -137,9 +137,14 @@ nonisolated struct PlayerArtwork: Codable, Equatable {
         object["size"] = [320, 480]
         object["layers"] = layers
         var result = try read(JSONSerialization.data(withJSONObject: object))
-        result.layers += base.layers.filter {
+        // Imported palettes may predate the accessory layers inherited from the current base.
+        let accessories = base.layers.filter {
             $0.group != .lowerBody && $0.group != .torso && $0.group != .head
         }.map { $0.scaled(from: base.size, to: result.size) }
+        for layer in accessories where result.colors[layer.paint] == nil {
+            result.colors[layer.paint] = base.colors[layer.paint]
+        }
+        result.layers += accessories
         return try read(result.data())
     }
 

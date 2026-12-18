@@ -2,28 +2,23 @@
     "prologue": [
         {
             "speaker": "Die Aschentür",
-            "text":
-                "Asche knirscht unter deinen Schuhen. Hinter einer Tür klappert Geschirr. Zweimal kurz, einmal lang. Du kennst dieses Geräusch. So rief deine Mutter dich früher zum Essen."
+            "text": "Asche knirscht unter deinen Schuhen. Hinter einer Tür klappert Geschirr. Zweimal kurz, einmal lang. Du kennst dieses Geräusch. So rief deine Mutter dich früher zum Essen."
         },
         {
             "speaker": "The Envoy",
-            "text":
-                "Ich habe den Brand im Restaurant verursacht. Es war mein Fehler. Warum müssen ausgerechnet sie dafür büßen?"
+            "text": "Ich habe den Brand im Restaurant verursacht. Es war mein Fehler. Warum müssen ausgerechnet sie dafür büßen?"
         },
         {
             "speaker": "Yarma",
-            "text":
-                "Die Tür steht dir offen. Zum dritten Mal bist du hierhergekommen. Zum dritten Mal bist du stehen geblieben."
+            "text": "Die Tür steht dir offen. Zum dritten Mal bist du hierhergekommen. Zum dritten Mal bist du stehen geblieben."
         },
         {
             "speaker": "The Envoy",
-            "text":
-                "Sie wissen nichts von unserem Pakt. Ich hatte mir so viele Worte zurechtgelegt. Jetzt fällt mir keines mehr ein."
+            "text": "Sie wissen nichts von unserem Pakt. Ich hatte mir so viele Worte zurechtgelegt. Jetzt fällt mir keines mehr ein."
         },
         {
             "speaker": "Yarma",
-            "text":
-                "Du musst heute nicht alle Antworten finden. Hier, nimm dieses Kästchen. Es ist kleiner, als sein Inhalt vermuten lässt."
+            "text": "Du musst heute nicht alle Antworten finden. Hier, nimm dieses Kästchen. Es ist kleiner, als sein Inhalt vermuten lässt."
         },
         {
             "speaker": "The Envoy",
@@ -31,8 +26,7 @@
         },
         {
             "speaker": "Yarma",
-            "text":
-                "Wenn das letzte Siegel verbraucht ist, endet die Strafe, die deine Eltern für dich tragen. Sie bleiben in meinem Reich. Mehr habe ich dir nicht versprochen, und weniger werde ich nicht halten."
+            "text": "Wenn das letzte Siegel verbraucht ist, endet die Strafe, die deine Eltern für dich tragen. Sie bleiben in meinem Reich. Mehr habe ich dir nicht versprochen, und weniger werde ich nicht halten."
         },
         {
             "speaker": "The Envoy",
@@ -40,47 +34,39 @@
         },
         {
             "speaker": "Yarma",
-            "text":
-                "Der Dämonenkönig sucht einen Weg zurück auf die Erde. Finde jene, die ihm dabei helfen. Die Siegel werden dir im Kampf beistehen. Du handelst in meinem Namen, mein Bote."
+            "text": "Der Dämonenkönig sucht einen Weg zurück auf die Erde. Finde jene, die ihm dabei helfen. Die Siegel werden dir im Kampf beistehen. Du handelst in meinem Namen, mein Bote."
+        },
+        {
+            "speaker": "Yarma",
+            "text": "Auf eurer Rechnung steht ein dreizehnter Gast. Jemand hat seine Zeile aus dem Totenbuch geschnitten. Am Regenmarkt wartet der Stadtgott auf dich."
+        },
+        {
+            "speaker": "Yarma",
+            "text": "Ich gebe dir fünf Zeichen. Die Zeichen kehren mit deinem Atem zurück. Nur die Karten aus dem Kästchen kosten dich eine Wunde."
         }
     ],
     "law": [
         {
-            "speaker": "Die Chronik",
-            "text":
-                "Der Himmel gewann den großen Krieg. Doch als der Kronprinz der ersten Generation den Dämonenkönig in die Hölle zurückwarf, stand die Erde selbst am Rand des Untergangs."
-        },
-        {
             "speaker": "Yarma",
-            "text":
-                "Seit jenem Tag gilt unser Gesetz: Kein Gott, kein Teufel, kein Dämon und auch kein Kronprinz darf die Erde in seiner wahren Gestalt betreten. Die Menschen sollen nicht erneut den Preis unserer Kriege zahlen."
+            "text": "Ich hüte die Aschentür. Meine erste Regel gilt sogar für einen König. Kein Mensch darf zum Gefäß werden, solange er nicht aus freiem Willen zustimmt."
         },
         {
             "speaker": "The Envoy",
-            "text":
-                "Was geschieht, wenn ein Mensch seinen Körper freiwillig anbietet?"
+            "text": "Und wenn er später Nein sagt?"
         },
         {
             "speaker": "Yarma",
-            "text":
-                "Dann kann er zum Gefäß werden. Die Anhänger des Königs suchen genau nach solchen Menschen."
-        },
-        {
-            "speaker": "The Envoy",
-            "text":
-                "Du gehörtest einst zum Himmel. Warum sitzt du nun auf einem Thron in der Hölle?"
+            "text": "Dann muss der Gast gehen. Genau deshalb stiehlt der König Namen. Wer im Register fehlt, kann vor den zehn Gerichten nicht widersprechen."
         },
         {
             "speaker": "Yarma",
-            "text":
-                "Weil jemand dieses Reich führen musste. Ich habe mich freiwillig gemeldet. Die Aussicht ist gewöhnungsbedürftig. Dafür wird mein Tee niemals kalt."
+            "text": "Das Amt will die leeren Zeilen vernichten. Ich will sie zurückgeben. Auch wenn meine eigene Unterschrift daruntersteht."
         }
     ],
     "door": [
         {
             "speaker": "Die Aschentür",
-            "text":
-                "Unter tausend Türen erkennst du diese sofort. Im Holz befinden sich kleine Kerben. Dein Vater markierte dort früher deine Größe."
+            "text": "Unter tausend Türen erkennst du diese sofort. Im Holz befinden sich kleine Kerben. Dein Vater markierte dort früher deine Größe."
         },
         {
             "speaker": "Mutter",
@@ -92,37 +78,31 @@
         },
         {
             "speaker": "The Envoy",
-            "text":
-                "Meine Hand liegt auf der Klinke. Sie wissen noch immer nichts von unserem Pakt."
+            "text": "Meine Hand liegt auf der Klinke. Sie wissen noch immer nichts von unserem Pakt."
         }
     ],
     "visit": [
         {
             "speaker": "Mutter",
-            "text":
-                "Da bist du ja. Komm herein. Hast du heute schon etwas gegessen?"
+            "text": "Da bist du ja. Komm herein. Hast du heute schon etwas gegessen?"
         },
         {
             "speaker": "The Envoy",
-            "text":
-                "Ich wollte euch so vieles erzählen. Aber jetzt merke ich nur, wie sehr mir deine Suppe fehlt."
+            "text": "Ich wollte euch so vieles erzählen. Aber jetzt merke ich nur, wie sehr mir deine Suppe fehlt."
         },
         {
             "speaker": "Vater",
-            "text":
-                "Dann setz dich zu uns. Du musst heute nichts erklären. Wir haben Zeit."
+            "text": "Dann setz dich zu uns. Du musst heute nichts erklären. Wir haben Zeit."
         }
     ],
     "death": [
         {
             "speaker": "Die Aschentür",
-            "text":
-                "Die Halle der Asche empfängt dich mit vertrauter Hitze. Die Türen stehen unverändert an ihrem Platz."
+            "text": "Die Halle der Asche empfängt dich mit vertrauter Hitze. Die Türen stehen unverändert an ihrem Platz."
         },
         {
             "speaker": "Yarma",
-            "text":
-                "Willkommen zurück. Dein Kästchen ist hier. Die bereits verbrauchten Siegel bleiben verbraucht."
+            "text": "Willkommen zurück. Dein Kästchen ist hier. Die bereits verbrauchten Siegel bleiben verbraucht."
         },
         {
             "speaker": "The Envoy",
@@ -130,8 +110,7 @@
         },
         {
             "speaker": "Yarma",
-            "text":
-                "Natürlich. Ein Rückschlag ändert mein Wort nicht. Ruh dich aus, bevor du weiterziehst. Und nein, den ganzen Stapel segne ich dir trotzdem nicht."
+            "text": "Natürlich. Ein Rückschlag ändert mein Wort nicht. Ruh dich aus, bevor du weiterziehst. Und nein, den ganzen Stapel segne ich dir trotzdem nicht."
         }
     ],
     "ending": [
@@ -141,8 +120,7 @@
         },
         {
             "speaker": "Yarma",
-            "text":
-                "Dann ist es an mir, mein Wort zu halten. Deine Eltern müssen von diesem Augenblick an nicht mehr für dich büßen."
+            "text": "Dann ist es an mir, mein Wort zu halten. Deine Eltern müssen von diesem Augenblick an nicht mehr für dich büßen."
         },
         {
             "speaker": "The Envoy",
@@ -150,13 +128,11 @@
         },
         {
             "speaker": "Yarma",
-            "text":
-                "Sie bleiben in meinem Reich, wie vereinbart. Aber hör einmal hin."
+            "text": "Sie bleiben in meinem Reich, wie vereinbart. Aber hör einmal hin."
         },
         {
             "speaker": "Die Aschentür",
-            "text":
-                "Hinter der Tür klappert Geschirr. Zweimal kurz, einmal lang. Dann hörst du zwei Stimmen lachen. Zum ersten Mal seit dem Brand."
+            "text": "Hinter der Tür klappert Geschirr. Zweimal kurz, einmal lang. Dann hörst du zwei Stimmen lachen. Zum ersten Mal seit dem Brand."
         }
     ],
     "chapters": [
@@ -166,25 +142,25 @@
             "intro": [
                 {
                     "speaker": "The Envoy",
-                    "text":
-                        "Ein Bon hängt an der Ruine des Restaurants meiner Eltern. Die Schrift ist vertraut. Aber das Datum ist von heute."
+                    "text": "Zwölf Stühle. Dreizehn Bestellungen. Auf dem letzten Bon ist die Tinte noch nass."
                 },
                 {
                     "speaker": "Yarma",
-                    "text":
-                        "Varkos sammelt hier Unterschriften. Finde heraus, wem diese Menschen ihren Körper versprechen. Und behalte den Bon."
+                    "text": "Frag den Stadtgott am Regenmarkt und folge der Fähre. Sobald du weißt, wie die Namen verschwinden, suche Varkos in den Ruinen."
                 }
             ],
             "outro": [
                 {
                     "speaker": "Varkos",
-                    "text":
-                        "Du kannst meine Arbeit vernichten, Bote. Doch der König braucht nur eine einzige Stimme, die Ja sagt. Hörst du den Chor?"
+                    "text": "Du kannst meine Arbeit vernichten, Bote. Doch der König braucht nur eine einzige Stimme, die Ja sagt. Hörst du den Chor?"
                 },
                 {
                     "speaker": "The Envoy",
-                    "text":
-                        "Auf der Rückseite des Bons steht eine Adresse. Die Kapelle am alten Bahnhof. Dort muss ich hin."
+                    "text": "Auf der Rückseite des Bons steht eine Adresse. Die Kapelle am alten Bahnhof. Dort muss ich hin."
+                },
+                {
+                    "speaker": "Yarma",
+                    "text": "Mit diesem Bon dürfen wir Einspruch erheben. Bring ihn zur Spiegelhalle. Der erste Richter verlangt ein Bild des Gastes."
                 }
             ]
         },
@@ -193,26 +169,30 @@
             "boss": "Elyth",
             "intro": [
                 {
+                    "speaker": "Yarma",
+                    "text": "Die Abschrift vom Ofenschiff trägt meine Unterschrift. Elyth hat jede Stimme darauf in ihren Chor gezwungen. Hol sie zurück, bevor du den Berg besteigst."
+                },
+                {
                     "speaker": "Elyth",
-                    "text":
-                        "Jede Stimme in diesem Chor hat freiwillig gesungen. Auch die des Mannes hinter dem Altar."
+                    "text": "Jede Stimme in diesem Chor hat freiwillig gesungen. Auch die des Mannes hinter dem Altar."
                 },
                 {
                     "speaker": "The Envoy",
-                    "text":
-                        "Ich kenne ihn. Er war damals am Restaurant. Er hat die Tür aufgebrochen."
+                    "text": "Ich kenne ihn. Er war damals am Restaurant. Er hat die Tür aufgebrochen."
                 }
             ],
             "outro": [
                 {
                     "speaker": "Der Fremde",
-                    "text":
-                        "Er versprach mir, dass ich diesmal alle aus dem Feuer holen könnte. Ich wollte ihm glauben. Also sagte ich Ja."
+                    "text": "Er versprach mir, dass ich diesmal alle aus dem Feuer holen könnte. Ich wollte ihm glauben. Also sagte ich Ja."
                 },
                 {
                     "speaker": "Yarma",
-                    "text":
-                        "Das Gesetz bindet mich. Ich kann nicht selbst auf der Erde eingreifen. Du musst ihn erreichen, bevor der König das Tor durchschreitet."
+                    "text": "Das Gesetz bindet mich. Ich kann nicht selbst auf der Erde eingreifen. Du musst ihn erreichen, bevor der König das Tor durchschreitet."
+                },
+                {
+                    "speaker": "Yarma",
+                    "text": "Der jüngste Zeuge kann wieder sprechen. Nezha wartet mit ihm auf der Bergtreppe."
                 }
             ]
         },
@@ -221,26 +201,26 @@
             "boss": "The Demon King",
             "intro": [
                 {
+                    "speaker": "Yarma",
+                    "text": "Mazu hat die Namen über die Flut getragen. Jetzt kann der Mann hinter der Tür seinen eigenen Willen vor dem König erklären."
+                },
+                {
                     "speaker": "The Demon King",
-                    "text":
-                        "Ein einziges Gefäß genügt mir. Gib mir das Kästchen, und ich bringe deine Eltern zurück. Ist das nicht alles, was du willst?"
+                    "text": "Ein einziges Gefäß genügt mir. Gib mir das Kästchen, und ich bringe deine Eltern zurück. Ist das nicht alles, was du willst?"
                 },
                 {
                     "speaker": "The Envoy",
-                    "text":
-                        "Mit einem solchen Versprechen hast du auch ihn gewonnen. Ich will nicht deine Antwort hören. Lass ihn selbst sprechen."
+                    "text": "Mit einem solchen Versprechen hast du auch ihn gewonnen. Ich will nicht deine Antwort hören. Lass ihn selbst sprechen."
                 }
             ],
             "outro": [
                 {
                     "speaker": "The Envoy",
-                    "text":
-                        "Du hast damals versucht, Menschen zu retten. Jetzt darfst du selbst entscheiden. Willst du ihn noch in deinem Körper haben?"
+                    "text": "Du hast damals versucht, Menschen zu retten. Jetzt darfst du selbst entscheiden. Willst du ihn noch in deinem Körper haben?"
                 },
                 {
                     "speaker": "Der Fremde",
-                    "text":
-                        "Nein. Ich widerrufe mein Einverständnis. Verlass meinen Körper."
+                    "text": "Nein. Ich widerrufe mein Einverständnis. Verlass meinen Körper."
                 },
                 {
                     "speaker": "The Demon King",
@@ -249,13 +229,11 @@
                 },
                 {
                     "speaker": "Yarma",
-                    "text":
-                        "Der König ist wieder gebunden. Der Mann atmet. Du hast gute Arbeit geleistet, mein Bote."
+                    "text": "Der König ist wieder gebunden. Der Mann atmet. Du hast gute Arbeit geleistet, mein Bote."
                 },
                 {
                     "speaker": "The Envoy",
-                    "text":
-                        "Ich bleibe bei ihm, bis der Morgen kommt. Danach besuche ich meine Eltern."
+                    "text": "Ein Name fehlt noch. Ich kehre an den Herd zurück. Dort, wo meine Eltern den letzten Teller hingestellt haben."
                 }
             ]
         }
@@ -263,8 +241,7 @@
     "audience": [
         {
             "speaker": "Yarma",
-            "text":
-                "Links findest du die Tür deiner Eltern. Am Brunnen wartet Proviant, und das rechte Tor führt dich zurück auf die Erde."
+            "text": "Links findest du die Tür deiner Eltern. Am Brunnen wartet Proviant, und das rechte Tor führt dich zurück auf die Erde."
         },
         {
             "speaker": "The Envoy",
@@ -272,8 +249,7 @@
         },
         {
             "speaker": "Yarma",
-            "text":
-                "Dann leiste ich dir Gesellschaft. Der Tee ist ohnehin noch warm."
+            "text": "Dann leiste ich dir Gesellschaft. Der Tee ist ohnehin noch warm."
         }
     ]
 }

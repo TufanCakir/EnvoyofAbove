@@ -4,6 +4,7 @@
     "types": [
         {
             "name": "Ash Wraith",
+            "phase": "water",
             "color": "#C892FF",
             "health": 40,
             "damage": 6,
@@ -637,6 +638,7 @@
         },
         {
             "name": "Ember Fang",
+            "phase": "fire",
             "color": "#FF7045",
             "health": 55,
             "damage": 9,
@@ -1443,6 +1445,7 @@
         },
         {
             "name": "Iron Shade",
+            "phase": "metal",
             "color": "#66DCD6",
             "health": 90,
             "damage": 12,

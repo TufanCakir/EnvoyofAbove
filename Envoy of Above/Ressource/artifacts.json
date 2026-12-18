@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "market",
+      "name": "Salzglocke",
+      "phase": "wood",
+      "lore": "Schlug beim Brand ohne Hand."
+    },
+    {
+      "id": "ferry",
+      "name": "Dochtperle",
+      "phase": "fire",
+      "lore": "Leuchtet nur unter Wasser."
+    },
+    {
+      "id": "mirror",
+      "name": "Scherbenspiegel",
+      "phase": "earth",
+      "lore": "Zeigt den fehlenden Stuhl."
+    },
+    {
+      "id": "ice",
+      "name": "Eisschwert",
+      "phase": "metal",
+      "lore": "Aus dem Atem eines Zeugen."
+    },
+    {
+      "id": "bell",
+      "name": "Klangstab",
+      "phase": "water",
+      "lore": "Zählt verlorene Stunden."
+    },
+    {
+      "id": "scale",
+      "name": "Bleisiegel",
+      "phase": "wood",
+      "lore": "Wog einst einen Eid."
+    },
+    {
+      "id": "ink",
+      "name": "Federklinge",
+      "phase": "fire",
+      "lore": "Yarmas verworfener Entwurf."
+    },
+    {
+      "id": "kiln",
+      "name": "Kohleamulett",
+      "phase": "earth",
+      "lore": "Bewahrt die letzte Kohle."
+    },
+    {
+      "id": "peak",
+      "name": "Steinstab",
+      "phase": "metal",
+      "lore": "Trägt tausend kleine Kerben."
+    },
+    {
+      "id": "toll",
+      "name": "Kupferauge",
+      "phase": "water",
+      "lore": "Sah den ersten Handel."
+    },
+    {
+      "id": "twins",
+      "name": "Doppelring",
+      "phase": "wood",
+      "lore": "Geteilt und wieder verlötet."
+    },
+    {
+      "id": "wheel",
+      "name": "Radnadel",
+      "phase": "fire",
+      "lore": "Hielt das Rad eine Nacht an."
+    },
+    {
+      "id": "mask",
+      "name": "Maskenband",
+      "phase": "earth",
+      "lore": "Verbirgt die Stimme eines Kindes."
+    },
+    {
+      "id": "office",
+      "name": "Wolkenlanze",
+      "phase": "metal",
+      "lore": "Ritzte das erste Gesetz."
+    },
+    {
+      "id": "tide",
+      "name": "Flutperle",
+      "phase": "water",
+      "lore": "Enthält einen Tropfen Regen vom Markt."
+    },
+    {
+      "id": "hearth",
+      "name": "Herdschlüssel",
+      "phase": "wood",
+      "lore": "Passt zur Aschentür."
+    }
+  ]
+}
