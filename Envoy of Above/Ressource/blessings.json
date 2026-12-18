@@ -1,21 +1,21 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "upgrade",
-      "value": 5
-    },
-    {
-      "id": "power",
-      "value": 4
-    },
-    {
-      "id": "relic",
-      "value": 6
-    },
-    {
-      "id": "favor",
-      "value": 20
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "upgrade",
+            "value": 5
+        },
+        {
+            "id": "power",
+            "value": 4
+        },
+        {
+            "id": "relic",
+            "value": 6
+        },
+        {
+            "id": "favor",
+            "value": 20
+        }
+    ]
 }

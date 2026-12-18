@@ -24,13 +24,21 @@ final class PlayerManager {
         guard let campaign = try? Campaign.bundled.get() else { return }
         for key in [saveKey, saveKey + ".backup"] {
             guard let data = defaults.data(forKey: key),
-                let saved = try? JSONDecoder().decode(PlayerStatus.self, from: data) else { continue }
+                let saved = try? JSONDecoder().decode(
+                    PlayerStatus.self,
+                    from: data
+                )
+            else { continue }
             lastValidSave = data
             status = saved
             status.normalize()
-            status.journey.completed = min(campaign.story.chapters.count, max(0, status.journey.completed))
+            status.journey.completed = min(
+                campaign.story.chapters.count,
+                max(0, status.journey.completed)
+            )
             if status.spirit?.discoveries == nil, var path = status.spirit,
-                let db = try? SpiritTrials.bundled.get() {
+                let db = try? SpiritTrials.bundled.get()
+            {
                 path.restoreDiscoveries(db)
                 status.spirit = path
             }

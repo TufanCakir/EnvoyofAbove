@@ -8,18 +8,39 @@
 import SwiftUI
 
 struct EnvoyFireBackground: View {
+
     var intensity: Float = 0.85
     var sparks = true
+    var look: ArtworkLook = .hellfire
+
+    private var configuration: ArtworkConfiguration {
+
+        ArtworkConfiguration(
+            look: look,
+            effects: look.settings,
+            showLogo: false,
+            showSparks: false,
+            backgroundIntensity: Double(intensity)
+        )
+    }
 
     var body: some View {
-        EnvoyArtworkView(
-            configuration: ArtworkConfiguration(
-                showLogo: false,
-                showSparks: sparks,
-                backgroundIntensity: Double(intensity)
-            ),
-            fillsContainer: true
-        )
+
+        ZStack {
+
+            EnvoyArtworkView(
+                configuration: configuration,
+                fillsContainer: true
+            )
+
+            if sparks {
+                EnvoyEmberView(
+                    intensity: Double(intensity),
+                    particleCount: 90,
+                    configuration: configuration
+                )
+            }
+        }
         .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)

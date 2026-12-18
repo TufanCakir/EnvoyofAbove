@@ -1,0 +1,203 @@
+{
+    "version": 1,
+    "id": "material-lab",
+    "name": "Material Lab",
+    "size": 128,
+    "layers": [
+        {
+            "id": "6C30E409-06A1-551A-A51F-F611DD18EACF",
+            "name": "Material Lab",
+            "visible": true,
+            "opacity": 1,
+            "shapes": [
+                {
+                    "id": "F3077B4E-7627-59FF-BFC2-2CF12E583F3F",
+                    "tool": "polygon",
+                    "points": [
+                        [
+                            32,
+                            3
+                        ],
+                        [
+                            38,
+                            13
+                        ],
+                        [
+                            37,
+                            23
+                        ],
+                        [
+                            46,
+                            18
+                        ],
+                        [
+                            43,
+                            30
+                        ],
+                        [
+                            53,
+                            23
+                        ],
+                        [
+                            58,
+                            37
+                        ],
+                        [
+                            54,
+                            49
+                        ],
+                        [
+                            43,
+                            59
+                        ],
+                        [
+                            26,
+                            60
+                        ],
+                        [
+                            13,
+                            54
+                        ],
+                        [
+                            7,
+                            42
+                        ],
+                        [
+                            12,
+                            30
+                        ],
+                        [
+                            19,
+                            22
+                        ],
+                        [
+                            19,
+                            36
+                        ],
+                        [
+                            25,
+                            27
+                        ],
+                        [
+                            25,
+                            16
+                        ]
+                    ],
+                    "paint": {
+                        "material": "gold",
+                        "fill": "#D5AE77",
+                        "end": "#795026",
+                        "stroke": "#170F1C",
+                        "width": 0.8,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                },
+                {
+                    "id": "A8945D33-1C76-51EC-BB49-66F9F4FCC4CF",
+                    "tool": "polygon",
+                    "points": [
+                        [
+                            32,
+                            26
+                        ],
+                        [
+                            40,
+                            38
+                        ],
+                        [
+                            42,
+                            45
+                        ],
+                        [
+                            37,
+                            54
+                        ],
+                        [
+                            27,
+                            54
+                        ],
+                        [
+                            22,
+                            46
+                        ],
+                        [
+                            26,
+                            37
+                        ]
+                    ],
+                    "paint": {
+                        "material": "iron",
+                        "fill": "#625448",
+                        "end": "#170F1C",
+                        "stroke": "#170F1C",
+                        "width": 0.8,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                },
+                {
+                    "id": "2E6C2515-BFD6-5278-A714-C8E9A671F8D1",
+                    "tool": "polygon",
+                    "points": [
+                        [
+                            32,
+                            37
+                        ],
+                        [
+                            36,
+                            45
+                        ],
+                        [
+                            32,
+                            51
+                        ],
+                        [
+                            28,
+                            45
+                        ]
+                    ],
+                    "paint": {
+                        "material": "solid",
+                        "fill": "#FCEDBC",
+                        "end": "#FCEDBC",
+                        "stroke": "#FCEDBC",
+                        "width": 0.2,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                }
+            ]
+        }
+    ]
+}

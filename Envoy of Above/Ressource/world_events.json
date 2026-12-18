@@ -1,37 +1,44 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "free",
-      "name": "Die Familien lesen die Namen laut. Yarma gibt seinen Schlüssel zurück."
-    },
-    {
-      "id": "seal",
-      "name": "Im Archiv brennt jetzt für jede Seele eine Lampe. Du trägst den Schlüssel."
-    },
-    {
-      "id": "defeat",
-      "name": "Der Herd ist kalt. Auf dem Bon steht nur noch dein Name."
-    },
-    {
-      "id": "soothe",
-      "name": "Die Gäste decken einen dreizehnten Platz. Diesmal klopfen sie von draußen."
-    },
-    {
-      "id": "banish",
-      "name": "Der letzte Gast geht ins Exil. Hinter ihm bleibt die Tür einen Spalt offen."
-    },
-    {
-      "id": "cleanse",
-      "name": "Die Tinte weicht vom Papier. Zum ersten Mal erkennst du die Schrift deiner Mutter."
-    },
-    {
-      "id": "ally",
-      "name": "Yarma bricht sein eigenes Siegel. Von heute an darf jede Seele Einspruch erheben."
-    },
-    {
-      "id": "judge",
-      "name": "Yanluo Wang verliest die Zeugenaussagen. Yarma legt den Schlüssel auf die Richterbank."
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "free",
+            "name":
+                "Die Familien lesen die Namen laut. Yarma gibt seinen Schlüssel zurück."
+        },
+        {
+            "id": "seal",
+            "name":
+                "Im Archiv brennt jetzt für jede Seele eine Lampe. Du trägst den Schlüssel."
+        },
+        {
+            "id": "defeat",
+            "name": "Der Herd ist kalt. Auf dem Bon steht nur noch dein Name."
+        },
+        {
+            "id": "soothe",
+            "name":
+                "Die Gäste decken einen dreizehnten Platz. Diesmal klopfen sie von draußen."
+        },
+        {
+            "id": "banish",
+            "name":
+                "Der letzte Gast geht ins Exil. Hinter ihm bleibt die Tür einen Spalt offen."
+        },
+        {
+            "id": "cleanse",
+            "name":
+                "Die Tinte weicht vom Papier. Zum ersten Mal erkennst du die Schrift deiner Mutter."
+        },
+        {
+            "id": "ally",
+            "name":
+                "Yarma bricht sein eigenes Siegel. Von heute an darf jede Seele Einspruch erheben."
+        },
+        {
+            "id": "judge",
+            "name":
+                "Yanluo Wang verliest die Zeugenaussagen. Yarma legt den Schlüssel auf die Richterbank."
+        }
+    ]
 }

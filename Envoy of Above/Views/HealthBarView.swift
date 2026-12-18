@@ -22,28 +22,23 @@ struct HealthBarView: View {
     // MARK: - Theme
 
     private let gold = Color.envoyGold
-    private let muted = Color.envoyMuted
 
     // MARK: - Values
 
     private var safeMaxHealth: CGFloat {
-        guard maxHealth.isFinite, maxHealth > 0 else {
-            return 0
-        }
-
-        return maxHealth
+        maxHealth.isFinite ? max(0, maxHealth) : 0
     }
 
     private var safeHealth: CGFloat {
-        guard health.isFinite else { return 0 }
-
-        return min(max(health, 0), safeMaxHealth)
+        health.isFinite
+            ? min(max(health, 0), safeMaxHealth)
+            : 0
     }
 
     private var progress: CGFloat {
-        guard safeMaxHealth > 0 else { return 0 }
-
-        return safeHealth / safeMaxHealth
+        safeMaxHealth > 0
+            ? safeHealth / safeMaxHealth
+            : 0
     }
 
     private var isCritical: Bool {
@@ -57,32 +52,33 @@ struct HealthBarView: View {
     // MARK: - Body
 
     var body: some View {
-        HStack(spacing: 10) {
-            healthIcon
+        HStack(spacing: 8) {
 
-            VStack(alignment: .leading, spacing: 6) {
+            GameIcon(id: "health")
+                .frame(width: 28, height: 28)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
                 header
                 vitalityBar
-                footer
             }
         }
-        .padding(8)
-        .background {
-            Rectangle()
-                .fill(Color.envoySurface.opacity(0.9))
-        }
+        .padding(6)
+        .background(Color.envoySurface.opacity(0.9))
         .overlay {
             Rectangle()
                 .strokeBorder(
-                    gold.opacity(0.2),
+                    isCritical
+                        ? healthColor.opacity(0.5)
+                        : gold.opacity(0.2),
                     lineWidth: 1
                 )
         }
         .overlay {
             EnvoyMenuCorners()
                 .stroke(gold.opacity(0.65), lineWidth: 1)
-                .allowsHitTesting(false)
         }
+        .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Vitality")
         .accessibilityValue(
@@ -90,28 +86,23 @@ struct HealthBarView: View {
         )
     }
 
-    // MARK: - Icon
-
-    private var healthIcon: some View {
-        GameIcon(id: "health")
-            .frame(width: 42, height: 42)
-            .accessibilityHidden(true)
-    }
-
     // MARK: - Header
 
     private var header: some View {
-        HStack(spacing: 6) {
-            Text("VITALITY")
+        HStack(spacing: 4) {
+
+            Text(isCritical ? "CRITICAL" : "VITALITY")
                 .font(
                     .system(
-                        size: 10,
+                        size: 9,
                         weight: .semibold,
                         design: .serif
                     )
                 )
-                .tracking(2)
-                .foregroundStyle(gold)
+                .tracking(1.5)
+                .foregroundStyle(
+                    isCritical ? healthColor : gold
+                )
 
             Spacer(minLength: 4)
 
@@ -126,7 +117,11 @@ struct HealthBarView: View {
                 )
             )
             .monospacedDigit()
-            .foregroundStyle(Color.envoyTextPrimary)
+            .foregroundStyle(
+                isCritical
+                    ? healthColor
+                    : Color.envoyTextPrimary
+            )
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
@@ -136,13 +131,25 @@ struct HealthBarView: View {
 
     private var vitalityBar: some View {
         GeometryReader { geometry in
+
             let width = max(0, geometry.size.width - 4)
 
             ZStack(alignment: .leading) {
+
                 Rectangle()
                     .fill(Color.envoyVoid)
 
-                vitalityFill
+                Rectangle()
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                healthColor,
+                                Color.maroon,
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
                     .frame(width: width * progress)
                     .padding(2)
 
@@ -153,12 +160,12 @@ struct HealthBarView: View {
             .overlay {
                 Rectangle()
                     .strokeBorder(
-                        gold.opacity(0.65),
+                        gold.opacity(0.5),
                         lineWidth: 1
                     )
             }
         }
-        .frame(height: 14)
+        .frame(height: 10)
         .animation(
             reduceMotion
                 ? nil
@@ -167,34 +174,13 @@ struct HealthBarView: View {
         )
     }
 
-    // MARK: - Fill
-
-    private var vitalityFill: some View {
-        Rectangle()
-            .fill(
-                LinearGradient(
-                    colors: [
-                        healthColor,
-                        healthColor.opacity(0.85),
-                        Color.maroon,
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .overlay(alignment: .top) {
-                Rectangle()
-                    .fill(Color.white.opacity(0.25))
-                    .frame(height: 1)
-            }
-    }
-
     // MARK: - Segments
 
     private var segmentMarkers: some View {
         GeometryReader { geometry in
             Path { path in
                 for index in 1..<4 {
+
                     let x =
                         geometry.size.width
                         * CGFloat(index) / 4
@@ -216,53 +202,20 @@ struct HealthBarView: View {
                 lineWidth: 1
             )
         }
-        .allowsHitTesting(false)
-    }
-
-    // MARK: - Footer
-
-    private var footer: some View {
-        HStack(spacing: 4) {
-            Text(isCritical ? "CRITICAL" : "LIFE FORCE")
-                .font(
-                    .system(
-                        size: 8,
-                        weight: .medium,
-                        design: .monospaced
-                    )
-                )
-                .tracking(1.5)
-                .foregroundStyle(
-                    isCritical ? healthColor : muted
-                )
-
-            Spacer(minLength: 4)
-
-            Text("\(progress * 100, specifier: "%.0f")%")
-                .font(.system(size: 9, design: .monospaced))
-                .monospacedDigit()
-                .foregroundStyle(
-                    isCritical ? healthColor : gold
-                )
-        }
     }
 }
 
 // MARK: - Preview
 
-#Preview("Vitality States") {
-    VStack(spacing: 16) {
+#Preview("Compact Vitality") {
+    VStack(spacing: 8) {
         HealthBarView(health: 100, maxHealth: 100)
-
         HealthBarView(health: 75, maxHealth: 100)
-
         HealthBarView(health: 50, maxHealth: 100)
-
         HealthBarView(health: 15, maxHealth: 100)
-
         HealthBarView(health: 0, maxHealth: 100)
     }
-    .frame(width: 260)
+    .frame(width: 240)
     .padding(24)
     .background(Color.envoyVoid)
     .preferredColorScheme(.dark)

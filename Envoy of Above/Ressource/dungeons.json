@@ -1,181 +1,182 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "market",
-      "name": "Regenmarkt",
-      "realm": "human",
-      "law": "Regen halbiert Feuer",
-      "shift": -6,
-      "path": "Laternensteg",
-      "offering": "Reis",
-      "rank": 0,
-      "clue": "Im Ruß sind zwei Fingerabdrücke. Einer zeigt zur Tür."
-    },
-    {
-      "id": "ferry",
-      "name": "Papierkai",
-      "realm": "dead",
-      "law": "Nebel kostet Seelenkraft",
-      "shift": 9,
-      "path": "Glockengang",
-      "offering": "Brief",
-      "rank": 0,
-      "clue": "Jemand hat die Rückseite mit einem anderen Namen unterschrieben."
-    },
-    {
-      "id": "mirror",
-      "name": "Spiegelhalle",
-      "realm": "hell",
-      "law": "Gleiche Zeichen werfen Schaden zurück",
-      "shift": -12,
-      "path": "Dachfirst",
-      "offering": "Blüte",
-      "rank": 0,
-      "clue": "Eine Kinderstimme wiederholt die letzte Zeile rückwärts."
-    },
-    {
-      "id": "ice",
-      "name": "Eisbrücke",
-      "realm": "hell",
-      "law": "Jede dritte Runde friert der Geist ein",
-      "shift": 14,
-      "path": "Wasserlauf",
-      "offering": "Lampe",
-      "rank": 1,
-      "clue": "Über dem Tor fehlt das Zeichen für Schuld."
-    },
-    {
-      "id": "bell",
-      "name": "Glockenturm",
-      "realm": "hell",
-      "law": "Jeder dritte Glockenschlag trifft doppelt",
-      "shift": 0,
-      "path": "Laternensteg",
-      "offering": "Reis",
-      "rank": 1,
-      "clue": "Zwei Schatten teilen sich eine einzige Lampe."
-    },
-    {
-      "id": "scale",
-      "name": "Waagehof",
-      "realm": "hell",
-      "law": "Extreme Polarität belastet die Waage",
-      "shift": -6,
-      "path": "Glockengang",
-      "offering": "Brief",
-      "rank": 1,
-      "clue": "Ein roter Faden verbindet den Altar mit der Wache."
-    },
-    {
-      "id": "ink",
-      "name": "Aktenlabyrinth",
-      "realm": "hell",
-      "law": "Der Panzer kehrt alle drei Runden zurück",
-      "shift": 9,
-      "path": "Dachfirst",
-      "offering": "Blüte",
-      "rank": 2,
-      "clue": "Die Abschrift trägt Yarmas Handschrift."
-    },
-    {
-      "id": "kiln",
-      "name": "Ofenschiff",
-      "realm": "hell",
-      "law": "Glut verzehrt den Schutz",
-      "shift": -12,
-      "path": "Wasserlauf",
-      "offering": "Lampe",
-      "rank": 2,
-      "clue": "Im Rauch ist ein Gitter aus winzigen Buchstaben."
-    },
-    {
-      "id": "peak",
-      "name": "Bergtreppe",
-      "realm": "hell",
-      "law": "Jeder Schritt kostet mehr Kraft",
-      "shift": 14,
-      "path": "Laternensteg",
-      "offering": "Reis",
-      "rank": 2,
-      "clue": "Zwischen den Steinen liegt ein abgetretener Kinderschuh."
-    },
-    {
-      "id": "toll",
-      "name": "Münzgasse",
-      "realm": "hell",
-      "law": "Der Zoll nimmt Nachhall oder Leben",
-      "shift": 0,
-      "path": "Glockengang",
-      "offering": "Brief",
-      "rank": 3,
-      "clue": "Die Münze trägt das Gesicht eines lebenden Gastes."
-    },
-    {
-      "id": "twins",
-      "name": "Zwillingshof",
-      "realm": "hell",
-      "law": "Gleichgewicht lähmt das Spiegelbild",
-      "shift": -6,
-      "path": "Dachfirst",
-      "offering": "Blüte",
-      "rank": 3,
-      "clue": "Zwei Hände haben dieselbe Zeile geschrieben."
-    },
-    {
-      "id": "wheel",
-      "name": "Radkammer",
-      "realm": "hell",
-      "law": "Das Rad kehrt die Polarität um",
-      "shift": 9,
-      "path": "Wasserlauf",
-      "offering": "Lampe",
-      "rank": 3,
-      "clue": "Ein Zahn des Rads ist mit Papier verkeilt."
-    },
-    {
-      "id": "mask",
-      "name": "Maskenbühne",
-      "realm": "demon",
-      "law": "Schläge gegen die Maske schmerzen",
-      "shift": -12,
-      "path": "Laternensteg",
-      "offering": "Reis",
-      "rank": 4,
-      "clue": "Die Nähte der Maske bilden den Plan eurer Küche."
-    },
-    {
-      "id": "office",
-      "name": "Wolkenkanzlei",
-      "realm": "sky",
-      "law": "Donner verlängert Abklingzeiten",
-      "shift": 14,
-      "path": "Glockengang",
-      "offering": "Brief",
-      "rank": 4,
-      "clue": "Der letzte Stempel ist noch feucht."
-    },
-    {
-      "id": "tide",
-      "name": "Flutaltar",
-      "realm": "divine",
-      "law": "Die Flut zieht in Richtung Yin",
-      "shift": 0,
-      "path": "Dachfirst",
-      "offering": "Blüte",
-      "rank": 4,
-      "clue": "Ein Docht treibt gegen die Strömung."
-    },
-    {
-      "id": "hearth",
-      "name": "Herdstelle",
-      "realm": "human",
-      "law": "Gebrochene Eide verstärken den letzten Gast",
-      "shift": -6,
-      "path": "Wasserlauf",
-      "offering": "Lampe",
-      "rank": 5,
-      "clue": "Im leeren Teller liegt der Schlüssel zur Aschentür."
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "market",
+            "name": "Regenmarkt",
+            "realm": "human",
+            "law": "Regen halbiert Feuer",
+            "shift": -6,
+            "path": "Laternensteg",
+            "offering": "Reis",
+            "rank": 0,
+            "clue": "Im Ruß sind zwei Fingerabdrücke. Einer zeigt zur Tür."
+        },
+        {
+            "id": "ferry",
+            "name": "Papierkai",
+            "realm": "dead",
+            "law": "Nebel kostet Seelenkraft",
+            "shift": 9,
+            "path": "Glockengang",
+            "offering": "Brief",
+            "rank": 0,
+            "clue":
+                "Jemand hat die Rückseite mit einem anderen Namen unterschrieben."
+        },
+        {
+            "id": "mirror",
+            "name": "Spiegelhalle",
+            "realm": "hell",
+            "law": "Gleiche Zeichen werfen Schaden zurück",
+            "shift": -12,
+            "path": "Dachfirst",
+            "offering": "Blüte",
+            "rank": 0,
+            "clue": "Eine Kinderstimme wiederholt die letzte Zeile rückwärts."
+        },
+        {
+            "id": "ice",
+            "name": "Eisbrücke",
+            "realm": "hell",
+            "law": "Jede dritte Runde friert der Geist ein",
+            "shift": 14,
+            "path": "Wasserlauf",
+            "offering": "Lampe",
+            "rank": 1,
+            "clue": "Über dem Tor fehlt das Zeichen für Schuld."
+        },
+        {
+            "id": "bell",
+            "name": "Glockenturm",
+            "realm": "hell",
+            "law": "Jeder dritte Glockenschlag trifft doppelt",
+            "shift": 0,
+            "path": "Laternensteg",
+            "offering": "Reis",
+            "rank": 1,
+            "clue": "Zwei Schatten teilen sich eine einzige Lampe."
+        },
+        {
+            "id": "scale",
+            "name": "Waagehof",
+            "realm": "hell",
+            "law": "Extreme Polarität belastet die Waage",
+            "shift": -6,
+            "path": "Glockengang",
+            "offering": "Brief",
+            "rank": 1,
+            "clue": "Ein roter Faden verbindet den Altar mit der Wache."
+        },
+        {
+            "id": "ink",
+            "name": "Aktenlabyrinth",
+            "realm": "hell",
+            "law": "Der Panzer kehrt alle drei Runden zurück",
+            "shift": 9,
+            "path": "Dachfirst",
+            "offering": "Blüte",
+            "rank": 2,
+            "clue": "Die Abschrift trägt Yarmas Handschrift."
+        },
+        {
+            "id": "kiln",
+            "name": "Ofenschiff",
+            "realm": "hell",
+            "law": "Glut verzehrt den Schutz",
+            "shift": -12,
+            "path": "Wasserlauf",
+            "offering": "Lampe",
+            "rank": 2,
+            "clue": "Im Rauch ist ein Gitter aus winzigen Buchstaben."
+        },
+        {
+            "id": "peak",
+            "name": "Bergtreppe",
+            "realm": "hell",
+            "law": "Jeder Schritt kostet mehr Kraft",
+            "shift": 14,
+            "path": "Laternensteg",
+            "offering": "Reis",
+            "rank": 2,
+            "clue": "Zwischen den Steinen liegt ein abgetretener Kinderschuh."
+        },
+        {
+            "id": "toll",
+            "name": "Münzgasse",
+            "realm": "hell",
+            "law": "Der Zoll nimmt Nachhall oder Leben",
+            "shift": 0,
+            "path": "Glockengang",
+            "offering": "Brief",
+            "rank": 3,
+            "clue": "Die Münze trägt das Gesicht eines lebenden Gastes."
+        },
+        {
+            "id": "twins",
+            "name": "Zwillingshof",
+            "realm": "hell",
+            "law": "Gleichgewicht lähmt das Spiegelbild",
+            "shift": -6,
+            "path": "Dachfirst",
+            "offering": "Blüte",
+            "rank": 3,
+            "clue": "Zwei Hände haben dieselbe Zeile geschrieben."
+        },
+        {
+            "id": "wheel",
+            "name": "Radkammer",
+            "realm": "hell",
+            "law": "Das Rad kehrt die Polarität um",
+            "shift": 9,
+            "path": "Wasserlauf",
+            "offering": "Lampe",
+            "rank": 3,
+            "clue": "Ein Zahn des Rads ist mit Papier verkeilt."
+        },
+        {
+            "id": "mask",
+            "name": "Maskenbühne",
+            "realm": "demon",
+            "law": "Schläge gegen die Maske schmerzen",
+            "shift": -12,
+            "path": "Laternensteg",
+            "offering": "Reis",
+            "rank": 4,
+            "clue": "Die Nähte der Maske bilden den Plan eurer Küche."
+        },
+        {
+            "id": "office",
+            "name": "Wolkenkanzlei",
+            "realm": "sky",
+            "law": "Donner verlängert Abklingzeiten",
+            "shift": 14,
+            "path": "Glockengang",
+            "offering": "Brief",
+            "rank": 4,
+            "clue": "Der letzte Stempel ist noch feucht."
+        },
+        {
+            "id": "tide",
+            "name": "Flutaltar",
+            "realm": "divine",
+            "law": "Die Flut zieht in Richtung Yin",
+            "shift": 0,
+            "path": "Dachfirst",
+            "offering": "Blüte",
+            "rank": 4,
+            "clue": "Ein Docht treibt gegen die Strömung."
+        },
+        {
+            "id": "hearth",
+            "name": "Herdstelle",
+            "realm": "human",
+            "law": "Gebrochene Eide verstärken den letzten Gast",
+            "shift": -6,
+            "path": "Wasserlauf",
+            "offering": "Lampe",
+            "rank": 5,
+            "clue": "Im leeren Teller liegt der Schlüssel zur Aschentür."
+        }
+    ]
 }

@@ -1,3 +1,10 @@
+//
+//  SixRealms.swift
+//  Envoy of Above
+//
+//  Created by Tufan Cakir on 18.12.26.
+//
+
 import Foundation
 
 nonisolated struct SixRealms {
@@ -13,7 +20,9 @@ nonisolated struct SixRealms {
         enum Category: String, Codable, CaseIterable {
             case deity, spirit, realm, court, seal, artifact, legend
         }
-        enum Origin: String, Codable { case tradition, religion, literature, fiction }
+        enum Origin: String, Codable {
+            case tradition, religion, literature, fiction
+        }
         let id, name, englishName, body, englishBody, ref: String
         let category: Category
         let origin: Origin
@@ -24,18 +33,26 @@ nonisolated struct SixRealms {
         let items: [Row]
     }
 
-    static func read<Row: Codable & Identifiable>(_ name: String) throws -> [Row] where Row.ID == String {
+    static func read<Row: Codable & Identifiable>(_ name: String) throws
+        -> [Row] where Row.ID == String
+    {
         #if SWIFT_PACKAGE
-        let bundle = Bundle.module
+            let bundle = Bundle.module
         #else
-        let bundle = Bundle.main
+            let bundle = Bundle.main
         #endif
-        guard let url = bundle.url(forResource: name, withExtension: "json") else {
+        guard let url = bundle.url(forResource: name, withExtension: "json")
+        else {
             throw CocoaError(.fileNoSuchFile)
         }
-        let file = try JSONDecoder().decode(File<Row>.self, from: Data(contentsOf: url))
+        let file = try JSONDecoder().decode(
+            File<Row>.self,
+            from: Data(contentsOf: url)
+        )
         let ids = Set(file.items.map(\.id))
-        guard file.version == 1, !ids.isEmpty, !ids.contains(""), ids.count == file.items.count else {
+        guard file.version == 1, !ids.isEmpty, !ids.contains(""),
+            ids.count == file.items.count
+        else {
             throw CocoaError(.fileReadCorruptFile)
         }
         return file.items

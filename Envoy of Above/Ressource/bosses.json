@@ -1,315 +1,315 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "mirror",
-      "threshold": 60,
-      "bonus": 3,
-      "mark": "鏡",
-      "tint": "#89DDE4",
-      "title": "Spiegelschnitt",
-      "moves": [
+    "version": 1,
+    "items": [
         {
-          "shape": "beam",
-          "reach": 260,
-          "radius": 38,
-          "delay": 1.42,
-          "rest": 1.2
+            "id": "mirror",
+            "threshold": 60,
+            "bonus": 3,
+            "mark": "鏡",
+            "tint": "#89DDE4",
+            "title": "Spiegelschnitt",
+            "moves": [
+                {
+                    "shape": "beam",
+                    "reach": 260,
+                    "radius": 38,
+                    "delay": 1.42,
+                    "rest": 1.2
+                },
+                {
+                    "shape": "twins",
+                    "reach": 260,
+                    "radius": 38,
+                    "delay": 1.24,
+                    "rest": 1.03
+                },
+                {
+                    "shape": "cross",
+                    "reach": 260,
+                    "radius": 38,
+                    "delay": 1.06,
+                    "rest": 0.86
+                }
+            ]
         },
         {
-          "shape": "twins",
-          "reach": 260,
-          "radius": 38,
-          "delay": 1.24,
-          "rest": 1.03
+            "id": "ice",
+            "threshold": 50,
+            "bonus": 3,
+            "mark": "霜",
+            "tint": "#95BCEE",
+            "title": "Eisbruch",
+            "moves": [
+                {
+                    "shape": "frost",
+                    "reach": 269,
+                    "radius": 43,
+                    "delay": 1.46,
+                    "rest": 1.25
+                },
+                {
+                    "shape": "line",
+                    "reach": 269,
+                    "radius": 43,
+                    "delay": 1.28,
+                    "rest": 1.08
+                },
+                {
+                    "shape": "twins",
+                    "reach": 269,
+                    "radius": 43,
+                    "delay": 1.1,
+                    "rest": 0.91
+                }
+            ]
         },
         {
-          "shape": "cross",
-          "reach": 260,
-          "radius": 38,
-          "delay": 1.06,
-          "rest": 0.86
+            "id": "bell",
+            "threshold": 60,
+            "bonus": 3,
+            "mark": "鐘",
+            "tint": "#FFC965",
+            "title": "Nachhall",
+            "moves": [
+                {
+                    "shape": "ring",
+                    "reach": 278,
+                    "radius": 48,
+                    "delay": 1.5,
+                    "rest": 1.3
+                },
+                {
+                    "shape": "wheel",
+                    "reach": 278,
+                    "radius": 48,
+                    "delay": 1.32,
+                    "rest": 1.13
+                },
+                {
+                    "shape": "coin",
+                    "reach": 278,
+                    "radius": 48,
+                    "delay": 1.14,
+                    "rest": 0.96
+                }
+            ]
+        },
+        {
+            "id": "scale",
+            "threshold": 50,
+            "bonus": 4,
+            "mark": "衡",
+            "tint": "#92DBAD",
+            "title": "Waage",
+            "moves": [
+                {
+                    "shape": "cross",
+                    "reach": 287,
+                    "radius": 53,
+                    "delay": 1.42,
+                    "rest": 1.35
+                },
+                {
+                    "shape": "coin",
+                    "reach": 287,
+                    "radius": 53,
+                    "delay": 1.24,
+                    "rest": 1.18
+                },
+                {
+                    "shape": "wheel",
+                    "reach": 287,
+                    "radius": 53,
+                    "delay": 1.06,
+                    "rest": 1.01
+                }
+            ]
+        },
+        {
+            "id": "ink",
+            "threshold": 60,
+            "bonus": 4,
+            "mark": "墨",
+            "tint": "#C69EF0",
+            "title": "Tintenstrich",
+            "moves": [
+                {
+                    "shape": "line",
+                    "reach": 296,
+                    "radius": 38,
+                    "delay": 1.46,
+                    "rest": 1.2
+                },
+                {
+                    "shape": "cross",
+                    "reach": 296,
+                    "radius": 38,
+                    "delay": 1.28,
+                    "rest": 1.03
+                },
+                {
+                    "shape": "frost",
+                    "reach": 296,
+                    "radius": 38,
+                    "delay": 1.1,
+                    "rest": 0.86
+                }
+            ]
+        },
+        {
+            "id": "kiln",
+            "threshold": 50,
+            "bonus": 4,
+            "mark": "焰",
+            "tint": "#F76B49",
+            "title": "Ofenatem",
+            "moves": [
+                {
+                    "shape": "blaze",
+                    "reach": 305,
+                    "radius": 43,
+                    "delay": 1.5,
+                    "rest": 1.25
+                },
+                {
+                    "shape": "fall",
+                    "reach": 305,
+                    "radius": 43,
+                    "delay": 1.32,
+                    "rest": 1.08
+                },
+                {
+                    "shape": "line",
+                    "reach": 305,
+                    "radius": 43,
+                    "delay": 1.14,
+                    "rest": 0.91
+                }
+            ]
+        },
+        {
+            "id": "peak",
+            "threshold": 60,
+            "bonus": 5,
+            "mark": "峰",
+            "tint": "#BFAB82",
+            "title": "Gipfelsturz",
+            "moves": [
+                {
+                    "shape": "fall",
+                    "reach": 314,
+                    "radius": 48,
+                    "delay": 1.42,
+                    "rest": 1.3
+                },
+                {
+                    "shape": "frost",
+                    "reach": 314,
+                    "radius": 48,
+                    "delay": 1.24,
+                    "rest": 1.13
+                },
+                {
+                    "shape": "blaze",
+                    "reach": 314,
+                    "radius": 48,
+                    "delay": 1.06,
+                    "rest": 0.96
+                }
+            ]
+        },
+        {
+            "id": "toll",
+            "threshold": 50,
+            "bonus": 5,
+            "mark": "錢",
+            "tint": "#FED886",
+            "title": "Blutzoll",
+            "moves": [
+                {
+                    "shape": "coin",
+                    "reach": 323,
+                    "radius": 53,
+                    "delay": 1.46,
+                    "rest": 1.35
+                },
+                {
+                    "shape": "ring",
+                    "reach": 323,
+                    "radius": 53,
+                    "delay": 1.28,
+                    "rest": 1.18
+                },
+                {
+                    "shape": "beam",
+                    "reach": 323,
+                    "radius": 53,
+                    "delay": 1.1,
+                    "rest": 1.01
+                }
+            ]
+        },
+        {
+            "id": "twins",
+            "threshold": 60,
+            "bonus": 5,
+            "mark": "雙",
+            "tint": "#EF98A6",
+            "title": "Doppelbild",
+            "moves": [
+                {
+                    "shape": "twins",
+                    "reach": 332,
+                    "radius": 38,
+                    "delay": 1.5,
+                    "rest": 1.2
+                },
+                {
+                    "shape": "beam",
+                    "reach": 332,
+                    "radius": 38,
+                    "delay": 1.32,
+                    "rest": 1.03
+                },
+                {
+                    "shape": "fall",
+                    "reach": 332,
+                    "radius": 38,
+                    "delay": 1.14,
+                    "rest": 0.86
+                }
+            ]
+        },
+        {
+            "id": "wheel",
+            "threshold": 50,
+            "bonus": 6,
+            "mark": "輪",
+            "tint": "#AC90FF",
+            "title": "Rad der Namen",
+            "moves": [
+                {
+                    "shape": "wheel",
+                    "reach": 341,
+                    "radius": 43,
+                    "delay": 1.42,
+                    "rest": 1.25
+                },
+                {
+                    "shape": "blaze",
+                    "reach": 341,
+                    "radius": 43,
+                    "delay": 1.24,
+                    "rest": 1.08
+                },
+                {
+                    "shape": "ring",
+                    "reach": 341,
+                    "radius": 43,
+                    "delay": 1.06,
+                    "rest": 0.91
+                }
+            ]
         }
-      ]
-    },
-    {
-      "id": "ice",
-      "threshold": 50,
-      "bonus": 3,
-      "mark": "霜",
-      "tint": "#95BCEE",
-      "title": "Eisbruch",
-      "moves": [
-        {
-          "shape": "frost",
-          "reach": 269,
-          "radius": 43,
-          "delay": 1.46,
-          "rest": 1.25
-        },
-        {
-          "shape": "line",
-          "reach": 269,
-          "radius": 43,
-          "delay": 1.28,
-          "rest": 1.08
-        },
-        {
-          "shape": "twins",
-          "reach": 269,
-          "radius": 43,
-          "delay": 1.1,
-          "rest": 0.91
-        }
-      ]
-    },
-    {
-      "id": "bell",
-      "threshold": 60,
-      "bonus": 3,
-      "mark": "鐘",
-      "tint": "#FFC965",
-      "title": "Nachhall",
-      "moves": [
-        {
-          "shape": "ring",
-          "reach": 278,
-          "radius": 48,
-          "delay": 1.5,
-          "rest": 1.3
-        },
-        {
-          "shape": "wheel",
-          "reach": 278,
-          "radius": 48,
-          "delay": 1.32,
-          "rest": 1.13
-        },
-        {
-          "shape": "coin",
-          "reach": 278,
-          "radius": 48,
-          "delay": 1.14,
-          "rest": 0.96
-        }
-      ]
-    },
-    {
-      "id": "scale",
-      "threshold": 50,
-      "bonus": 4,
-      "mark": "衡",
-      "tint": "#92DBAD",
-      "title": "Waage",
-      "moves": [
-        {
-          "shape": "cross",
-          "reach": 287,
-          "radius": 53,
-          "delay": 1.42,
-          "rest": 1.35
-        },
-        {
-          "shape": "coin",
-          "reach": 287,
-          "radius": 53,
-          "delay": 1.24,
-          "rest": 1.18
-        },
-        {
-          "shape": "wheel",
-          "reach": 287,
-          "radius": 53,
-          "delay": 1.06,
-          "rest": 1.01
-        }
-      ]
-    },
-    {
-      "id": "ink",
-      "threshold": 60,
-      "bonus": 4,
-      "mark": "墨",
-      "tint": "#C69EF0",
-      "title": "Tintenstrich",
-      "moves": [
-        {
-          "shape": "line",
-          "reach": 296,
-          "radius": 38,
-          "delay": 1.46,
-          "rest": 1.2
-        },
-        {
-          "shape": "cross",
-          "reach": 296,
-          "radius": 38,
-          "delay": 1.28,
-          "rest": 1.03
-        },
-        {
-          "shape": "frost",
-          "reach": 296,
-          "radius": 38,
-          "delay": 1.1,
-          "rest": 0.86
-        }
-      ]
-    },
-    {
-      "id": "kiln",
-      "threshold": 50,
-      "bonus": 4,
-      "mark": "焰",
-      "tint": "#F76B49",
-      "title": "Ofenatem",
-      "moves": [
-        {
-          "shape": "blaze",
-          "reach": 305,
-          "radius": 43,
-          "delay": 1.5,
-          "rest": 1.25
-        },
-        {
-          "shape": "fall",
-          "reach": 305,
-          "radius": 43,
-          "delay": 1.32,
-          "rest": 1.08
-        },
-        {
-          "shape": "line",
-          "reach": 305,
-          "radius": 43,
-          "delay": 1.14,
-          "rest": 0.91
-        }
-      ]
-    },
-    {
-      "id": "peak",
-      "threshold": 60,
-      "bonus": 5,
-      "mark": "峰",
-      "tint": "#BFAB82",
-      "title": "Gipfelsturz",
-      "moves": [
-        {
-          "shape": "fall",
-          "reach": 314,
-          "radius": 48,
-          "delay": 1.42,
-          "rest": 1.3
-        },
-        {
-          "shape": "frost",
-          "reach": 314,
-          "radius": 48,
-          "delay": 1.24,
-          "rest": 1.13
-        },
-        {
-          "shape": "blaze",
-          "reach": 314,
-          "radius": 48,
-          "delay": 1.06,
-          "rest": 0.96
-        }
-      ]
-    },
-    {
-      "id": "toll",
-      "threshold": 50,
-      "bonus": 5,
-      "mark": "錢",
-      "tint": "#FED886",
-      "title": "Blutzoll",
-      "moves": [
-        {
-          "shape": "coin",
-          "reach": 323,
-          "radius": 53,
-          "delay": 1.46,
-          "rest": 1.35
-        },
-        {
-          "shape": "ring",
-          "reach": 323,
-          "radius": 53,
-          "delay": 1.28,
-          "rest": 1.18
-        },
-        {
-          "shape": "beam",
-          "reach": 323,
-          "radius": 53,
-          "delay": 1.1,
-          "rest": 1.01
-        }
-      ]
-    },
-    {
-      "id": "twins",
-      "threshold": 60,
-      "bonus": 5,
-      "mark": "雙",
-      "tint": "#EF98A6",
-      "title": "Doppelbild",
-      "moves": [
-        {
-          "shape": "twins",
-          "reach": 332,
-          "radius": 38,
-          "delay": 1.5,
-          "rest": 1.2
-        },
-        {
-          "shape": "beam",
-          "reach": 332,
-          "radius": 38,
-          "delay": 1.32,
-          "rest": 1.03
-        },
-        {
-          "shape": "fall",
-          "reach": 332,
-          "radius": 38,
-          "delay": 1.14,
-          "rest": 0.86
-        }
-      ]
-    },
-    {
-      "id": "wheel",
-      "threshold": 50,
-      "bonus": 6,
-      "mark": "輪",
-      "tint": "#AC90FF",
-      "title": "Rad der Namen",
-      "moves": [
-        {
-          "shape": "wheel",
-          "reach": 341,
-          "radius": 43,
-          "delay": 1.42,
-          "rest": 1.25
-        },
-        {
-          "shape": "blaze",
-          "reach": 341,
-          "radius": 43,
-          "delay": 1.24,
-          "rest": 1.08
-        },
-        {
-          "shape": "ring",
-          "reach": 341,
-          "radius": 43,
-          "delay": 1.06,
-          "rest": 0.91
-        }
-      ]
-    }
-  ]
+    ]
 }

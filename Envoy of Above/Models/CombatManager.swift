@@ -258,7 +258,9 @@ final class CombatManager {
             if evadeRemaining <= 0 { dodgeReady = true }
         }
         if !sealCooldowns.isEmpty {
-            sealCooldowns = sealCooldowns.compactMapValues { $0 > deltaTime ? $0 - deltaTime : nil }
+            sealCooldowns = sealCooldowns.compactMapValues {
+                $0 > deltaTime ? $0 - deltaTime : nil
+            }
         }
         if summonCooldown > 0 {
             summonCooldown = max(0, summonCooldown - deltaTime)

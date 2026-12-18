@@ -1,29 +1,29 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "human",
-      "name": "#347C65"
-    },
-    {
-      "id": "dead",
-      "name": "#517DAD"
-    },
-    {
-      "id": "hell",
-      "name": "#681C24"
-    },
-    {
-      "id": "demon",
-      "name": "#72549A"
-    },
-    {
-      "id": "sky",
-      "name": "#C6A15B"
-    },
-    {
-      "id": "divine",
-      "name": "#123D32"
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "human",
+            "name": "#347C65"
+        },
+        {
+            "id": "dead",
+            "name": "#517DAD"
+        },
+        {
+            "id": "hell",
+            "name": "#681C24"
+        },
+        {
+            "id": "demon",
+            "name": "#72549A"
+        },
+        {
+            "id": "sky",
+            "name": "#C6A15B"
+        },
+        {
+            "id": "divine",
+            "name": "#123D32"
+        }
+    ]
 }

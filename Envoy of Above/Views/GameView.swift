@@ -36,34 +36,41 @@ struct GameView: View {
     private var showCards: Bool { overlay == .cards }
     private var acceptsInput: Bool {
         scenePhase == .active && !manuallyPaused && overlay == nil
-            && dialogue == nil && scene.combat.health > 0
+            && dialogue == nil && errorMessage == nil && scene.combat.health > 0
     }
     @State private var errorMessage: String?
     @Environment(PlayerManager.self) private var playerManager
     @Environment(GameMusic.self) private var music
     @State private var priorTrack: Int?
-    private static let scores: [SpiritTrials.Ending] = (try? SixRealms.read("audio_profiles")) ?? []
-
+    private static let scores: [SpiritTrials.Ending] =
+        (try? SixRealms.read("audio_profiles")) ?? []
     private var musicCue: String? {
-        guard fighter.isEnvoy, let state = playerManager.status.spirit else { return nil }
+        guard fighter.isEnvoy, let state = playerManager.status.spirit else {
+            return nil
+        }
         if state.fallen { return "ferry" }
         if scene.combat.manifestSeconds > 0 { return "form" }
         if overlay == .spirits && shrineOpen { return "shrine" }
         guard let stage = scene.stage else { return nil }
         if !state.active { return "end" }
-        if state.targets(stage).count > 1 { return stage.boss == nil ? "clash" : stage.id + ".final" }
+        if state.targets(stage).count > 1 {
+            return stage.boss == nil ? "clash" : stage.id + ".final"
+        }
         if state.round > 0 && stage.boss != nil { return stage.id + ".battle" }
-        if abs(state.polarity) > 65 { return state.polarity < 0 ? "yin" : "yang" }
+        if abs(state.polarity) > 65 {
+            return state.polarity < 0 ? "yin" : "yang"
+        }
         return stage.id
     }
-
     private func updateScore(_ cue: String?) async {
         while music.isLoading && !Task.isCancelled {
             try? await Task.sleep(for: .milliseconds(100))
         }
         guard !Task.isCancelled else { return }
-        if let cue, let title = Self.scores.first(where: { $0.id == cue })?.name,
-            let index = music.tracks.firstIndex(of: title) {
+        if let cue,
+            let title = Self.scores.first(where: { $0.id == cue })?.name,
+            let index = music.tracks.firstIndex(of: title)
+        {
             if priorTrack == nil { priorTrack = music.selectedIndex }
             await music.selectTrack(index, temporary: true)
         } else if let index = priorTrack {
@@ -72,10 +79,8 @@ struct GameView: View {
         }
     }
     private var maxHealth: CGFloat { scene.combat.maxHealth }
-
     @State private var inventoryItems: [InventoryItem] = []
     @State private var inventoryCapacity = 16
-
     private enum Chapter: Equatable {
         case death, ending, door, audience, intro, outro
     }
@@ -139,7 +144,10 @@ struct GameView: View {
                             .foregroundStyle(gold)
                     }
                     .frame(maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, isLandscape ? 105 : (scene.stage == nil ? 150 : 208))
+                    .padding(
+                        .bottom,
+                        isLandscape ? 105 : (scene.stage == nil ? 150 : 208)
+                    )
                 }
                 if isPaused && overlay == nil && dialogue == nil {
                     pauseOverlay
@@ -156,9 +164,14 @@ struct GameView: View {
                     .zIndex(200)
                 }
                 if overlay == .spirits {
-                    SpiritPanel(scene: scene, arena: level == .hellArena, close: closeCards,
-                                enterWorld: enterWorld, shrineOpen: shrineOpen)
-                        .zIndex(250)
+                    SpiritPanel(
+                        scene: scene,
+                        arena: level == .hellArena,
+                        close: closeCards,
+                        enterWorld: enterWorld,
+                        shrineOpen: shrineOpen
+                    )
+                    .zIndex(250)
                 }
                 if showCards {
                     CardView(
@@ -179,13 +192,13 @@ struct GameView: View {
                         dialogue = nil
                         if chapter == .death || chapter == .outro {
                             travel(to: .ashHall)
-                            if chapter == .death || chapter == .outro {
-                                overlay = .spirits
-                                scene.isPaused = true
-                            }
+                            overlay = .spirits
+                            scene.isPaused = true
                         } else if chapter == .intro, fighter.isEnvoy,
-                            playerManager.status.spirit?.completed.isEmpty != false,
-                            playerManager.status.spirit?.fallen != true {
+                            playerManager.status.spirit?.completed.isEmpty
+                                != false,
+                            playerManager.status.spirit?.fallen != true
+                        {
                             overlay = .spirits
                             scene.isPaused = true
                         } else if scene.combat.health > 0 && !isPaused {
@@ -250,7 +263,8 @@ struct GameView: View {
             do {
                 let name = try level.decode(LevelDefinition.self).name
                 levelName =
-                    scene.stage?.place.name ?? (level == .ashHall ? name : scene.chapter?.title ?? name)
+                    scene.stage?.place.name
+                    ?? (level == .ashHall ? name : scene.chapter?.title ?? name)
             } catch {
                 errorMessage = error.localizedDescription
             }
@@ -259,6 +273,7 @@ struct GameView: View {
         .onChange(of: overlay) { _, _ in synchronizePause() }
         .onChange(of: dialogue) { _, _ in synchronizePause() }
         .onChange(of: manuallyPaused) { _, _ in synchronizePause() }
+        .onChange(of: errorMessage) { _, _ in synchronizePause() }
         .onDisappear {
             scene.saveRealmPosition()
             if priorTrack != nil { Task { await updateScore(nil) } }
@@ -268,8 +283,8 @@ struct GameView: View {
             scene.onChest = nil
             scene.stopMovement()
         }
-        .onChange(of: scene.combat.health) { _, value in
-            if value <= 0 {
+        .onChange(of: scene.combat.health) { oldValue, value in
+            if oldValue > 0 && value <= 0 {
                 overlay = nil
                 pauseGame()
                 if fighter.isEnvoy {
@@ -277,7 +292,10 @@ struct GameView: View {
                         $0.journey.inHell = true
                         if let db = try? SpiritTrials.bundled.get() {
                             var path = $0.spirit ?? SpiritJourney()
-                            path.die(in: scene.stage?.realm.id ?? "human", db.laws)
+                            path.die(
+                                in: scene.stage?.realm.id ?? "human",
+                                db.laws
+                            )
                             $0.spirit = path
                         }
                     }
@@ -314,6 +332,22 @@ struct GameView: View {
             Text(errorMessage ?? "")
         }
     }
+
+    private var vitalBars: some View {
+        VStack(spacing: 5) {
+            HealthBarView(
+                health: scene.combat.health,
+                maxHealth: maxHealth
+            )
+
+            EnergyBarView(
+                energy: scene.combat.energy,
+                maxEnergy: scene.combat.maxEnergy
+            )
+        }
+        .allowsHitTesting(false)
+    }
+
     // MARK: - Runtime
     private var gameRuntime: some View {
         SpriteView(
@@ -323,6 +357,7 @@ struct GameView: View {
         .ignoresSafeArea()
         .allowsHitTesting(false)
     }
+
     private var safeFrameRate: Int {
         switch frameRate {
         case 30, 60, 120:
@@ -351,32 +386,81 @@ struct GameView: View {
         )
     }
     @ViewBuilder private var spiritBelt: some View {
-        if fighter.isEnvoy, let state = playerManager.status.spirit, state.active,
-            let db = try? SpiritTrials.bundled.get() {
+        if fighter.isEnvoy, let state = playerManager.status.spirit,
+            state.active,
+            let db = try? SpiritTrials.bundled.get()
+        {
             SpiritBelt(scene: scene, db: db, state: state)
         }
     }
 
     // MARK: - Portrait HUD
+
     private var portraitHUD: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 6) {
+
             header
+
+            portraitVitalBars
+
             playerStatus
-                .frame(maxWidth: 240)
                 .frame(
                     maxWidth: .infinity,
                     alignment: .leading
                 )
+
             Spacer(minLength: 0)
-            spiritBelt
-            controls(isLandscape: false)
+
+            VStack(spacing: 10) {
+                spiritBelt
+
+                controls(isLandscape: false)
+            }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .frame(
+            maxWidth: .infinity,
+            maxHeight: .infinity
+        )
     }
+
+    // MARK: - Portrait Vital Bars
+
+    private var portraitVitalBars: some View {
+        ViewThatFits(in: .horizontal) {
+
+            HStack(spacing: 6) {
+
+                HealthBarView(
+                    health: scene.combat.health,
+                    maxHealth: maxHealth
+                )
+                .frame(minWidth: 150, maxWidth: .infinity)
+
+                EnergyBarView(
+                    energy: scene.combat.energy,
+                    maxEnergy: scene.combat.maxEnergy
+                )
+                .frame(minWidth: 150, maxWidth: .infinity)
+            }
+
+            vitalBars
+        }
+        .allowsHitTesting(false)
+    }
+
     // MARK: - Player Status
     private var playerStatus: some View {
-        VStack(spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 12) {
+                currencyHUD("coin", amount: scene.combat.coins, label: "Münzen")
+                currencyHUD(
+                    "sigil",
+                    amount: scene.combat.sigils,
+                    label: "Siegel"
+                )
+            }
             if !scene.combat.objective.isEmpty {
                 Text(
                     "\(scene.combat.floorNumber) · \(scene.combat.direction) \(scene.combat.objective)"
@@ -436,50 +520,84 @@ struct GameView: View {
                 }
                 .disabled(empty)
             }
-            HealthBarView(
-                health: scene.combat.health,
-                maxHealth: maxHealth
-            )
-            EnergyBarView(
-                energy: scene.combat.energy,
-                maxEnergy: scene.combat.maxEnergy
-            )
         }
     }
+    private func currencyHUD(_ iconID: String, amount: Int, label: String)
+        -> some View
+    {
+        HStack(spacing: 5) {
+            GameIcon(id: iconID)
+                .frame(width: 20, height: 20)
+                .accessibilityHidden(true)
+            Text(amount.formatted())
+                .font(.caption.weight(.semibold).monospacedDigit())
+                .foregroundStyle(gold)
+                .contentTransition(.numericText())
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(amount.formatted())
+    }
+
     // MARK: - Landscape HUD
+
     private var landscapeHUD: some View {
-        ZStack {
-            VStack(spacing: 6) {
+        ZStack(alignment: .leading) {
+
+            // Hauptlayout
+            VStack(spacing: 0) {
+
                 header
-                playerStatus
-                    .frame(maxWidth: 200)
-                    .frame(
-                        maxWidth: .infinity,
-                        alignment: .leading
-                    )
+
+                HStack(alignment: .top, spacing: 0) {
+                    playerStatus
+                        .frame(
+                            width: 180,
+                            alignment: .leading
+                        )
+
+                    Spacer(minLength: 0)
+                }
+
                 Spacer(minLength: 0)
-            }
-            HStack(alignment: .bottom) {
-                joystick(size: 120)
-                Spacer(minLength: 4)
-                spiritBelt
-                Spacer(minLength: 4)
-                HStack(
-                    alignment: .bottom,
-                    spacing: 12
-                ) {
-                    powerButton
-                    combatControls
+
+                HStack(alignment: .bottom, spacing: 0) {
+
+                    joystick(size: 110)
+
+                    Spacer(minLength: 0)
+
+                    spiritBelt
+
+                    Spacer(minLength: 0)
+
+                    HStack(alignment: .bottom, spacing: 12) {
+                        powerButton
+                        combatControls
+                    }
                 }
             }
-            .frame(
-                maxHeight: .infinity,
-                alignment: .bottom
-            )
+
+            // Unabhängige Statusbalken
+            vitalBars
+                .frame(width: 200)
+                .frame(
+                    maxWidth: .infinity,
+                    maxHeight: .infinity,
+                    alignment: .leading
+                )
+                .allowsHitTesting(false)
         }
-        .padding(.horizontal, 24)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+        .frame(
+            maxWidth: .infinity,
+            maxHeight: .infinity
+        )
     }
+
     // MARK: - Joystick
     private func joystick(
         size: CGFloat
@@ -582,7 +700,7 @@ struct GameView: View {
     }
     // MARK: - Header
     private var header: some View {
-        HStack(alignment: .top, spacing: 16) {
+        HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(verbatim: fighter.name.uppercased())
                     .font(
@@ -595,6 +713,8 @@ struct GameView: View {
                     .tracking(3)
                     .foregroundStyle(gold)
                 Text(levelName.uppercased())
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
                     .font(
                         .system(
                             size: 10,
@@ -615,8 +735,9 @@ struct GameView: View {
                     scene.isPaused = true
                     overlay = .spirits
                 } label: {
-                    Text("符").font(.title2.bold()).frame(width: 44, height: 44)
-                        .foregroundStyle(Color(hex: "#C6A15B"))
+                    GameIcon(id: "sigil")
+                        .frame(width: 28, height: 28)
+                        .frame(width: 44, height: 44)
                         .background(Color(hex: "#681C24"), in: Circle())
                 }
                 .accessibilityLabel("Welten, Talismane und Codex")
@@ -679,9 +800,7 @@ struct GameView: View {
                     attack: attack,
                     combat: scene.combat,
                     action: {
-                        guard !isPaused,
-                            !showInventory,
-                            !showCards
+                        guard acceptsInput
                         else {
                             return
                         }
@@ -804,12 +923,21 @@ struct GameView: View {
         case .ending: return story.ending
         case .audience:
             guard let state = playerManager.status.spirit,
-                let db = try? SpiritTrials.bundled.get(), !state.completed.isEmpty else { return story.audience }
-            let key = state.trust["yarma", default: 0] > state.trust["yan", default: 0] ? "ally" : "rival"
-            let lines: [SpiritTrials.Ending] = (try? SixRealms.read("dialogues")) ?? []
-            let remark = db.next(state) == nil ? db.ending(state) : lines.first { $0.id == key }?.name
+                let db = try? SpiritTrials.bundled.get(),
+                !state.completed.isEmpty
+            else { return story.audience }
+            let key =
+                state.trust["yarma", default: 0]
+                    > state.trust["yan", default: 0] ? "ally" : "rival"
+            let lines: [SpiritTrials.Ending] =
+                (try? SixRealms.read("dialogues")) ?? []
+            let remark =
+                db.next(state) == nil
+                ? db.ending(state) : lines.first { $0.id == key }?.name
             guard let remark else { return story.audience }
-            return [DialogueLine(speaker: "Yarma", text: remark, closing: false)] + story.audience
+            return [
+                DialogueLine(speaker: "Yarma", text: remark, closing: false)
+            ] + story.audience
         case .intro: return scene.chapter?.intro ?? story.prologue
         case .outro: return scene.chapter?.outro ?? story.audience
         }
@@ -837,7 +965,9 @@ struct GameView: View {
         case "prince": dialogue = .audience
         case "finish":
             playerManager.update {
-                if let db = try? SpiritTrials.bundled.get(), let boss = scene.chapter?.boss {
+                if let db = try? SpiritTrials.bundled.get(),
+                    let boss = scene.chapter?.boss
+                {
                     var path = $0.spirit ?? SpiritJourney()
                     path.completeChapter(boss, db)
                     $0.spirit = path
@@ -855,8 +985,13 @@ struct GameView: View {
         do {
             let db = try SpiritTrials.bundled.get()
             var state = playerManager.status.spirit ?? SpiritJourney()
-            guard !state.fallen, let destination = db.next(state) else { return }
-            if !state.active && playerManager.status.journey.completed < destination.quest.chapter {
+            guard !state.fallen, let destination = db.next(state) else {
+                return
+            }
+            if !state.active
+                && playerManager.status.journey.completed
+                    < destination.quest.chapter
+            {
                 closeCards()
                 if level == .ashHall { travel(to: .hellArena) }
                 return
@@ -874,7 +1009,6 @@ struct GameView: View {
             closeCards()
         } catch { errorMessage = error.localizedDescription }
     }
-
     private func travel(to destination: GameJSON) {
         let progress = playerManager.status.journey.completed
         let chapters = campaign.story.chapters
@@ -887,7 +1021,11 @@ struct GameView: View {
             let hall = destination == .ashHall
             playerManager.update { $0.journey.inHell = hall }
             if hall, let path = playerManager.status.spirit, path.fallen {
-                scene.combat.health = max(1, scene.combat.maxHealth * CGFloat(path.stock["life", default: 100]) / 100)
+                scene.combat.health = max(
+                    1,
+                    scene.combat.maxHealth
+                        * CGFloat(path.stock["life", default: 100]) / 100
+                )
             }
             scene.combat.setWounds(playerManager.status.hellfireWounds)
             scene.combat.applyProgress(playerManager.status)
@@ -926,6 +1064,7 @@ struct GameView: View {
         }
     }
     private func exitGame() {
+        scene.saveRealmPosition()
         scene.stopMovement()
         scene.isPaused = true
         dismiss()
@@ -974,15 +1113,16 @@ struct GameControlButtonStyle: ButtonStyle {
             .environment(GameMusic())
     }
 }
-
 #Preview("Regenmarkt · Echtzeit") { realmPreview() }
 #Preview("Regenmarkt · Querformat", traits: .landscapeLeft) { realmPreview() }
-
 @MainActor @ViewBuilder private func realmPreview() -> some View {
     if let campaign = try? Campaign.bundled.get(),
         let fighter = campaign.fighters.first(where: { $0.isEnvoy }),
-        let db = try? SpiritTrials.bundled.get() {
-        let manager = PlayerManager(defaults: UserDefaults(suiteName: "RealmHUDPreview") ?? .standard)
+        let db = try? SpiritTrials.bundled.get()
+    {
+        let manager = PlayerManager(
+            defaults: UserDefaults(suiteName: "RealmHUDPreview") ?? .standard
+        )
         let _ = manager.update {
             var state = SpiritJourney()
             state.rite("offer", db)

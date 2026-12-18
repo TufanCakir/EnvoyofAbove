@@ -1,47 +1,47 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "defeat",
-      "name": "Besiegen",
-      "soul": 0,
-      "echo": 4,
-      "xp": 20
-    },
-    {
-      "id": "seal",
-      "name": "Versiegeln",
-      "soul": 8,
-      "echo": 6,
-      "xp": 12
-    },
-    {
-      "id": "banish",
-      "name": "Verbannen",
-      "soul": 2,
-      "echo": 8,
-      "xp": 14
-    },
-    {
-      "id": "cleanse",
-      "name": "Reinigen",
-      "soul": 6,
-      "echo": 3,
-      "xp": 10
-    },
-    {
-      "id": "free",
-      "name": "Befreien",
-      "soul": 12,
-      "echo": 2,
-      "xp": 8
-    },
-    {
-      "id": "soothe",
-      "name": "Besänftigen",
-      "soul": 4,
-      "echo": 5,
-      "xp": 9
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "defeat",
+            "name": "Besiegen",
+            "soul": 0,
+            "echo": 4,
+            "xp": 20
+        },
+        {
+            "id": "seal",
+            "name": "Versiegeln",
+            "soul": 8,
+            "echo": 6,
+            "xp": 12
+        },
+        {
+            "id": "banish",
+            "name": "Verbannen",
+            "soul": 2,
+            "echo": 8,
+            "xp": 14
+        },
+        {
+            "id": "cleanse",
+            "name": "Reinigen",
+            "soul": 6,
+            "echo": 3,
+            "xp": 10
+        },
+        {
+            "id": "free",
+            "name": "Befreien",
+            "soul": 12,
+            "echo": 2,
+            "xp": 8
+        },
+        {
+            "id": "soothe",
+            "name": "Besänftigen",
+            "soul": 4,
+            "echo": 5,
+            "xp": 9
+        }
+    ]
 }

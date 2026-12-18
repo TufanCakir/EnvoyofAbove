@@ -1,3 +1,10 @@
+//
+//  SpiritJourney.swift
+//  Envoy of Above
+//
+//  Created by Tufan Cakir on 18.12.26.
+//
+
 import Foundation
 
 nonisolated struct SpiritLaws {
@@ -60,10 +67,15 @@ nonisolated struct SpiritLaws {
             Set(contracts.map(\.id)) == people, Set(forms.map(\.id)) == people,
             Set(returns.map(\.id)) == Set(cosmos.realms.map(\.id)),
             contracts.allSatisfy({ outcomes.contains($0.vow) }),
-            forms.allSatisfy({ phases.contains($0.phase) && (1...10).contains($0.duration)
-                && (1...360).contains($0.arc) && (0.5...2).contains($0.reach)
-                && (0.5...2).contains($0.speed) && (1...60).contains($0.cost) }),
-            ranks.first?.points == 0, ranks.map(\.points) == ranks.map(\.points).sorted()
+            forms.allSatisfy({
+                phases.contains($0.phase) && (1...10).contains($0.duration)
+                    && (1...360).contains($0.arc)
+                    && (0.5...2).contains($0.reach)
+                    && (0.5...2).contains($0.speed)
+                    && (1...60).contains($0.cost)
+            }),
+            ranks.first?.points == 0,
+            ranks.map(\.points) == ranks.map(\.points).sorted()
         else { throw CocoaError(.fileReadCorruptFile) }
         gate = first
     }
@@ -81,7 +93,9 @@ nonisolated struct SpiritJourney: Codable, Equatable, Sendable {
     }
 
     mutating func restoreDiscoveries(_ db: SpiritTrials) {
-        if history.keys.contains(where: { $0.hasPrefix("path.") }) { record("yin") }
+        if history.keys.contains(where: { $0.hasPrefix("path.") }) {
+            record("yin")
+        }
         if history["death", default: 0] > 0 { record("wheel") }
         for stage in db.stages where completed.contains(stage.id) {
             discoverPlace(stage)
@@ -89,7 +103,8 @@ nonisolated struct SpiritJourney: Codable, Equatable, Sendable {
             record("artifact." + stage.id)
         }
         if active, let stage = db.next(self) { discoverPlace(stage) }
-        for seal in db.laws.rules.seals where upgrades[seal.id] != nil || previous == seal.id {
+        for seal in db.laws.rules.seals
+        where upgrades[seal.id] != nil || previous == seal.id {
             record("seal." + seal.id)
         }
     }
@@ -97,8 +112,14 @@ nonisolated struct SpiritJourney: Codable, Equatable, Sendable {
     mutating func discoverPlace(_ stage: SpiritTrials.Stage) {
         record("realm." + stage.realm.id)
         record("deity." + stage.patron.id)
-        if stage.judge != nil { record("court." + stage.id); record("judges") }
-        if stage.id == "market" { record("fiction"); record("deity.yarma") }
+        if stage.judge != nil {
+            record("court." + stage.id)
+            record("judges")
+        }
+        if stage.id == "market" {
+            record("fiction")
+            record("deity.yarma")
+        }
         if stage.id == "ferry" { record("wuxing") }
         if stage.id == "wheel" { record("variant") }
         switch stage.patron.id {
@@ -150,7 +171,8 @@ nonisolated struct SpiritJourney: Codable, Equatable, Sendable {
 
     mutating func meditate(_ laws: SpiritLaws, practice: Int = 1) {
         guard !fallen else { return }
-        for pool in laws.rules.pools.values where pool.id != "life" && (pool.id != "divine" || contract != nil) {
+        for pool in laws.rules.pools.values
+        where pool.id != "life" && (pool.id != "divine" || contract != nil) {
             add(pool.id, pool.regen * pool.modifier, laws)
         }
         shift(-polarity / 2, laws)
@@ -164,7 +186,8 @@ nonisolated struct SpiritJourney: Codable, Equatable, Sendable {
     mutating func sign(_ id: String, _ laws: SpiritLaws) {
         guard !fallen, contract != id,
             let rule = laws.contracts.first(where: { $0.id == id }),
-            trust[id, default: 0] >= rule.trust else { return }
+            trust[id, default: 0] >= rule.trust
+        else { return }
         if let old = contract {
             trust[old, default: 0] -= 1
             history["broken", default: 0] += 1
@@ -175,14 +198,18 @@ nonisolated struct SpiritJourney: Codable, Equatable, Sendable {
     }
 
     mutating func manifest(_ laws: SpiritLaws) -> SpiritLaws.Form? {
-        guard !fallen, let form = laws.forms.first(where: { $0.id == contract }),
-            stock["divine", default: 0] >= form.cost else { return nil }
+        guard !fallen,
+            let form = laws.forms.first(where: { $0.id == contract }),
+            stock["divine", default: 0] >= form.cost
+        else { return nil }
         add("divine", -form.cost, laws)
         return form
     }
 
     mutating func die(in realm: String, _ laws: SpiritLaws) {
-        guard let fate = laws.returns.first(where: { $0.id == realm }) else { return }
+        guard let fate = laws.returns.first(where: { $0.id == realm }) else {
+            return
+        }
         active = false
         record("wheel")
         fallen = true
@@ -193,7 +220,12 @@ nonisolated struct SpiritJourney: Codable, Equatable, Sendable {
         stock["life"] = fate.life
     }
 
-    mutating func resolve(_ choice: SpiritLaws.Choice, patron: String, stage: String, laws: SpiritLaws) {
+    mutating func resolve(
+        _ choice: SpiritLaws.Choice,
+        patron: String,
+        stage: String,
+        laws: SpiritLaws
+    ) {
         guard active, !completed.contains(stage) else { return }
         completed.append(stage)
         checkpoint = nil

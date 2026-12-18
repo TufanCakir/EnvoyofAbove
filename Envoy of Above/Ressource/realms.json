@@ -1,53 +1,53 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "human",
-      "name": "人間 · Menschenwelt",
-      "ruler": "city",
-      "site": "Arkaden des Regenmarkts",
-      "danger": "Regen löscht Feuer",
-      "material": "Salz"
-    },
-    {
-      "id": "dead",
-      "name": "冥界 · Totenreich",
-      "ruler": "white",
-      "site": "Papierstege",
-      "danger": "Nebel zehrt an der Seele",
-      "material": "Docht"
-    },
-    {
-      "id": "hell",
-      "name": "地獄 · Unterwelt",
-      "ruler": "yan",
-      "site": "Zinnobergerichte",
-      "danger": "Glut frisst Schutz",
-      "material": "Asche"
-    },
-    {
-      "id": "demon",
-      "name": "魔界 · Dämonenreich",
-      "ruler": "monkey",
-      "site": "Umgekehrte Pagoden",
-      "danger": "Masken spiegeln Schläge",
-      "material": "Seide"
-    },
-    {
-      "id": "sky",
-      "name": "天界 · Himmelsreich",
-      "ruler": "jade",
-      "site": "Bronzeterrassen",
-      "danger": "Donner stört Siegel",
-      "material": "Bronze"
-    },
-    {
-      "id": "divine",
-      "name": "神界 · Reich der Gottheiten",
-      "ruler": "mazu",
-      "site": "Gezeitenpalast",
-      "danger": "Flut kippt die Polarität",
-      "material": "Perle"
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "human",
+            "name": "人間 · Menschenwelt",
+            "ruler": "city",
+            "site": "Arkaden des Regenmarkts",
+            "danger": "Regen löscht Feuer",
+            "material": "Salz"
+        },
+        {
+            "id": "dead",
+            "name": "冥界 · Totenreich",
+            "ruler": "white",
+            "site": "Papierstege",
+            "danger": "Nebel zehrt an der Seele",
+            "material": "Docht"
+        },
+        {
+            "id": "hell",
+            "name": "地獄 · Unterwelt",
+            "ruler": "yan",
+            "site": "Zinnobergerichte",
+            "danger": "Glut frisst Schutz",
+            "material": "Asche"
+        },
+        {
+            "id": "demon",
+            "name": "魔界 · Dämonenreich",
+            "ruler": "monkey",
+            "site": "Umgekehrte Pagoden",
+            "danger": "Masken spiegeln Schläge",
+            "material": "Seide"
+        },
+        {
+            "id": "sky",
+            "name": "天界 · Himmelsreich",
+            "ruler": "jade",
+            "site": "Bronzeterrassen",
+            "danger": "Donner stört Siegel",
+            "material": "Bronze"
+        },
+        {
+            "id": "divine",
+            "name": "神界 · Reich der Gottheiten",
+            "ruler": "mazu",
+            "site": "Gezeitenpalast",
+            "danger": "Flut kippt die Polarität",
+            "material": "Perle"
+        }
+    ]
 }

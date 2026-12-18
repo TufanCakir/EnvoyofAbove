@@ -1,101 +1,106 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "market",
-      "patron": "city",
-      "body": "Der Bon nennt dreizehn Gäste. Nur zwölf Stühle sind verbrannt.",
-      "chapter": 0
-    },
-    {
-      "id": "ferry",
-      "patron": "white",
-      "body": "Verfolge die Tinte zur Fähre. Ein Fahrgast reist als leere Zeile.",
-      "chapter": 0
-    },
-    {
-      "id": "mirror",
-      "patron": "yarma",
-      "body": "Beweise, dass auch ein Spiegel lügen kann.",
-      "chapter": 1
-    },
-    {
-      "id": "ice",
-      "patron": "black",
-      "body": "Birg die Stimme unter dem Eis.",
-      "chapter": 1
-    },
-    {
-      "id": "bell",
-      "patron": "zhong",
-      "body": "Halte die Uhr an, bevor der Zeuge zweimal stirbt.",
-      "chapter": 1
-    },
-    {
-      "id": "scale",
-      "patron": "guan",
-      "body": "Wiege das Schweigen der Küche.",
-      "chapter": 1
-    },
-    {
-      "id": "ink",
-      "patron": "yan",
-      "body": "Finde Yarmas Unterschrift im Verzeichnis der Verbotenen.",
-      "chapter": 1
-    },
-    {
-      "id": "kiln",
-      "patron": "dragon",
-      "body": "Rette die Abschrift vor dem Ofen.",
-      "chapter": 1
-    },
-    {
-      "id": "peak",
-      "patron": "nezha",
-      "body": "Trag die Aussage des jüngsten Gastes zum Pass.",
-      "chapter": 2
-    },
-    {
-      "id": "toll",
-      "patron": "jade",
-      "body": "Kaufe keinen Namen. Finde den Verkäufer.",
-      "chapter": 2
-    },
-    {
-      "id": "twins",
-      "patron": "monkey",
-      "body": "Zwei Familien erinnern sich an denselben Mann.",
-      "chapter": 2
-    },
-    {
-      "id": "wheel",
-      "patron": "mazu",
-      "body": "Löse den Namen aus dem Rad, bevor er neu vergeben wird.",
-      "chapter": 2
-    },
-    {
-      "id": "mask",
-      "patron": "monkey",
-      "body": "Die Weber versteckten Flüchtlinge hinter falschen Gesichtern.",
-      "chapter": 2
-    },
-    {
-      "id": "office",
-      "patron": "jade",
-      "body": "Das Amt hat die Flucht als Diebstahl verbucht. Öffne das Register.",
-      "chapter": 2
-    },
-    {
-      "id": "tide",
-      "patron": "mazu",
-      "body": "Trage die Zeugenaussagen durch die Flut.",
-      "chapter": 2
-    },
-    {
-      "id": "hearth",
-      "patron": "yarma",
-      "body": "Der dreizehnte Gast ist die Erinnerung deiner Eltern an dich. Entscheide, wer sie bewahren darf.",
-      "chapter": 3
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "market",
+            "patron": "city",
+            "body":
+                "Der Bon nennt dreizehn Gäste. Nur zwölf Stühle sind verbrannt.",
+            "chapter": 0
+        },
+        {
+            "id": "ferry",
+            "patron": "white",
+            "body":
+                "Verfolge die Tinte zur Fähre. Ein Fahrgast reist als leere Zeile.",
+            "chapter": 0
+        },
+        {
+            "id": "mirror",
+            "patron": "yarma",
+            "body": "Beweise, dass auch ein Spiegel lügen kann.",
+            "chapter": 1
+        },
+        {
+            "id": "ice",
+            "patron": "black",
+            "body": "Birg die Stimme unter dem Eis.",
+            "chapter": 1
+        },
+        {
+            "id": "bell",
+            "patron": "zhong",
+            "body": "Halte die Uhr an, bevor der Zeuge zweimal stirbt.",
+            "chapter": 1
+        },
+        {
+            "id": "scale",
+            "patron": "guan",
+            "body": "Wiege das Schweigen der Küche.",
+            "chapter": 1
+        },
+        {
+            "id": "ink",
+            "patron": "yan",
+            "body": "Finde Yarmas Unterschrift im Verzeichnis der Verbotenen.",
+            "chapter": 1
+        },
+        {
+            "id": "kiln",
+            "patron": "dragon",
+            "body": "Rette die Abschrift vor dem Ofen.",
+            "chapter": 1
+        },
+        {
+            "id": "peak",
+            "patron": "nezha",
+            "body": "Trag die Aussage des jüngsten Gastes zum Pass.",
+            "chapter": 2
+        },
+        {
+            "id": "toll",
+            "patron": "jade",
+            "body": "Kaufe keinen Namen. Finde den Verkäufer.",
+            "chapter": 2
+        },
+        {
+            "id": "twins",
+            "patron": "monkey",
+            "body": "Zwei Familien erinnern sich an denselben Mann.",
+            "chapter": 2
+        },
+        {
+            "id": "wheel",
+            "patron": "mazu",
+            "body": "Löse den Namen aus dem Rad, bevor er neu vergeben wird.",
+            "chapter": 2
+        },
+        {
+            "id": "mask",
+            "patron": "monkey",
+            "body":
+                "Die Weber versteckten Flüchtlinge hinter falschen Gesichtern.",
+            "chapter": 2
+        },
+        {
+            "id": "office",
+            "patron": "jade",
+            "body":
+                "Das Amt hat die Flucht als Diebstahl verbucht. Öffne das Register.",
+            "chapter": 2
+        },
+        {
+            "id": "tide",
+            "patron": "mazu",
+            "body": "Trage die Zeugenaussagen durch die Flut.",
+            "chapter": 2
+        },
+        {
+            "id": "hearth",
+            "patron": "yarma",
+            "body":
+                "Der dreizehnte Gast ist die Erinnerung deiner Eltern an dich. Entscheide, wer sie bewahren darf.",
+            "chapter": 3
+        }
+    ]
 }

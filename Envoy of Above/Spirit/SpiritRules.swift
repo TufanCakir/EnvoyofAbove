@@ -1,3 +1,10 @@
+//
+//  SpiritRules.swift
+//  Envoy of Above
+//
+//  Created by Tufan Cakir on 18.12.26.
+//
+
 import Foundation
 
 nonisolated struct SpiritRules {
@@ -46,22 +53,40 @@ nonisolated struct SpiritRules {
             ids == ["wood", "fire", "earth", "metal", "water"],
             Set(seals.map(\.id)) == ids,
             Set(pools.keys) == ["life", "qi", "divine", "soul", "karma"],
-            resources.allSatisfy({ (1...999).contains($0.capacity) && (0...100).contains($0.regen) }),
-            phases.allSatisfy({ ids.contains($0.feeds) && ids.contains($0.controls) }),
+            resources.allSatisfy({
+                (1...999).contains($0.capacity) && (0...100).contains($0.regen)
+            }),
+            phases.allSatisfy({
+                ids.contains($0.feeds) && ids.contains($0.controls)
+            }),
             seals.allSatisfy({ seal in
-                world.patrons.contains { $0.id == seal.patron } && (1...100).contains(seal.cost) && (80...1500).contains(seal.tone) && seal.tint.count == 7
+                world.patrons.contains { $0.id == seal.patron }
+                    && (1...100).contains(seal.cost)
+                    && (80...1500).contains(seal.tone) && seal.tint.count == 7
             }), (1...100).contains(polarity.maximum),
-            [cycle.chain, cycle.resist, cycle.control].allSatisfy({ (0.1...5).contains($0) })
+            [cycle.chain, cycle.resist, cycle.control].allSatisfy({
+                (0.1...5).contains($0)
+            })
         else { throw CocoaError(.fileReadCorruptFile) }
         balance = polarity
         reaction = cycle
     }
 
-    func multiplier(_ phase: String, against targets: [String], after previous: String?) -> Double {
-        var factor = phases.contains { $0.id == previous && $0.feeds == phase } ? reaction.chain : 1
+    func multiplier(
+        _ phase: String,
+        against targets: [String],
+        after previous: String?
+    ) -> Double {
+        var factor =
+            phases.contains { $0.id == previous && $0.feeds == phase }
+            ? reaction.chain : 1
         for target in phases where targets.contains(target.id) {
-            if target.controls == phase || target.id == phase { factor *= reaction.resist }
-            if phases.contains(where: { $0.id == phase && $0.controls == target.id }) {
+            if target.controls == phase || target.id == phase {
+                factor *= reaction.resist
+            }
+            if phases.contains(where: {
+                $0.id == phase && $0.controls == target.id
+            }) {
                 factor *= reaction.control
             }
         }

@@ -14,6 +14,7 @@ struct CharacterRoster: View {
     @AppStorage("envoy.selectedFighter") private var selectedID = "envoy"
     @State private var fighting: Fighter?
     @State private var chapter: Chapter?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let gold = EnvoyMenuTheme.gold
     private enum Chapter { case intro, laws, tutorial, door, ending, firstRun }
     var body: some View {
@@ -56,23 +57,18 @@ struct CharacterRoster: View {
             rosterContent(campaign)
         }
     }
-
     private func rosterContent(_ campaign: Campaign) -> some View {
         let selection =
             campaign.fighters.firstIndex { $0.id == selectedID } ?? 0
         let fighter = campaign.fighters[selection]
         return VStack(spacing: 12) {
-            HStack {
-                EnvoyNavigationButton("ZURÜCK", symbol: "chevron.left") {
-                    dismiss()
-                }
-                Spacer()
-                EnvoyNavigationButton("TUTORIAL", symbol: "questionmark.circle")
-                {
+            HStack(spacing: 12) {
+                rosterButton("ZURÜCK", iconID: "close") { dismiss() }
+                Spacer(minLength: 4)
+                rosterButton("TUTORIAL", iconID: "inventory") {
                     chapter = .tutorial
                 }
             }
-            .font(.subheadline)
             ScrollView {
                 VStack(spacing: 15) {
                     Text("CHARAKTERWAHL").font(
@@ -96,10 +92,9 @@ struct CharacterRoster: View {
                                     .frame(height: 236)
                                     .accessibilityLabel(fighter.name)
                             } else {
-                                Image(systemName: "person.crop.circle")
-                                    .font(.system(size: 64)).foregroundStyle(
-                                        gold.opacity(0.5)
-                                    )
+                                GameIcon(id: "sigil")
+                                    .frame(width: 64, height: 64)
+                                    .opacity(0.5)
                             }
                             Spacer(minLength: 0)
                             arrow(1, selection, campaign.fighters)
@@ -114,26 +109,50 @@ struct CharacterRoster: View {
                         EnvoyMenuCorners().stroke(gold, lineWidth: 1)
                             .allowsHitTesting(false)
                     }
-                    HStack(spacing: 6) {
-                        ForEach(campaign.fighters.indices, id: \.self) { i in
-                            Button {
-                                selectedID = campaign.fighters[i].id
-                            } label: {
-                                Rectangle().fill(
-                                    i == selection ? gold : gold.opacity(0.2)
-                                )
-                                .frame(width: 8, height: 8).rotationEffect(
-                                    .degrees(45)
-                                )
-                                .frame(minWidth: 44, minHeight: 44)
-                                .contentShape(Rectangle())
-                            }.buttonStyle(.plain)
-                                .accessibilityLabel(campaign.fighters[i].name)
+                    ScrollView(.horizontal) {
+                        HStack(spacing: 8) {
+                            ForEach(campaign.fighters.indices, id: \.self) {
+                                i in
+                                let active = i == selection
+                                Button {
+                                    withAnimation(
+                                        reduceMotion
+                                            ? nil : .easeInOut(duration: 0.2)
+                                    ) {
+                                        selectedID = campaign.fighters[i].id
+                                    }
+                                } label: {
+                                    VStack(spacing: 5) {
+                                        GameIcon(id: "sigil")
+                                            .frame(width: 24, height: 24)
+                                            .opacity(active ? 1 : 0.45)
+                                            .accessibilityHidden(true)
+                                        Text(
+                                            verbatim: campaign.fighters[i].name
+                                        )
+                                        .font(.system(size: 11, design: .serif))
+                                        .lineLimit(1)
+                                    }
+                                    .foregroundStyle(
+                                        active ? gold : Color.envoyTextSecondary
+                                    )
+                                    .padding(.horizontal, 12)
+                                    .frame(minHeight: 52)
+                                    .background(Color.envoySurface)
+                                    .overlay {
+                                        Rectangle().strokeBorder(
+                                            gold.opacity(active ? 0.8 : 0.2)
+                                        )
+                                    }
+                                }
+                                .buttonStyle(GameControlButtonStyle())
                                 .accessibilityAddTraits(
-                                    i == selection ? .isSelected : []
+                                    active ? .isSelected : []
                                 )
+                            }
                         }
                     }
+                    .scrollIndicators(.hidden)
                     Text(verbatim: fighter.name)
                         .font(.system(.largeTitle, design: .serif))
                         .foregroundStyle(gold)
@@ -146,12 +165,24 @@ struct CharacterRoster: View {
                         )
                     EnvoyMenuDivider()
                     Text(verbatim: fighter.power).foregroundStyle(gold)
-                    HStack(spacing: 24) {
-                        Text("Kraft \(fighter.damage.formatted(.percent))")
-                        Text("Tempo \(fighter.speed.formatted(.percent))")
+                    HStack(spacing: 10) {
+                        fighterStat(
+                            "KRAFT",
+                            value: fighter.damage.formatted(.percent),
+                            iconID: "damage"
+                        )
+                        fighterStat(
+                            "TEMPO",
+                            value: fighter.speed.formatted(.percent),
+                            iconID: "speed"
+                        )
                     }
                     .font(.caption.monospacedDigit())
                     if fighter.isEnvoy {
+                        pactPanel(
+                            remaining: manager.status.availableCards,
+                            capacity: campaign.pact.capacity
+                        )
                         let progress = manager.status.journey.completed
                         if campaign.story.chapters.indices.contains(progress) {
                             Text(
@@ -161,7 +192,9 @@ struct CharacterRoster: View {
                         } else {
                             Text("Der König ist gebunden · Weitere Aufträge")
                         }
-                        if !manager.status.journey.inHell, introSeen, manager.status.spirit?.active != true {
+                        if !manager.status.journey.inHell, introSeen,
+                            manager.status.spirit?.active != true
+                        {
                             Button("Halle der Asche betreten") {
                                 manager.update { $0.journey.inHell = true }
                                 fighting = fighter
@@ -172,14 +205,7 @@ struct CharacterRoster: View {
                             capacity,
                             max(0, manager.status.availableCards)
                         )
-                        Text("\(remaining) / \(campaign.pact.capacity) Karten")
-                            .font(.headline.monospacedDigit())
-                        ProgressView(
-                            value: Double(capacity - remaining),
-                            total: Double(max(1, capacity))
-                        )
-                        .accessibilityLabel("Erfüllter Paktanteil")
-                        if remaining == 0 {
+                        if capacity > 0 && remaining == 0 {
                             Button("Das letzte Siegel") { chapter = .ending }
                         }
                     } else if let summon = fighter.summon {
@@ -216,7 +242,7 @@ struct CharacterRoster: View {
                 Text(
                     fighter.isEnvoy
                         ? (manager.status.journey.inHell
-                            ? "IN DER HÖLLE FORTSETZEN" : "ALS BOTE KÄMPFEN")
+                            ? "IN DER HÖLLE FORTSETZEN" : "ALS XUAN KÄMPFEN")
                         : "FREIER KAMPF"
                 )
                 .frame(maxWidth: .infinity)
@@ -228,21 +254,211 @@ struct CharacterRoster: View {
         .allowsHitTesting(chapter == nil)
         .accessibilityHidden(chapter != nil)
     }
-    private func arrow(_ step: Int, _ index: Int, _ fighters: [Fighter])
-        -> some View
-    {
-        Button {
-            selectedID =
-                fighters[(index + step + fighters.count) % fighters.count].id
-        } label: {
-            Image(systemName: step < 0 ? "chevron.left" : "chevron.right")
-                .font(.title2).frame(width: 48, height: 48)
-                .background(Color.envoySurface)
-                .overlay(Rectangle().strokeBorder(gold.opacity(0.45)))
+    private func pactPanel(
+        remaining: Int,
+        capacity: Int
+    ) -> some View {
+        let total = max(0, capacity)
+        let available = min(total, max(0, remaining))
+        let used = total - available
+        let progress =
+            total > 0
+            ? Double(used) / Double(total)
+            : 0
+        return VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                GameIcon(id: "sigil")
+                    .frame(width: 48, height: 48)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("YARMAS PAKT")
+                        .font(
+                            .system(
+                                size: 12,
+                                weight: .medium,
+                                design: .serif
+                            )
+                        )
+                        .tracking(2)
+                        .foregroundStyle(gold)
+                    Text("Verbleibende Siegelkarten")
+                        .font(.caption2)
+                        .foregroundStyle(Color.envoyTextSecondary)
+                }
+                Spacer(minLength: 4)
+                Text(available.formatted())
+                    .font(
+                        .system(
+                            size: 24,
+                            weight: .medium,
+                            design: .serif
+                        )
+                    )
+                    .monospacedDigit()
+                    .foregroundStyle(gold)
+                    .contentTransition(.numericText())
+            }
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    Rectangle()
+                        .fill(Color.envoyVoid)
+                    Rectangle()
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    gold.opacity(0.5),
+                                    gold,
+                                ],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .frame(
+                            width: geometry.size.width
+                                * CGFloat(progress)
+                        )
+                }
+                .overlay {
+                    Rectangle()
+                        .strokeBorder(gold.opacity(0.3))
+                }
+            }
+            .frame(height: 7)
+            HStack {
+                Text(
+                    "\(used.formatted()) / \(total.formatted()) verbraucht"
+                )
+                .foregroundStyle(Color.envoyTextSecondary)
+                Spacer()
+                Text(
+                    progress.formatted(
+                        .percent.precision(.fractionLength(1))
+                    )
+                )
+                .foregroundStyle(gold)
+            }
+            .font(.system(size: 10, design: .monospaced))
+            .monospacedDigit()
         }
-        .buttonStyle(.plain)
+        .padding(14)
+        .background(Color.envoySurface)
+        .overlay {
+            Rectangle()
+                .strokeBorder(gold.opacity(0.3))
+        }
+        .overlay {
+            EnvoyMenuCorners()
+                .stroke(gold, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .accessibilityElement(children: .combine)
+    }
+    private func fighterStat(
+        _ title: String,
+        value: String,
+        iconID: String
+    ) -> some View {
+        HStack(spacing: 10) {
+            GameIcon(id: iconID)
+                .frame(width: 32, height: 32)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(
+                        .system(
+                            size: 9,
+                            design: .monospaced
+                        )
+                    )
+                    .tracking(2)
+                    .foregroundStyle(Color.envoyTextSecondary)
+                Text(value)
+                    .font(
+                        .system(
+                            size: 20,
+                            weight: .medium,
+                            design: .serif
+                        )
+                    )
+                    .monospacedDigit()
+                    .foregroundStyle(gold)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.envoySurface)
+        .overlay {
+            Rectangle()
+                .strokeBorder(gold.opacity(0.22))
+        }
+        .accessibilityElement(children: .combine)
+    }
+    private func rosterButton(
+        _ title: String,
+        iconID: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                GameIcon(id: iconID)
+                    .frame(width: 24, height: 24)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(
+                        .system(
+                            size: 11,
+                            weight: .medium,
+                            design: .serif
+                        )
+                    )
+                    .tracking(1)
+                    .foregroundStyle(gold)
+            }
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .background(Color.envoySurface)
+            .overlay {
+                Rectangle()
+                    .strokeBorder(gold.opacity(0.3))
+            }
+        }
+        .buttonStyle(GameControlButtonStyle())
+    }
+    private func arrow(
+        _ step: Int,
+        _ index: Int,
+        _ fighters: [Fighter]
+    ) -> some View {
+        Button {
+            guard !fighters.isEmpty else { return }
+            selectedID =
+                fighters[
+                    (index + step + fighters.count)
+                        % fighters.count
+                ].id
+        } label: {
+            GameIcon(
+                id: step < 0
+                    ? "arrow_left"
+                    : "arrow_right"
+            )
+            .frame(width: 26, height: 26)
+            .frame(width: 48, height: 48)
+            .background(Color.envoySurface)
+            .overlay {
+                Rectangle()
+                    .strokeBorder(gold.opacity(0.45))
+            }
+        }
+        .buttonStyle(GameControlButtonStyle())
         .disabled(fighters.count < 2)
-        .accessibilityLabel(step < 0 ? "Vorherige Figur" : "Nächste Figur")
+        .opacity(fighters.count < 2 ? 0.3 : 1)
+        .accessibilityLabel(
+            step < 0
+                ? "Vorherige Figur"
+                : "Nächste Figur"
+        )
     }
     private func dialogue(_ chapter: Chapter, campaign: Campaign) -> some View {
         let lines: [DialogueLine] =
@@ -289,7 +505,7 @@ struct StoryDialogue: View {
                             closing: line.closing == true
                         )
                         .frame(height: 180)
-                        .id(line.text)
+                        .id("\(entered)-\(index)")
                         .transition(
                             reduceMotion
                                 ? .identity
@@ -300,17 +516,20 @@ struct StoryDialogue: View {
                                     removal: .opacity
                                 )
                         )
-                        Text(verbatim: line.speaker)
-                            .font(.system(.title2, design: .serif))
-                            .foregroundStyle(
-                                EnvoyMenuTheme.gold
-                            )
+                        Text(
+                            verbatim: line.speaker == "The Envoy"
+                                ? "Xuan" : line.speaker
+                        )
+                        .font(.system(.title2, design: .serif))
+                        .foregroundStyle(
+                            EnvoyMenuTheme.gold
+                        )
                         EnvoyMenuDivider()
                         Text(verbatim: line.text).font(
                             .system(.title3, design: .serif)
                         )
                         .multilineTextAlignment(.center).lineSpacing(6)
-                        .id(line.text)
+                        .id("\(entered)-\(index)")
                         .transition(
                             reduceMotion
                                 ? .identity
@@ -355,8 +574,8 @@ struct StoryDialogue: View {
                 }
                 .defaultScrollAnchor(.center)
                 .scrollBounceBehavior(.basedOnSize)
-            .contentShape(Rectangle())
-            .clipped()
+                .contentShape(Rectangle())
+                .clipped()
             }
         } else {
             ZStack {
@@ -373,7 +592,7 @@ private struct StoryShot: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var revealed = false
     var body: some View {
-        let open = closing ? !revealed : revealed
+        let open = reduceMotion ? !closing : (closing ? !revealed : revealed)
         ZStack {
             RadialGradient(
                 colors: [.orange.opacity(open ? 0.6 : 0.12), .clear],
@@ -383,7 +602,7 @@ private struct StoryShot: View {
             )
             if speaker == "Yarma" {
                 PrinceFigure(portrait: true)
-            } else if speaker == "The Envoy",
+            } else if speaker == "Xuan" || speaker == "The Envoy",
                 let base = PrinceAppearance.shared.current,
                 let envoy = try? Campaign.bundled.get().fighters.first(where: {
                     $0.isEnvoy
@@ -410,9 +629,8 @@ private struct StoryShot: View {
                                 lineWidth: 2
                             )
                             Rectangle().stroke(.orange.opacity(0.55)).padding(8)
-                            Image(systemName: "diamond.fill").foregroundStyle(
-                                EnvoyMenuTheme.gold
-                            )
+                            GameIcon(id: "sigil")
+                                .frame(width: 28, height: 28)
                         }
                         .frame(width: 65, height: 148)
                         .offset(
@@ -451,7 +669,7 @@ private struct StoryShot: View {
                 }
             }
         }
-        .scaleEffect(revealed ? 1 : 0.88)
+        .scaleEffect(reduceMotion || revealed ? 1 : 0.88)
         .onAppear {
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 1.6)) {
                 revealed = true

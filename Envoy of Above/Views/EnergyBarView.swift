@@ -22,28 +22,23 @@ struct EnergyBarView: View {
     // MARK: - Theme
 
     private let gold = Color.envoyGold
-    private let muted = Color.envoyMuted
 
     // MARK: - Values
 
     private var safeMaxEnergy: Double {
-        guard maxEnergy.isFinite, maxEnergy > 0 else {
-            return 0
-        }
-
-        return maxEnergy
+        maxEnergy.isFinite ? max(0, maxEnergy) : 0
     }
 
     private var safeEnergy: Double {
-        guard energy.isFinite else { return 0 }
-
-        return min(max(energy, 0), safeMaxEnergy)
+        energy.isFinite
+            ? min(max(energy, 0), safeMaxEnergy)
+            : 0
     }
 
     private var progress: Double {
-        guard safeMaxEnergy > 0 else { return 0 }
-
-        return safeEnergy / safeMaxEnergy
+        safeMaxEnergy > 0
+            ? safeEnergy / safeMaxEnergy
+            : 0
     }
 
     private var isLowEnergy: Bool {
@@ -59,50 +54,44 @@ struct EnergyBarView: View {
             return "DEPLETED"
         }
 
-        if isLowEnergy {
-            return "LOW ENERGY"
-        }
-
-        return "POWER RESERVE"
+        return isLowEnergy ? "LOW ENERGY" : "ENERGY"
     }
 
     private var statusColor: Color {
-        isLowEnergy ? .envoyWarning : muted
+        isLowEnergy ? .envoyWarning : gold
     }
 
     // MARK: - Body
 
     var body: some View {
-        HStack(spacing: 10) {
-            energyIcon
+        HStack(spacing: 8) {
 
-            VStack(alignment: .leading, spacing: 6) {
+            GameIcon(id: "energy")
+                .frame(width: 28, height: 28)
+                .opacity(isDepleted ? 0.45 : 1)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
                 header
                 energyBar
-                footer
             }
         }
-        .padding(8)
-        .background {
-            Rectangle()
-                .fill(Color.envoySurface.opacity(0.9))
-        }
+        .padding(6)
+        .background(Color.envoySurface.opacity(0.9))
         .overlay {
             Rectangle()
                 .strokeBorder(
-                    gold.opacity(0.2),
+                    isLowEnergy
+                        ? statusColor.opacity(0.5)
+                        : gold.opacity(0.2),
                     lineWidth: 1
                 )
-                .allowsHitTesting(false)
         }
         .overlay {
             EnvoyMenuCorners()
-                .stroke(
-                    gold.opacity(0.65),
-                    lineWidth: 1
-                )
-                .allowsHitTesting(false)
+                .stroke(gold.opacity(0.65), lineWidth: 1)
         }
+        .allowsHitTesting(false)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Energy")
         .accessibilityValue(
@@ -110,29 +99,21 @@ struct EnergyBarView: View {
         )
     }
 
-    // MARK: - Icon
-
-    private var energyIcon: some View {
-        GameIcon(id: "energy")
-            .frame(width: 42, height: 42)
-            .opacity(isDepleted ? 0.45 : 1)
-            .accessibilityHidden(true)
-    }
-
     // MARK: - Header
 
     private var header: some View {
-        HStack(spacing: 6) {
-            Text("ENERGY")
+        HStack(spacing: 4) {
+
+            Text(statusText)
                 .font(
                     .system(
-                        size: 10,
+                        size: 9,
                         weight: .semibold,
                         design: .serif
                     )
                 )
-                .tracking(2)
-                .foregroundStyle(gold)
+                .tracking(1.5)
+                .foregroundStyle(statusColor)
 
             Spacer(minLength: 4)
 
@@ -147,7 +128,11 @@ struct EnergyBarView: View {
                 )
             )
             .monospacedDigit()
-            .foregroundStyle(Color.envoyTextPrimary)
+            .foregroundStyle(
+                isLowEnergy
+                    ? statusColor
+                    : Color.envoyTextPrimary
+            )
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
@@ -157,16 +142,16 @@ struct EnergyBarView: View {
 
     private var energyBar: some View {
         GeometryReader { geometry in
+
             let width = max(0, geometry.size.width - 4)
 
             ZStack(alignment: .leading) {
+
                 Rectangle()
                     .fill(Color.envoyVoid)
 
                 energyFill
-                    .frame(
-                        width: width * CGFloat(progress)
-                    )
+                    .frame(width: width * CGFloat(progress))
                     .padding(2)
 
                 segmentMarkers
@@ -176,12 +161,12 @@ struct EnergyBarView: View {
             .overlay {
                 Rectangle()
                     .strokeBorder(
-                        gold.opacity(0.65),
+                        gold.opacity(0.5),
                         lineWidth: 1
                     )
             }
         }
-        .frame(height: 14)
+        .frame(height: 10)
         .animation(
             reduceMotion
                 ? nil
@@ -208,7 +193,7 @@ struct EnergyBarView: View {
             )
             .overlay(alignment: .top) {
                 Rectangle()
-                    .fill(Color.white.opacity(0.3))
+                    .fill(.white.opacity(0.25))
                     .frame(height: 1)
             }
             .clipped()
@@ -220,6 +205,7 @@ struct EnergyBarView: View {
         GeometryReader { geometry in
             Path { path in
                 for index in 1..<4 {
+
                     let x =
                         geometry.size.width
                         * CGFloat(index) / 4
@@ -241,65 +227,27 @@ struct EnergyBarView: View {
                 lineWidth: 1
             )
         }
-        .allowsHitTesting(false)
-    }
-
-    // MARK: - Footer
-
-    private var footer: some View {
-        HStack(spacing: 4) {
-            Text(statusText)
-                .font(
-                    .system(
-                        size: 8,
-                        weight: .medium,
-                        design: .monospaced
-                    )
-                )
-                .tracking(1.5)
-                .foregroundStyle(statusColor)
-
-            Spacer(minLength: 4)
-
-            Text("\(progress * 100, specifier: "%.0f")%")
-                .font(
-                    .system(
-                        size: 9,
-                        design: .monospaced
-                    )
-                )
-                .monospacedDigit()
-                .foregroundStyle(
-                    isLowEnergy
-                        ? Color.envoyWarning
-                        : gold
-                )
-        }
     }
 }
 
-// MARK: - Preview
+// MARK: - Previews
 
-#Preview("Energy States") {
-    VStack(spacing: 12) {
+#Preview("Compact Energy") {
+    VStack(spacing: 8) {
         EnergyBarView(energy: 100, maxEnergy: 100)
-
         EnergyBarView(energy: 80, maxEnergy: 100)
-
         EnergyBarView(energy: 50, maxEnergy: 100)
-
         EnergyBarView(energy: 15, maxEnergy: 100)
-
         EnergyBarView(energy: 0, maxEnergy: 100)
     }
-    .frame(width: 260)
+    .frame(width: 240)
     .padding(24)
     .background(Color.envoyVoid)
     .preferredColorScheme(.dark)
 }
 
-#Preview("Combat HUD") {
-    VStack(spacing: 6) {
+#Preview("Compact Combat HUD") {
+    VStack(spacing: 5) {
         HealthBarView(
             health: 75,
             maxHealth: 100

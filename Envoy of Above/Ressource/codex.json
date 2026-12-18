@@ -1,745 +1,835 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "deity.city",
-      "category": "deity",
-      "ref": "city",
-      "name": "城隍 · Stadtgott",
-      "englishName": "城隍 · City God",
-      "body": "Auf dem Bon fehlt ein Name. Wer saß am Fenster?\n\nWill das Viertel vor Yarmas Schulden schützen.",
-      "englishBody": "He protects the quarter from Yarma’s debts.",
-      "origin": "fiction"
-    },
-    {
-      "id": "deity.white",
-      "category": "deity",
-      "ref": "white",
-      "name": "白無常 · Weißer Seelenbegleiter",
-      "englishName": "白無常 · White Escort",
-      "body": "Ich zähle Schritte. Heute höre ich einen mehr als gestern.\n\nSucht die Schritte, die Schwarz nachts verschweigt.",
-      "englishBody": "One pair of footsteps is missing from his count.",
-      "origin": "fiction"
-    },
-    {
-      "id": "deity.yarma",
-      "category": "deity",
-      "ref": "yarma",
-      "name": "Yarma",
-      "englishName": "Yarma",
-      "body": "Ich schrieb das erste leere Siegel. Es sollte deinen Eltern Zeit kaufen.\n\nStahl dem fünften Gericht ein leeres Blatt, um Namen vor dem Urteil zu retten.",
-      "englishBody": "He once stole a blank page so a soul could appeal its sentence.",
-      "origin": "fiction"
-    },
-    {
-      "id": "deity.black",
-      "category": "deity",
-      "ref": "black",
-      "name": "黑無常 · Schwarzer Seelenbegleiter",
-      "englishName": "黑無常 · Black Escort",
-      "body": "Meine Kette hält die Tür offen. Geh.\n\nHält die Fähre für Weiß offen.",
-      "englishBody": "He holds the ferry for his companion.",
-      "origin": "fiction"
-    },
-    {
-      "id": "deity.yan",
-      "category": "deity",
-      "ref": "yan",
-      "name": "閻羅王 · Yanluo Wang",
-      "englishName": "閻羅王 · Yanluo Wang",
-      "body": "Auch Yarma schuldet uns eine Aussage.\n\nMuss Yarmas gefälschte Vorladungen prüfen.",
-      "englishBody": "He must rule on Yarma’s forged summons.",
-      "origin": "fiction"
-    },
-    {
-      "id": "deity.zhong",
-      "category": "deity",
-      "ref": "zhong",
-      "name": "鍾馗 · Zhong Kui",
-      "englishName": "鍾馗 · Zhong Kui",
-      "body": "Diese Maske weint von innen.\n\nJagt den Dieb der Masken und verdächtigt den Affenkönig.",
-      "englishBody": "A tear inside a mask makes him doubt the hunt.",
-      "origin": "fiction"
-    },
-    {
-      "id": "deity.dragon",
-      "category": "deity",
-      "ref": "dragon",
-      "name": "龍王 · Drachenkönig",
-      "englishName": "龍王 · Dragon King",
-      "body": "Nezha kennt den Preis eines trockenen Flusses.\n\nVerlangt von Nezha Wasser für die trockenen Kanäle.",
-      "englishBody": "He demands water for the empty canals.",
-      "origin": "fiction"
-    },
-    {
-      "id": "deity.guan",
-      "category": "deity",
-      "ref": "guan",
-      "name": "關羽 · Guan Yu",
-      "englishName": "關羽 · Guan Yu",
-      "body": "Wer für andere schwört, bindet nur sich selbst.\n\nPrüft, ob der Kaiser selbst seinen Eid hält.",
-      "englishBody": "Even the emperor must keep his word.",
-      "origin": "fiction"
-    },
-    {
-      "id": "deity.nezha",
-      "category": "deity",
-      "ref": "nezha",
-      "name": "哪吒 · Nezha",
-      "englishName": "哪吒 · Nezha",
-      "body": "Ein neuer Leib braucht keinen alten Herrn.\n\nWill den Strom ohne Erlaubnis des Drachenkönigs umlenken.",
-      "englishBody": "He wants to turn the river without permission.",
-      "origin": "fiction"
-    },
-    {
-      "id": "deity.jade",
-      "category": "deity",
-      "ref": "jade",
-      "name": "玉皇大帝 · Jade-Kaiser",
-      "englishName": "玉皇大帝 · Jade Emperor",
-      "body": "Ein freier Name kann tausend Urteile kippen.\n\nFürchtet Guan Yus Aussage über den Handel mit Namen.",
-      "englishBody": "He fears testimony about the trade in names.",
-      "origin": "fiction"
-    },
-    {
-      "id": "deity.monkey",
-      "category": "deity",
-      "ref": "monkey",
-      "name": "孫悟空 · Sun Wukong",
-      "englishName": "孫悟空 · Sun Wukong",
-      "body": "Ein Register ohne Rücken lässt sich leicht wenden.\n\nLegte Zhong Kui eine falsche Spur, um die Weber zu schützen.",
-      "englishBody": "He laid a false trail to protect the weavers.",
-      "origin": "fiction"
-    },
-    {
-      "id": "deity.mazu",
-      "category": "deity",
-      "ref": "mazu",
-      "name": "媽祖 · Mazu",
-      "englishName": "媽祖 · Mazu",
-      "body": "Lass die Laterne brennen, bis auch der letzte Gast an Land ist.\n\nHandelte mit dem Drachenkönig eine letzte Überfahrt aus.",
-      "englishBody": "She bargained for one last crossing.",
-      "origin": "fiction"
-    },
-    {
-      "id": "realm.human",
-      "category": "realm",
-      "ref": "human",
-      "name": "人間 · Menschenwelt",
-      "englishName": "人間 · Mortal World",
-      "body": "Arkaden des Regenmarkts · Salz\n\nEin Kreidestrich markiert die Größe eines Kindes. Darunter steht dein Name.",
-      "englishBody": "Chalk marks beside the well still measure your childhood.",
-      "origin": "fiction"
-    },
-    {
-      "id": "realm.dead",
-      "category": "realm",
-      "ref": "dead",
-      "name": "冥界 · Totenreich",
-      "englishName": "冥界 · Realm of the Dead",
-      "body": "Papierstege · Docht\n\nDie Fähre ist aus nicht zugestellten Briefen gefaltet.",
-      "englishBody": "The ferries are folded from letters that never arrived.",
-      "origin": "fiction"
-    },
-    {
-      "id": "realm.hell",
-      "category": "realm",
-      "ref": "hell",
-      "name": "地獄 · Unterwelt",
-      "englishName": "地獄 · Underworld",
-      "body": "Zinnobergerichte · Asche\n\nHinter jeder Ablehnung liegt eine zweite, unbeschriebene Seite.",
-      "englishBody": "Behind every refusal lies a second blank sheet.",
-      "origin": "fiction"
-    },
-    {
-      "id": "realm.demon",
-      "category": "realm",
-      "ref": "demon",
-      "name": "魔界 · Dämonenreich",
-      "englishName": "魔界 · Demon Realm",
-      "body": "Umgekehrte Pagoden · Seide\n\nDie Masken tragen innen die Gesichter ihrer Retter.",
-      "englishBody": "Masks bear the faces of their rescuers on the inside.",
-      "origin": "fiction"
-    },
-    {
-      "id": "realm.sky",
-      "category": "realm",
-      "ref": "sky",
-      "name": "天界 · Himmelsreich",
-      "englishName": "天界 · Celestial Realm",
-      "body": "Bronzeterrassen · Bronze\n\nDer Klöppel ist aus dreizehn Hausschlüsseln gegossen.",
-      "englishBody": "Thirteen house keys were melted to cast the clapper.",
-      "origin": "fiction"
-    },
-    {
-      "id": "realm.divine",
-      "category": "realm",
-      "ref": "divine",
-      "name": "神界 · Reich der Gottheiten",
-      "englishName": "神界 · Divine Realm",
-      "body": "Gezeitenpalast · Perle\n\nIm ersten Laut erkennst du das Klappern von Geschirr.",
-      "englishBody": "Beneath the tide, you hear the clatter of a plate.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.market",
-      "category": "spirit",
-      "ref": "market",
-      "name": "鬼 · Salzhund",
-      "englishName": "鬼 · Salt Hound",
-      "body": "Eine Stimme im Register bewacht den Herd. Im Ruß sind zwei Fingerabdrücke. Einer zeigt zur Tür.",
-      "englishBody": "A voice in the register keeps watch over the hearth.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.ferry",
-      "category": "spirit",
-      "ref": "ferry",
-      "name": "妖 · Dochtfischer",
-      "englishName": "妖 · Wick Fisher",
-      "body": "Eine Stimme im Register sucht seinen Bruder. Jemand hat die Rückseite mit einem anderen Namen unterschrieben.",
-      "englishBody": "A voice in the register seeks a lost brother.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.mirror",
-      "category": "spirit",
-      "ref": "mirror",
-      "name": "魔 · Spiegelzeuge",
-      "englishName": "魔 · Mirror Witness",
-      "body": "Eine Stimme im Register fürchtet die Wahrheit. Eine Kinderstimme wiederholt die letzte Zeile rückwärts.",
-      "englishBody": "A voice in the register fears the truth.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.ice",
-      "category": "spirit",
-      "ref": "ice",
-      "name": "神 · Reifkrabbe",
-      "englishName": "神 · Rime Crab",
-      "body": "Eine Stimme im Register schützt das Eis. Über dem Tor fehlt das Zeichen für Schuld.",
-      "englishBody": "A voice in the register guards the ice.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.bell",
-      "category": "spirit",
-      "ref": "bell",
-      "name": "仙 · Stundenvogel",
-      "englishName": "仙 · Hour Bird",
-      "body": "Eine Stimme im Register stiehlt eine Stunde. Zwei Schatten teilen sich eine einzige Lampe.",
-      "englishBody": "A voice in the register steals an hour.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.scale",
-      "category": "spirit",
-      "ref": "scale",
-      "name": "靈 · Bleizunge",
-      "englishName": "靈 · Lead Tongue",
-      "body": "Eine Stimme im Register fordert Gehör. Ein roter Faden verbindet den Altar mit der Wache.",
-      "englishBody": "A voice in the register asks for a hearing.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.ink",
-      "category": "spirit",
-      "ref": "ink",
-      "name": "龍 · Rotstift",
-      "englishName": "龍 · Red Pen",
-      "body": "Eine Stimme im Register tilgt den eigenen Namen. Die Abschrift trägt Yarmas Handschrift.",
-      "englishBody": "A voice in the register erases its own name.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.kiln",
-      "category": "spirit",
-      "ref": "kiln",
-      "name": "鬼 · Glutwal",
-      "englishName": "鬼 · Ember Whale",
-      "body": "Eine Stimme im Register wärmt das Schiff. Im Rauch ist ein Gitter aus winzigen Buchstaben.",
-      "englishBody": "A voice in the register warms the ship.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.peak",
-      "category": "spirit",
-      "ref": "peak",
-      "name": "妖 · Gipfelkind",
-      "englishName": "妖 · Summit Child",
-      "body": "Eine Stimme im Register will hinabsteigen. Zwischen den Steinen liegt ein abgetretener Kinderschuh.",
-      "englishBody": "A voice in the register wants to descend.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.toll",
-      "category": "spirit",
-      "ref": "toll",
-      "name": "魔 · Wechselbalg",
-      "englishName": "魔 · Changeling",
-      "body": "Eine Stimme im Register kauft Erinnerungen. Die Münze trägt das Gesicht eines lebenden Gastes.",
-      "englishBody": "A voice in the register buys memories.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.twins",
-      "category": "spirit",
-      "ref": "twins",
-      "name": "神 · Doppelgast",
-      "englishName": "神 · Double Guest",
-      "body": "Eine Stimme im Register sucht ein Gesicht. Zwei Hände haben dieselbe Zeile geschrieben.",
-      "englishBody": "A voice in the register seeks a face.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.wheel",
-      "category": "spirit",
-      "ref": "wheel",
-      "name": "仙 · Radbinder",
-      "englishName": "仙 · Wheel Binder",
-      "body": "Eine Stimme im Register verweigert den Neubeginn. Ein Zahn des Rads ist mit Papier verkeilt.",
-      "englishBody": "A voice in the register refuses another beginning.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.mask",
-      "category": "spirit",
-      "ref": "mask",
-      "name": "靈 · Seidenwolf",
-      "englishName": "靈 · Silk Wolf",
-      "body": "Eine Stimme im Register schützt die Weber. Die Nähte der Maske bilden den Plan eurer Küche.",
-      "englishBody": "A voice in the register shelters the weavers.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.office",
-      "category": "spirit",
-      "ref": "office",
-      "name": "龍 · Donnerschreiber",
-      "englishName": "龍 · Thunder Scribe",
-      "body": "Eine Stimme im Register wahrt das Gesetz. Der letzte Stempel ist noch feucht.",
-      "englishBody": "A voice in the register upholds the law.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.tide",
-      "category": "spirit",
-      "ref": "tide",
-      "name": "鬼 · Perlentaucher",
-      "englishName": "鬼 · Pearl Diver",
-      "body": "Eine Stimme im Register sucht die Küste. Ein Docht treibt gegen die Strömung.",
-      "englishBody": "A voice in the register seeks the coast.",
-      "origin": "fiction"
-    },
-    {
-      "id": "spirit.hearth",
-      "category": "spirit",
-      "ref": "hearth",
-      "name": "妖 · Namenloser",
-      "englishName": "妖 · Nameless Guest",
-      "body": "Eine Stimme im Register will nicht vergessen werden. Im leeren Teller liegt der Schlüssel zur Aschentür.",
-      "englishBody": "A voice in the register refuses to forget.",
-      "origin": "fiction"
-    },
-    {
-      "id": "court.mirror",
-      "category": "court",
-      "ref": "mirror",
-      "name": "秦廣王 · Spiegelhalle",
-      "englishName": "秦廣王 · Mirror Hall",
-      "body": "Spiegelschnitt\n\nGleiche Zeichen werfen Schaden zurück. Eine Kinderstimme wiederholt die letzte Zeile rückwärts.",
-      "englishBody": "Repeated seals reflect pain.",
-      "origin": "fiction"
-    },
-    {
-      "id": "court.ice",
-      "category": "court",
-      "ref": "ice",
-      "name": "楚江王 · Eisbrücke",
-      "englishName": "楚江王 · Ice Bridge",
-      "body": "Eisbruch\n\nJede dritte Runde friert der Geist ein. Über dem Tor fehlt das Zeichen für Schuld.",
-      "englishBody": "Every third blow freezes spirit energy.",
-      "origin": "fiction"
-    },
-    {
-      "id": "court.bell",
-      "category": "court",
-      "ref": "bell",
-      "name": "宋帝王 · Glockenturm",
-      "englishName": "宋帝王 · Bell Tower",
-      "body": "Nachhall\n\nJeder dritte Glockenschlag trifft doppelt. Zwei Schatten teilen sich eine einzige Lampe.",
-      "englishBody": "The third bell strikes twice.",
-      "origin": "fiction"
-    },
-    {
-      "id": "court.scale",
-      "category": "court",
-      "ref": "scale",
-      "name": "五官王 · Waagehof",
-      "englishName": "五官王 · Scales",
-      "body": "Waage\n\nExtreme Polarität belastet die Waage. Ein roter Faden verbindet den Altar mit der Wache.",
-      "englishBody": "Extremes weigh heavily here.",
-      "origin": "fiction"
-    },
-    {
-      "id": "court.ink",
-      "category": "court",
-      "ref": "ink",
-      "name": "閻羅王 · Aktenlabyrinth",
-      "englishName": "閻羅王 · Archive",
-      "body": "Tintenstrich\n\nDer Panzer kehrt alle drei Runden zurück. Die Abschrift trägt Yarmas Handschrift.",
-      "englishBody": "Ink restores armour every third strike.",
-      "origin": "fiction"
-    },
-    {
-      "id": "court.kiln",
-      "category": "court",
-      "ref": "kiln",
-      "name": "卞城王 · Ofenschiff",
-      "englishName": "卞城王 · Furnace Ship",
-      "body": "Ofenatem\n\nGlut verzehrt den Schutz. Im Rauch ist ein Gitter aus winzigen Buchstaben.",
-      "englishBody": "The furnace burns through wards.",
-      "origin": "fiction"
-    },
-    {
-      "id": "court.peak",
-      "category": "court",
-      "ref": "peak",
-      "name": "泰山王 · Bergtreppe",
-      "englishName": "泰山王 · Mountain Steps",
-      "body": "Gipfelsturz\n\nJeder Schritt kostet mehr Kraft. Zwischen den Steinen liegt ein abgetretener Kinderschuh.",
-      "englishBody": "Each step raises the cost of seals.",
-      "origin": "fiction"
-    },
-    {
-      "id": "court.toll",
-      "category": "court",
-      "ref": "toll",
-      "name": "都市王 · Münzgasse",
-      "englishName": "都市王 · Copper Alley",
-      "body": "Blutzoll\n\nDer Zoll nimmt Nachhall oder Leben. Die Münze trägt das Gesicht eines lebenden Gastes.",
-      "englishBody": "The toll takes echoes or life.",
-      "origin": "fiction"
-    },
-    {
-      "id": "court.twins",
-      "category": "court",
-      "ref": "twins",
-      "name": "平等王 · Zwillingshof",
-      "englishName": "平等王 · Twins",
-      "body": "Doppelbild\n\nGleichgewicht lähmt das Spiegelbild. Zwei Hände haben dieselbe Zeile geschrieben.",
-      "englishBody": "Balance weakens the double.",
-      "origin": "fiction"
-    },
-    {
-      "id": "court.wheel",
-      "category": "court",
-      "ref": "wheel",
-      "name": "轉輪王 · Radkammer",
-      "englishName": "轉輪王 · Wheel Chamber",
-      "body": "Rad der Namen\n\nDas Rad kehrt die Polarität um. Ein Zahn des Rads ist mit Papier verkeilt.",
-      "englishBody": "The wheel turns Yin to Yang.",
-      "origin": "fiction"
-    },
-    {
-      "id": "seal.wood",
-      "category": "seal",
-      "ref": "wood",
-      "name": "枝 · Rückkehrast",
-      "englishName": "枝 · Returning Branch",
-      "body": "Heilt beim Treffer. 木 Holz · 城隍 · Stadtgott",
-      "englishBody": "The last green branch restores life.",
-      "origin": "fiction"
-    },
-    {
-      "id": "seal.fire",
-      "category": "seal",
-      "ref": "fire",
-      "name": "燼 · Glutbrief",
-      "englishName": "燼 · Ember Letter",
-      "body": "Durchbricht den Panzer. 火 Feuer · 哪吒 · Nezha",
-      "englishBody": "A burning letter cracks armour.",
-      "origin": "fiction"
-    },
-    {
-      "id": "seal.earth",
-      "category": "seal",
-      "ref": "earth",
-      "name": "壁 · Lehmwall",
-      "englishName": "壁 · Clay Rampart",
-      "body": "Errichtet eine Barriere. 土 Erde · Yarma",
-      "englishBody": "A clay wall shelters you briefly.",
-      "origin": "fiction"
-    },
-    {
-      "id": "seal.metal",
-      "category": "seal",
-      "ref": "metal",
-      "name": "鏡 · Echoerz",
-      "englishName": "鏡 · Echo Ore",
-      "body": "Bindet den nächsten Angriff. 金 Metall · 關羽 · Guan Yu",
-      "englishBody": "The mirror stops moving foes.",
-      "origin": "fiction"
-    },
-    {
-      "id": "seal.water",
-      "category": "seal",
-      "ref": "water",
-      "name": "潮 · Heimflut",
-      "englishName": "潮 · Homeward Tide",
-      "body": "Ruft einen Flutgeist. 水 Wasser · 媽祖 · Mazu",
-      "englishBody": "The tide returns part of the damage as life.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.market",
-      "category": "artifact",
-      "ref": "market",
-      "name": "Salzglocke",
-      "englishName": "Salt Bell",
-      "body": "Schlug beim Brand ohne Hand. Im Ruß sind zwei Fingerabdrücke. Einer zeigt zur Tür.",
-      "englishBody": "Rang unaided during the fire.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.ferry",
-      "category": "artifact",
-      "ref": "ferry",
-      "name": "Dochtperle",
-      "englishName": "Wick Bead",
-      "body": "Leuchtet nur unter Wasser. Jemand hat die Rückseite mit einem anderen Namen unterschrieben.",
-      "englishBody": "Only shines underwater.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.mirror",
-      "category": "artifact",
-      "ref": "mirror",
-      "name": "Scherbenspiegel",
-      "englishName": "Shard Mirror",
-      "body": "Zeigt den fehlenden Stuhl. Eine Kinderstimme wiederholt die letzte Zeile rückwärts.",
-      "englishBody": "Reveals a missing chair.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.ice",
-      "category": "artifact",
-      "ref": "ice",
-      "name": "Eisschwert",
-      "englishName": "Ice Sword",
-      "body": "Aus dem Atem eines Zeugen. Über dem Tor fehlt das Zeichen für Schuld.",
-      "englishBody": "Forged from a witness’s breath.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.bell",
-      "category": "artifact",
-      "ref": "bell",
-      "name": "Klangstab",
-      "englishName": "Chime Staff",
-      "body": "Zählt verlorene Stunden. Zwei Schatten teilen sich eine einzige Lampe.",
-      "englishBody": "Counts the hours that vanished.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.scale",
-      "category": "artifact",
-      "ref": "scale",
-      "name": "Bleisiegel",
-      "englishName": "Lead Seal",
-      "body": "Wog einst einen Eid. Ein roter Faden verbindet den Altar mit der Wache.",
-      "englishBody": "Once weighed an oath.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.ink",
-      "category": "artifact",
-      "ref": "ink",
-      "name": "Federklinge",
-      "englishName": "Quill Blade",
-      "body": "Yarmas verworfener Entwurf. Die Abschrift trägt Yarmas Handschrift.",
-      "englishBody": "A draft discarded by Yarma.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.kiln",
-      "category": "artifact",
-      "ref": "kiln",
-      "name": "Kohleamulett",
-      "englishName": "Coal Amulet",
-      "body": "Bewahrt die letzte Kohle. Im Rauch ist ein Gitter aus winzigen Buchstaben.",
-      "englishBody": "Keeps the last ember alive.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.peak",
-      "category": "artifact",
-      "ref": "peak",
-      "name": "Steinstab",
-      "englishName": "Stone Staff",
-      "body": "Trägt tausend kleine Kerben. Zwischen den Steinen liegt ein abgetretener Kinderschuh.",
-      "englishBody": "Bears a thousand notches.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.toll",
-      "category": "artifact",
-      "ref": "toll",
-      "name": "Kupferauge",
-      "englishName": "Copper Eye",
-      "body": "Sah den ersten Handel. Die Münze trägt das Gesicht eines lebenden Gastes.",
-      "englishBody": "Witnessed the first bargain.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.twins",
-      "category": "artifact",
-      "ref": "twins",
-      "name": "Doppelring",
-      "englishName": "Double Ring",
-      "body": "Geteilt und wieder verlötet. Zwei Hände haben dieselbe Zeile geschrieben.",
-      "englishBody": "Split and soldered back together.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.wheel",
-      "category": "artifact",
-      "ref": "wheel",
-      "name": "Radnadel",
-      "englishName": "Wheel Pin",
-      "body": "Hielt das Rad eine Nacht an. Ein Zahn des Rads ist mit Papier verkeilt.",
-      "englishBody": "Stopped the wheel for one night.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.mask",
-      "category": "artifact",
-      "ref": "mask",
-      "name": "Maskenband",
-      "englishName": "Mask Ribbon",
-      "body": "Verbirgt die Stimme eines Kindes. Die Nähte der Maske bilden den Plan eurer Küche.",
-      "englishBody": "Hides a child’s voice.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.office",
-      "category": "artifact",
-      "ref": "office",
-      "name": "Wolkenlanze",
-      "englishName": "Cloud Lance",
-      "body": "Ritzte das erste Gesetz. Der letzte Stempel ist noch feucht.",
-      "englishBody": "Carved the first law.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.tide",
-      "category": "artifact",
-      "ref": "tide",
-      "name": "Flutperle",
-      "englishName": "Tide Pearl",
-      "body": "Enthält einen Tropfen Regen vom Markt. Ein Docht treibt gegen die Strömung.",
-      "englishBody": "Holds a drop of market rain.",
-      "origin": "fiction"
-    },
-    {
-      "id": "artifact.hearth",
-      "category": "artifact",
-      "ref": "hearth",
-      "name": "Herdschlüssel",
-      "englishName": "Hearth Key",
-      "body": "Passt zur Aschentür. Im leeren Teller liegt der Schlüssel zur Aschentür.",
-      "englishBody": "Fits the door of ash.",
-      "origin": "fiction"
-    },
-    {
-      "id": "judges",
-      "category": "legend",
-      "ref": "hell",
-      "name": "十殿閻羅 · Zehn Siegel",
-      "englishName": "十殿閻羅 · Ten Seals",
-      "body": "Zehn Könige hören die Toten an. Manche Erzählungen erkennen in ihnen gerechte Beamte, andere sehen in ihren Gestalten das Wirken von Bodhisattvas.",
-      "englishBody": "Ten kings hear the dead. Some accounts describe just officials, others see the work of bodhisattvas.",
-      "origin": "tradition"
-    },
-    {
-      "id": "variant",
-      "category": "legend",
-      "ref": "wheel",
-      "name": "十殿 · Die vertauschten Throne",
-      "englishName": "十殿 · The Exchanged Thrones",
-      "body": "Wer von den Gerichten erzählt, zählt die Könige nicht immer gleich. Bald sitzt 平等王 vor 都市王, bald nimmt er den Platz dahinter ein.",
-      "englishBody": "The kings are counted in different orders. In some traditions 平等王 precedes 都市王, in others he follows him.",
-      "origin": "tradition"
-    },
-    {
-      "id": "sea",
-      "category": "legend",
-      "ref": "mazu",
-      "name": "媽祖 · Heimkehr",
-      "englishName": "媽祖 · Homecoming",
-      "body": "Wenn die Boote auslaufen, vertrauen viele Küstenfamilien auf Mazu. In Erzählungen und gemeinsamen Festen lebt die Verehrung der Meeresgöttin fort.",
-      "englishBody": "Many coastal families look to Mazu when boats set out. Stories and communal festivals keep devotion to the sea goddess alive.",
-      "origin": "religion"
-    },
-    {
-      "id": "lotus",
-      "category": "legend",
-      "ref": "nezha",
-      "name": "蓮 · Der zweite Leib",
-      "englishName": "蓮 · A Second Body",
-      "body": "In der Erzählung 封神演義 erhält Nezha einen neuen Leib aus Lotus. Wo sein Leben endete, öffnet sich eine Blüte.",
-      "englishBody": "In Fengshen Yanyi, Nezha is given a new body made of lotus. A flower opens where his life ended.",
-      "origin": "literature"
-    },
-    {
-      "id": "fiction",
-      "category": "legend",
-      "ref": "market",
-      "name": "灰 · Die leere Zeile",
-      "englishName": "灰 · The Empty Line",
-      "body": "Yarma bewacht die Aschentür. Yanluo Wang richtet im fünften Gericht. Zwischen beiden liegt ein Blatt, auf dem noch niemand unterschrieben hat.",
-      "englishBody": "Yarma guards the Ash Door. Yanluo Wang presides over the fifth court. Between them lies a page no one has signed.",
-      "origin": "fiction"
-    },
-    {
-      "id": "hunter",
-      "category": "legend",
-      "ref": "zhong",
-      "name": "鍾馗 · Der Bezwinger",
-      "englishName": "鍾馗 · The Queller",
-      "body": "In der Überlieferung bezwingt Zhong Kui Dämonen. Sein Bild erinnert an den Wunsch, Unheil von der Schwelle fernzuhalten.",
-      "englishBody": "Zhong Kui subdues demons in traditional tales. His image recalls the wish to keep harm from the threshold.",
-      "origin": "tradition"
-    },
-    {
-      "id": "yin",
-      "category": "legend",
-      "ref": "market",
-      "name": "陰陽 · Zwei Atemzüge",
-      "englishName": "陰陽 · Two Breaths",
-      "body": "Yin und Yang ergänzen sich. Die Schatten am Tor machen das Licht der Laterne sichtbar. Keine Seite bezeichnet Schuld.",
-      "englishBody": "Yin and Yang complement one another. Shadows reveal the lantern’s light. Neither side means guilt.",
-      "origin": "tradition"
-    },
-    {
-      "id": "wuxing",
-      "category": "legend",
-      "ref": "ferry",
-      "name": "五行 · Der Kreislauf",
-      "englishName": "五行 · The Cycle",
-      "body": "Holz nährt Feuer, Feuer hinterlässt Erde. Aus Erde kommt Metall, Metall begünstigt Wasser, Wasser nährt Holz.",
-      "englishBody": "Wood feeds fire, fire yields earth, earth bears metal, metal favours water and water nourishes wood.",
-      "origin": "tradition"
-    },
-    {
-      "id": "wheel",
-      "category": "legend",
-      "ref": "death",
-      "name": "輪迴 · Wiederkehr",
-      "englishName": "輪迴 · Return",
-      "body": "Buddhistische Traditionen kennen unterschiedliche Vorstellungen vom Kreislauf der Wiedergeburten. Die Rückkehr an Yarmas Tür gehört zur Geschichte des Boten.",
-      "englishBody": "Buddhist traditions understand the cycle of rebirth in different ways. Returning to Yarma’s door belongs to the Envoy’s story.",
-      "origin": "religion"
-    }
-  ]
+    "version": 1,
+    "items":
+        [
+            {
+                "id": "deity.city",
+                "category": "deity",
+                "ref": "city",
+                "name": "城隍 · Stadtgott",
+                "englishName": "城隍 · City God",
+                "body":
+                    "Auf dem Bon fehlt ein Name. Wer saß am Fenster?\n\nWill das Viertel vor Yarmas Schulden schützen.",
+                "englishBody": "He protects the quarter from Yarma’s debts.",
+                "origin": "fiction"
+            },
+            {
+                "id": "deity.white",
+                "category": "deity",
+                "ref": "white",
+                "name": "白無常 · Weißer Seelenbegleiter",
+                "englishName": "白無常 · White Escort",
+                "body":
+                    "Ich zähle Schritte. Heute höre ich einen mehr als gestern.\n\nSucht die Schritte, die Schwarz nachts verschweigt.",
+                "englishBody":
+                    "One pair of footsteps is missing from his count.",
+                "origin": "fiction"
+            },
+            {
+                "id": "deity.yarma",
+                "category": "deity",
+                "ref": "yarma",
+                "name": "Yarma",
+                "englishName": "Yarma",
+                "body":
+                    "Ich schrieb das erste leere Siegel. Es sollte deinen Eltern Zeit kaufen.\n\nStahl dem fünften Gericht ein leeres Blatt, um Namen vor dem Urteil zu retten.",
+                "englishBody":
+                    "He once stole a blank page so a soul could appeal its sentence.",
+                "origin": "fiction"
+            },
+            {
+                "id": "deity.black",
+                "category": "deity",
+                "ref": "black",
+                "name": "黑無常 · Schwarzer Seelenbegleiter",
+                "englishName": "黑無常 · Black Escort",
+                "body":
+                    "Meine Kette hält die Tür offen. Geh.\n\nHält die Fähre für Weiß offen.",
+                "englishBody": "He holds the ferry for his companion.",
+                "origin": "fiction"
+            },
+            {
+                "id": "deity.yan",
+                "category": "deity",
+                "ref": "yan",
+                "name": "閻羅王 · Yanluo Wang",
+                "englishName": "閻羅王 · Yanluo Wang",
+                "body":
+                    "Auch Yarma schuldet uns eine Aussage.\n\nMuss Yarmas gefälschte Vorladungen prüfen.",
+                "englishBody": "He must rule on Yarma’s forged summons.",
+                "origin": "fiction"
+            },
+            {
+                "id": "deity.zhong",
+                "category": "deity",
+                "ref": "zhong",
+                "name": "鍾馗 · Zhong Kui",
+                "englishName": "鍾馗 · Zhong Kui",
+                "body":
+                    "Diese Maske weint von innen.\n\nJagt den Dieb der Masken und verdächtigt den Affenkönig.",
+                "englishBody": "A tear inside a mask makes him doubt the hunt.",
+                "origin": "fiction"
+            },
+            {
+                "id": "deity.dragon",
+                "category": "deity",
+                "ref": "dragon",
+                "name": "龍王 · Drachenkönig",
+                "englishName": "龍王 · Dragon King",
+                "body":
+                    "Nezha kennt den Preis eines trockenen Flusses.\n\nVerlangt von Nezha Wasser für die trockenen Kanäle.",
+                "englishBody": "He demands water for the empty canals.",
+                "origin": "fiction"
+            },
+            {
+                "id": "deity.guan",
+                "category": "deity",
+                "ref": "guan",
+                "name": "關羽 · Guan Yu",
+                "englishName": "關羽 · Guan Yu",
+                "body":
+                    "Wer für andere schwört, bindet nur sich selbst.\n\nPrüft, ob der Kaiser selbst seinen Eid hält.",
+                "englishBody": "Even the emperor must keep his word.",
+                "origin": "fiction"
+            },
+            {
+                "id": "deity.nezha",
+                "category": "deity",
+                "ref": "nezha",
+                "name": "哪吒 · Nezha",
+                "englishName": "哪吒 · Nezha",
+                "body":
+                    "Ein neuer Leib braucht keinen alten Herrn.\n\nWill den Strom ohne Erlaubnis des Drachenkönigs umlenken.",
+                "englishBody": "He wants to turn the river without permission.",
+                "origin": "fiction"
+            },
+            {
+                "id": "deity.jade",
+                "category": "deity",
+                "ref": "jade",
+                "name": "玉皇大帝 · Jade-Kaiser",
+                "englishName": "玉皇大帝 · Jade Emperor",
+                "body":
+                    "Ein freier Name kann tausend Urteile kippen.\n\nFürchtet Guan Yus Aussage über den Handel mit Namen.",
+                "englishBody": "He fears testimony about the trade in names.",
+                "origin": "fiction"
+            },
+            {
+                "id": "deity.monkey",
+                "category": "deity",
+                "ref": "monkey",
+                "name": "孫悟空 · Sun Wukong",
+                "englishName": "孫悟空 · Sun Wukong",
+                "body":
+                    "Ein Register ohne Rücken lässt sich leicht wenden.\n\nLegte Zhong Kui eine falsche Spur, um die Weber zu schützen.",
+                "englishBody": "He laid a false trail to protect the weavers.",
+                "origin": "fiction"
+            },
+            {
+                "id": "deity.mazu",
+                "category": "deity",
+                "ref": "mazu",
+                "name": "媽祖 · Mazu",
+                "englishName": "媽祖 · Mazu",
+                "body":
+                    "Lass die Laterne brennen, bis auch der letzte Gast an Land ist.\n\nHandelte mit dem Drachenkönig eine letzte Überfahrt aus.",
+                "englishBody": "She bargained for one last crossing.",
+                "origin": "fiction"
+            },
+            {
+                "id": "realm.human",
+                "category": "realm",
+                "ref": "human",
+                "name": "人間 · Menschenwelt",
+                "englishName": "人間 · Mortal World",
+                "body":
+                    "Arkaden des Regenmarkts · Salz\n\nEin Kreidestrich markiert die Größe eines Kindes. Darunter steht dein Name.",
+                "englishBody":
+                    "Chalk marks beside the well still measure your childhood.",
+                "origin": "fiction"
+            },
+            {
+                "id": "realm.dead",
+                "category": "realm",
+                "ref": "dead",
+                "name": "冥界 · Totenreich",
+                "englishName": "冥界 · Realm of the Dead",
+                "body":
+                    "Papierstege · Docht\n\nDie Fähre ist aus nicht zugestellten Briefen gefaltet.",
+                "englishBody":
+                    "The ferries are folded from letters that never arrived.",
+                "origin": "fiction"
+            },
+            {
+                "id": "realm.hell",
+                "category": "realm",
+                "ref": "hell",
+                "name": "地獄 · Unterwelt",
+                "englishName": "地獄 · Underworld",
+                "body":
+                    "Zinnobergerichte · Asche\n\nHinter jeder Ablehnung liegt eine zweite, unbeschriebene Seite.",
+                "englishBody":
+                    "Behind every refusal lies a second blank sheet.",
+                "origin": "fiction"
+            },
+            {
+                "id": "realm.demon",
+                "category": "realm",
+                "ref": "demon",
+                "name": "魔界 · Dämonenreich",
+                "englishName": "魔界 · Demon Realm",
+                "body":
+                    "Umgekehrte Pagoden · Seide\n\nDie Masken tragen innen die Gesichter ihrer Retter.",
+                "englishBody":
+                    "Masks bear the faces of their rescuers on the inside.",
+                "origin": "fiction"
+            },
+            {
+                "id": "realm.sky",
+                "category": "realm",
+                "ref": "sky",
+                "name": "天界 · Himmelsreich",
+                "englishName": "天界 · Celestial Realm",
+                "body":
+                    "Bronzeterrassen · Bronze\n\nDer Klöppel ist aus dreizehn Hausschlüsseln gegossen.",
+                "englishBody":
+                    "Thirteen house keys were melted to cast the clapper.",
+                "origin": "fiction"
+            },
+            {
+                "id": "realm.divine",
+                "category": "realm",
+                "ref": "divine",
+                "name": "神界 · Reich der Gottheiten",
+                "englishName": "神界 · Divine Realm",
+                "body":
+                    "Gezeitenpalast · Perle\n\nIm ersten Laut erkennst du das Klappern von Geschirr.",
+                "englishBody":
+                    "Beneath the tide, you hear the clatter of a plate.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.market",
+                "category": "spirit",
+                "ref": "market",
+                "name": "鬼 · Salzhund",
+                "englishName": "鬼 · Salt Hound",
+                "body":
+                    "Eine Stimme im Register bewacht den Herd. Im Ruß sind zwei Fingerabdrücke. Einer zeigt zur Tür.",
+                "englishBody":
+                    "A voice in the register keeps watch over the hearth.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.ferry",
+                "category": "spirit",
+                "ref": "ferry",
+                "name": "妖 · Dochtfischer",
+                "englishName": "妖 · Wick Fisher",
+                "body":
+                    "Eine Stimme im Register sucht seinen Bruder. Jemand hat die Rückseite mit einem anderen Namen unterschrieben.",
+                "englishBody": "A voice in the register seeks a lost brother.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.mirror",
+                "category": "spirit",
+                "ref": "mirror",
+                "name": "魔 · Spiegelzeuge",
+                "englishName": "魔 · Mirror Witness",
+                "body":
+                    "Eine Stimme im Register fürchtet die Wahrheit. Eine Kinderstimme wiederholt die letzte Zeile rückwärts.",
+                "englishBody": "A voice in the register fears the truth.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.ice",
+                "category": "spirit",
+                "ref": "ice",
+                "name": "神 · Reifkrabbe",
+                "englishName": "神 · Rime Crab",
+                "body":
+                    "Eine Stimme im Register schützt das Eis. Über dem Tor fehlt das Zeichen für Schuld.",
+                "englishBody": "A voice in the register guards the ice.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.bell",
+                "category": "spirit",
+                "ref": "bell",
+                "name": "仙 · Stundenvogel",
+                "englishName": "仙 · Hour Bird",
+                "body":
+                    "Eine Stimme im Register stiehlt eine Stunde. Zwei Schatten teilen sich eine einzige Lampe.",
+                "englishBody": "A voice in the register steals an hour.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.scale",
+                "category": "spirit",
+                "ref": "scale",
+                "name": "靈 · Bleizunge",
+                "englishName": "靈 · Lead Tongue",
+                "body":
+                    "Eine Stimme im Register fordert Gehör. Ein roter Faden verbindet den Altar mit der Wache.",
+                "englishBody": "A voice in the register asks for a hearing.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.ink",
+                "category": "spirit",
+                "ref": "ink",
+                "name": "龍 · Rotstift",
+                "englishName": "龍 · Red Pen",
+                "body":
+                    "Eine Stimme im Register tilgt den eigenen Namen. Die Abschrift trägt Yarmas Handschrift.",
+                "englishBody": "A voice in the register erases its own name.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.kiln",
+                "category": "spirit",
+                "ref": "kiln",
+                "name": "鬼 · Glutwal",
+                "englishName": "鬼 · Ember Whale",
+                "body":
+                    "Eine Stimme im Register wärmt das Schiff. Im Rauch ist ein Gitter aus winzigen Buchstaben.",
+                "englishBody": "A voice in the register warms the ship.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.peak",
+                "category": "spirit",
+                "ref": "peak",
+                "name": "妖 · Gipfelkind",
+                "englishName": "妖 · Summit Child",
+                "body":
+                    "Eine Stimme im Register will hinabsteigen. Zwischen den Steinen liegt ein abgetretener Kinderschuh.",
+                "englishBody": "A voice in the register wants to descend.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.toll",
+                "category": "spirit",
+                "ref": "toll",
+                "name": "魔 · Wechselbalg",
+                "englishName": "魔 · Changeling",
+                "body":
+                    "Eine Stimme im Register kauft Erinnerungen. Die Münze trägt das Gesicht eines lebenden Gastes.",
+                "englishBody": "A voice in the register buys memories.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.twins",
+                "category": "spirit",
+                "ref": "twins",
+                "name": "神 · Doppelgast",
+                "englishName": "神 · Double Guest",
+                "body":
+                    "Eine Stimme im Register sucht ein Gesicht. Zwei Hände haben dieselbe Zeile geschrieben.",
+                "englishBody": "A voice in the register seeks a face.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.wheel",
+                "category": "spirit",
+                "ref": "wheel",
+                "name": "仙 · Radbinder",
+                "englishName": "仙 · Wheel Binder",
+                "body":
+                    "Eine Stimme im Register verweigert den Neubeginn. Ein Zahn des Rads ist mit Papier verkeilt.",
+                "englishBody":
+                    "A voice in the register refuses another beginning.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.mask",
+                "category": "spirit",
+                "ref": "mask",
+                "name": "靈 · Seidenwolf",
+                "englishName": "靈 · Silk Wolf",
+                "body":
+                    "Eine Stimme im Register schützt die Weber. Die Nähte der Maske bilden den Plan eurer Küche.",
+                "englishBody": "A voice in the register shelters the weavers.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.office",
+                "category": "spirit",
+                "ref": "office",
+                "name": "龍 · Donnerschreiber",
+                "englishName": "龍 · Thunder Scribe",
+                "body":
+                    "Eine Stimme im Register wahrt das Gesetz. Der letzte Stempel ist noch feucht.",
+                "englishBody": "A voice in the register upholds the law.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.tide",
+                "category": "spirit",
+                "ref": "tide",
+                "name": "鬼 · Perlentaucher",
+                "englishName": "鬼 · Pearl Diver",
+                "body":
+                    "Eine Stimme im Register sucht die Küste. Ein Docht treibt gegen die Strömung.",
+                "englishBody": "A voice in the register seeks the coast.",
+                "origin": "fiction"
+            },
+            {
+                "id": "spirit.hearth",
+                "category": "spirit",
+                "ref": "hearth",
+                "name": "妖 · Namenloser",
+                "englishName": "妖 · Nameless Guest",
+                "body":
+                    "Eine Stimme im Register will nicht vergessen werden. Im leeren Teller liegt der Schlüssel zur Aschentür.",
+                "englishBody": "A voice in the register refuses to forget.",
+                "origin": "fiction"
+            },
+            {
+                "id": "court.mirror",
+                "category": "court",
+                "ref": "mirror",
+                "name": "秦廣王 · Spiegelhalle",
+                "englishName": "秦廣王 · Mirror Hall",
+                "body":
+                    "Spiegelschnitt\n\nGleiche Zeichen werfen Schaden zurück. Eine Kinderstimme wiederholt die letzte Zeile rückwärts.",
+                "englishBody": "Repeated seals reflect pain.",
+                "origin": "fiction"
+            },
+            {
+                "id": "court.ice",
+                "category": "court",
+                "ref": "ice",
+                "name": "楚江王 · Eisbrücke",
+                "englishName": "楚江王 · Ice Bridge",
+                "body":
+                    "Eisbruch\n\nJede dritte Runde friert der Geist ein. Über dem Tor fehlt das Zeichen für Schuld.",
+                "englishBody": "Every third blow freezes spirit energy.",
+                "origin": "fiction"
+            },
+            {
+                "id": "court.bell",
+                "category": "court",
+                "ref": "bell",
+                "name": "宋帝王 · Glockenturm",
+                "englishName": "宋帝王 · Bell Tower",
+                "body":
+                    "Nachhall\n\nJeder dritte Glockenschlag trifft doppelt. Zwei Schatten teilen sich eine einzige Lampe.",
+                "englishBody": "The third bell strikes twice.",
+                "origin": "fiction"
+            },
+            {
+                "id": "court.scale",
+                "category": "court",
+                "ref": "scale",
+                "name": "五官王 · Waagehof",
+                "englishName": "五官王 · Scales",
+                "body":
+                    "Waage\n\nExtreme Polarität belastet die Waage. Ein roter Faden verbindet den Altar mit der Wache.",
+                "englishBody": "Extremes weigh heavily here.",
+                "origin": "fiction"
+            },
+            {
+                "id": "court.ink",
+                "category": "court",
+                "ref": "ink",
+                "name": "閻羅王 · Aktenlabyrinth",
+                "englishName": "閻羅王 · Archive",
+                "body":
+                    "Tintenstrich\n\nDer Panzer kehrt alle drei Runden zurück. Die Abschrift trägt Yarmas Handschrift.",
+                "englishBody": "Ink restores armour every third strike.",
+                "origin": "fiction"
+            },
+            {
+                "id": "court.kiln",
+                "category": "court",
+                "ref": "kiln",
+                "name": "卞城王 · Ofenschiff",
+                "englishName": "卞城王 · Furnace Ship",
+                "body":
+                    "Ofenatem\n\nGlut verzehrt den Schutz. Im Rauch ist ein Gitter aus winzigen Buchstaben.",
+                "englishBody": "The furnace burns through wards.",
+                "origin": "fiction"
+            },
+            {
+                "id": "court.peak",
+                "category": "court",
+                "ref": "peak",
+                "name": "泰山王 · Bergtreppe",
+                "englishName": "泰山王 · Mountain Steps",
+                "body":
+                    "Gipfelsturz\n\nJeder Schritt kostet mehr Kraft. Zwischen den Steinen liegt ein abgetretener Kinderschuh.",
+                "englishBody": "Each step raises the cost of seals.",
+                "origin": "fiction"
+            },
+            {
+                "id": "court.toll",
+                "category": "court",
+                "ref": "toll",
+                "name": "都市王 · Münzgasse",
+                "englishName": "都市王 · Copper Alley",
+                "body":
+                    "Blutzoll\n\nDer Zoll nimmt Nachhall oder Leben. Die Münze trägt das Gesicht eines lebenden Gastes.",
+                "englishBody": "The toll takes echoes or life.",
+                "origin": "fiction"
+            },
+            {
+                "id": "court.twins",
+                "category": "court",
+                "ref": "twins",
+                "name": "平等王 · Zwillingshof",
+                "englishName": "平等王 · Twins",
+                "body":
+                    "Doppelbild\n\nGleichgewicht lähmt das Spiegelbild. Zwei Hände haben dieselbe Zeile geschrieben.",
+                "englishBody": "Balance weakens the double.",
+                "origin": "fiction"
+            },
+            {
+                "id": "court.wheel",
+                "category": "court",
+                "ref": "wheel",
+                "name": "轉輪王 · Radkammer",
+                "englishName": "轉輪王 · Wheel Chamber",
+                "body":
+                    "Rad der Namen\n\nDas Rad kehrt die Polarität um. Ein Zahn des Rads ist mit Papier verkeilt.",
+                "englishBody": "The wheel turns Yin to Yang.",
+                "origin": "fiction"
+            },
+            {
+                "id": "seal.wood",
+                "category": "seal",
+                "ref": "wood",
+                "name": "枝 · Rückkehrast",
+                "englishName": "枝 · Returning Branch",
+                "body": "Heilt beim Treffer. 木 Holz · 城隍 · Stadtgott",
+                "englishBody": "The last green branch restores life.",
+                "origin": "fiction"
+            },
+            {
+                "id": "seal.fire",
+                "category": "seal",
+                "ref": "fire",
+                "name": "燼 · Glutbrief",
+                "englishName": "燼 · Ember Letter",
+                "body": "Durchbricht den Panzer. 火 Feuer · 哪吒 · Nezha",
+                "englishBody": "A burning letter cracks armour.",
+                "origin": "fiction"
+            },
+            {
+                "id": "seal.earth",
+                "category": "seal",
+                "ref": "earth",
+                "name": "壁 · Lehmwall",
+                "englishName": "壁 · Clay Rampart",
+                "body": "Errichtet eine Barriere. 土 Erde · Yarma",
+                "englishBody": "A clay wall shelters you briefly.",
+                "origin": "fiction"
+            },
+            {
+                "id": "seal.metal",
+                "category": "seal",
+                "ref": "metal",
+                "name": "鏡 · Echoerz",
+                "englishName": "鏡 · Echo Ore",
+                "body":
+                    "Bindet den nächsten Angriff. 金 Metall · 關羽 · Guan Yu",
+                "englishBody": "The mirror stops moving foes.",
+                "origin": "fiction"
+            },
+            {
+                "id": "seal.water",
+                "category": "seal",
+                "ref": "water",
+                "name": "潮 · Heimflut",
+                "englishName": "潮 · Homeward Tide",
+                "body": "Ruft einen Flutgeist. 水 Wasser · 媽祖 · Mazu",
+                "englishBody": "The tide returns part of the damage as life.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.market",
+                "category": "artifact",
+                "ref": "market",
+                "name": "Salzglocke",
+                "englishName": "Salt Bell",
+                "body":
+                    "Schlug beim Brand ohne Hand. Im Ruß sind zwei Fingerabdrücke. Einer zeigt zur Tür.",
+                "englishBody": "Rang unaided during the fire.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.ferry",
+                "category": "artifact",
+                "ref": "ferry",
+                "name": "Dochtperle",
+                "englishName": "Wick Bead",
+                "body":
+                    "Leuchtet nur unter Wasser. Jemand hat die Rückseite mit einem anderen Namen unterschrieben.",
+                "englishBody": "Only shines underwater.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.mirror",
+                "category": "artifact",
+                "ref": "mirror",
+                "name": "Scherbenspiegel",
+                "englishName": "Shard Mirror",
+                "body":
+                    "Zeigt den fehlenden Stuhl. Eine Kinderstimme wiederholt die letzte Zeile rückwärts.",
+                "englishBody": "Reveals a missing chair.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.ice",
+                "category": "artifact",
+                "ref": "ice",
+                "name": "Eisschwert",
+                "englishName": "Ice Sword",
+                "body":
+                    "Aus dem Atem eines Zeugen. Über dem Tor fehlt das Zeichen für Schuld.",
+                "englishBody": "Forged from a witness’s breath.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.bell",
+                "category": "artifact",
+                "ref": "bell",
+                "name": "Klangstab",
+                "englishName": "Chime Staff",
+                "body":
+                    "Zählt verlorene Stunden. Zwei Schatten teilen sich eine einzige Lampe.",
+                "englishBody": "Counts the hours that vanished.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.scale",
+                "category": "artifact",
+                "ref": "scale",
+                "name": "Bleisiegel",
+                "englishName": "Lead Seal",
+                "body":
+                    "Wog einst einen Eid. Ein roter Faden verbindet den Altar mit der Wache.",
+                "englishBody": "Once weighed an oath.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.ink",
+                "category": "artifact",
+                "ref": "ink",
+                "name": "Federklinge",
+                "englishName": "Quill Blade",
+                "body":
+                    "Yarmas verworfener Entwurf. Die Abschrift trägt Yarmas Handschrift.",
+                "englishBody": "A draft discarded by Yarma.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.kiln",
+                "category": "artifact",
+                "ref": "kiln",
+                "name": "Kohleamulett",
+                "englishName": "Coal Amulet",
+                "body":
+                    "Bewahrt die letzte Kohle. Im Rauch ist ein Gitter aus winzigen Buchstaben.",
+                "englishBody": "Keeps the last ember alive.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.peak",
+                "category": "artifact",
+                "ref": "peak",
+                "name": "Steinstab",
+                "englishName": "Stone Staff",
+                "body":
+                    "Trägt tausend kleine Kerben. Zwischen den Steinen liegt ein abgetretener Kinderschuh.",
+                "englishBody": "Bears a thousand notches.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.toll",
+                "category": "artifact",
+                "ref": "toll",
+                "name": "Kupferauge",
+                "englishName": "Copper Eye",
+                "body":
+                    "Sah den ersten Handel. Die Münze trägt das Gesicht eines lebenden Gastes.",
+                "englishBody": "Witnessed the first bargain.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.twins",
+                "category": "artifact",
+                "ref": "twins",
+                "name": "Doppelring",
+                "englishName": "Double Ring",
+                "body":
+                    "Geteilt und wieder verlötet. Zwei Hände haben dieselbe Zeile geschrieben.",
+                "englishBody": "Split and soldered back together.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.wheel",
+                "category": "artifact",
+                "ref": "wheel",
+                "name": "Radnadel",
+                "englishName": "Wheel Pin",
+                "body":
+                    "Hielt das Rad eine Nacht an. Ein Zahn des Rads ist mit Papier verkeilt.",
+                "englishBody": "Stopped the wheel for one night.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.mask",
+                "category": "artifact",
+                "ref": "mask",
+                "name": "Maskenband",
+                "englishName": "Mask Ribbon",
+                "body":
+                    "Verbirgt die Stimme eines Kindes. Die Nähte der Maske bilden den Plan eurer Küche.",
+                "englishBody": "Hides a child’s voice.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.office",
+                "category": "artifact",
+                "ref": "office",
+                "name": "Wolkenlanze",
+                "englishName": "Cloud Lance",
+                "body":
+                    "Ritzte das erste Gesetz. Der letzte Stempel ist noch feucht.",
+                "englishBody": "Carved the first law.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.tide",
+                "category": "artifact",
+                "ref": "tide",
+                "name": "Flutperle",
+                "englishName": "Tide Pearl",
+                "body":
+                    "Enthält einen Tropfen Regen vom Markt. Ein Docht treibt gegen die Strömung.",
+                "englishBody": "Holds a drop of market rain.",
+                "origin": "fiction"
+            },
+            {
+                "id": "artifact.hearth",
+                "category": "artifact",
+                "ref": "hearth",
+                "name": "Herdschlüssel",
+                "englishName": "Hearth Key",
+                "body":
+                    "Passt zur Aschentür. Im leeren Teller liegt der Schlüssel zur Aschentür.",
+                "englishBody": "Fits the door of ash.",
+                "origin": "fiction"
+            },
+            {
+                "id": "judges",
+                "category": "legend",
+                "ref": "hell",
+                "name": "十殿閻羅 · Zehn Siegel",
+                "englishName": "十殿閻羅 · Ten Seals",
+                "body":
+                    "Zehn Könige hören die Toten an. Manche Erzählungen erkennen in ihnen gerechte Beamte, andere sehen in ihren Gestalten das Wirken von Bodhisattvas.",
+                "englishBody":
+                    "Ten kings hear the dead. Some accounts describe just officials, others see the work of bodhisattvas.",
+                "origin": "tradition"
+            },
+            {
+                "id": "variant",
+                "category": "legend",
+                "ref": "wheel",
+                "name": "十殿 · Die vertauschten Throne",
+                "englishName": "十殿 · The Exchanged Thrones",
+                "body":
+                    "Wer von den Gerichten erzählt, zählt die Könige nicht immer gleich. Bald sitzt 平等王 vor 都市王, bald nimmt er den Platz dahinter ein.",
+                "englishBody":
+                    "The kings are counted in different orders. In some traditions 平等王 precedes 都市王, in others he follows him.",
+                "origin": "tradition"
+            },
+            {
+                "id": "sea",
+                "category": "legend",
+                "ref": "mazu",
+                "name": "媽祖 · Heimkehr",
+                "englishName": "媽祖 · Homecoming",
+                "body":
+                    "Wenn die Boote auslaufen, vertrauen viele Küstenfamilien auf Mazu. In Erzählungen und gemeinsamen Festen lebt die Verehrung der Meeresgöttin fort.",
+                "englishBody":
+                    "Many coastal families look to Mazu when boats set out. Stories and communal festivals keep devotion to the sea goddess alive.",
+                "origin": "religion"
+            },
+            {
+                "id": "lotus",
+                "category": "legend",
+                "ref": "nezha",
+                "name": "蓮 · Der zweite Leib",
+                "englishName": "蓮 · A Second Body",
+                "body":
+                    "In der Erzählung 封神演義 erhält Nezha einen neuen Leib aus Lotus. Wo sein Leben endete, öffnet sich eine Blüte.",
+                "englishBody":
+                    "In Fengshen Yanyi, Nezha is given a new body made of lotus. A flower opens where his life ended.",
+                "origin": "literature"
+            },
+            {
+                "id": "fiction",
+                "category": "legend",
+                "ref": "market",
+                "name": "灰 · Die leere Zeile",
+                "englishName": "灰 · The Empty Line",
+                "body":
+                    "Yarma bewacht die Aschentür. Yanluo Wang richtet im fünften Gericht. Zwischen beiden liegt ein Blatt, auf dem noch niemand unterschrieben hat.",
+                "englishBody":
+                    "Yarma guards the Ash Door. Yanluo Wang presides over the fifth court. Between them lies a page no one has signed.",
+                "origin": "fiction"
+            },
+            {
+                "id": "hunter",
+                "category": "legend",
+                "ref": "zhong",
+                "name": "鍾馗 · Der Bezwinger",
+                "englishName": "鍾馗 · The Queller",
+                "body":
+                    "In der Überlieferung bezwingt Zhong Kui Dämonen. Sein Bild erinnert an den Wunsch, Unheil von der Schwelle fernzuhalten.",
+                "englishBody":
+                    "Zhong Kui subdues demons in traditional tales. His image recalls the wish to keep harm from the threshold.",
+                "origin": "tradition"
+            },
+            {
+                "id": "yin",
+                "category": "legend",
+                "ref": "market",
+                "name": "陰陽 · Zwei Atemzüge",
+                "englishName": "陰陽 · Two Breaths",
+                "body":
+                    "Yin und Yang ergänzen sich. Die Schatten am Tor machen das Licht der Laterne sichtbar. Keine Seite bezeichnet Schuld.",
+                "englishBody":
+                    "Yin and Yang complement one another. Shadows reveal the lantern’s light. Neither side means guilt.",
+                "origin": "tradition"
+            },
+            {
+                "id": "wuxing",
+                "category": "legend",
+                "ref": "ferry",
+                "name": "五行 · Der Kreislauf",
+                "englishName": "五行 · The Cycle",
+                "body":
+                    "Holz nährt Feuer, Feuer hinterlässt Erde. Aus Erde kommt Metall, Metall begünstigt Wasser, Wasser nährt Holz.",
+                "englishBody":
+                    "Wood feeds fire, fire yields earth, earth bears metal, metal favours water and water nourishes wood.",
+                "origin": "tradition"
+            },
+            {
+                "id": "wheel",
+                "category": "legend",
+                "ref": "death",
+                "name": "輪迴 · Wiederkehr",
+                "englishName": "輪迴 · Return",
+                "body":
+                    "Buddhistische Traditionen kennen unterschiedliche Vorstellungen vom Kreislauf der Wiedergeburten. Die Rückkehr an Yarmas Tür gehört zur Geschichte des Boten.",
+                "englishBody":
+                    "Buddhist traditions understand the cycle of rebirth in different ways. Returning to Yarma’s door belongs to Xuan’s story.",
+                "origin": "religion"
+            }
+        ]
 }

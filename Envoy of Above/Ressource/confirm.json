@@ -1,0 +1,180 @@
+{
+    "version": 1,
+    "id": "confirm",
+    "name": "Confirm",
+    "size": 128,
+    "layers": [
+        {
+            "id": "0F9AEB7E-6828-52EA-9FE7-15D4152CDC1A",
+            "name": "Confirm",
+            "visible": true,
+            "opacity": 1,
+            "shapes": [
+                {
+                    "id": "3E80C2AB-220C-5B8F-A012-59FBA7655559",
+                    "tool": "circle",
+                    "points": [
+                        [
+                            4,
+                            4
+                        ],
+                        [
+                            60,
+                            60
+                        ]
+                    ],
+                    "paint": {
+                        "material": "gold",
+                        "fill": "#D5AE77",
+                        "end": "#795026",
+                        "stroke": "#170F1C",
+                        "width": 0.8,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                },
+                {
+                    "id": "E53ABD3F-4094-588A-A921-840D813AF82E",
+                    "tool": "circle",
+                    "points": [
+                        [
+                            9,
+                            9
+                        ],
+                        [
+                            55,
+                            55
+                        ]
+                    ],
+                    "paint": {
+                        "material": "iron",
+                        "fill": "#625448",
+                        "end": "#170F1C",
+                        "stroke": "#170F1C",
+                        "width": 0.8,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                },
+                {
+                    "id": "23BA1B28-CD5E-5D54-9AB2-41658AD36B54",
+                    "tool": "polygon",
+                    "points": [
+                        [
+                            15,
+                            31
+                        ],
+                        [
+                            21,
+                            25
+                        ],
+                        [
+                            29,
+                            35
+                        ],
+                        [
+                            45,
+                            17
+                        ],
+                        [
+                            51,
+                            23
+                        ],
+                        [
+                            29,
+                            47
+                        ]
+                    ],
+                    "paint": {
+                        "material": "gold",
+                        "fill": "#D5AE77",
+                        "end": "#795026",
+                        "stroke": "#170F1C",
+                        "width": 0.8,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                },
+                {
+                    "id": "7258515D-56FB-569F-B3F0-57650C24D153",
+                    "tool": "polygon",
+                    "points": [
+                        [
+                            15,
+                            31
+                        ],
+                        [
+                            19,
+                            27
+                        ],
+                        [
+                            29,
+                            39
+                        ],
+                        [
+                            49,
+                            20
+                        ],
+                        [
+                            51,
+                            23
+                        ],
+                        [
+                            29,
+                            47
+                        ]
+                    ],
+                    "paint": {
+                        "material": "solid",
+                        "fill": "#FCEDBC",
+                        "end": "#FCEDBC",
+                        "stroke": "#FCEDBC",
+                        "width": 0.2,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                }
+            ]
+        }
+    ]
+}

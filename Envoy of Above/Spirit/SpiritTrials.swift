@@ -1,3 +1,10 @@
+//
+//  SpiritTrials.swift
+//  Envoy of Above
+//
+//  Created by Tufan Cakir on 18.12.26.
+//
+
 import Foundation
 
 nonisolated struct SpiritTrials {
@@ -68,20 +75,25 @@ nonisolated struct SpiritTrials {
         guard designs.allSatisfy({ $0.valid }),
             Set(designs.map { $0.weapon }).count == designs.count,
             Set(places.map { $0.id }).isSubset(of: Set(designs.map { $0.id })),
-            places.count == 16, maps.count == places.count, quests.count == places.count, relics.count == places.count,
+            places.count == 16, maps.count == places.count,
+            quests.count == places.count, relics.count == places.count,
             foes.count == places.count, courts.count == 10,
-            Set(courts.map(\.id)) == Set(places.filter { $0.realm == "hell" }.map(\.id))
+            Set(courts.map(\.id))
+                == Set(places.filter { $0.realm == "hell" }.map(\.id))
         else { throw CocoaError(.fileReadCorruptFile) }
         let catalog = rules.world.codex
         let references: [SixRealms.Entry.Category: Set<String>] = [
-            .deity: Set(rules.world.patrons.map(\.id)), .spirit: Set(foes.map(\.id)),
-            .realm: Set(rules.world.realms.map(\.id)), .court: Set(courts.map(\.id)),
-            .seal: phases, .artifact: Set(relics.map(\.id))
+            .deity: Set(rules.world.patrons.map(\.id)),
+            .spirit: Set(foes.map(\.id)),
+            .realm: Set(rules.world.realms.map(\.id)),
+            .court: Set(courts.map(\.id)),
+            .seal: phases, .artifact: Set(relics.map(\.id)),
         ]
         for (category, keys) in references {
             let entries = catalog.filter { $0.category == category }
             guard Set(entries.map(\.ref)) == keys,
-                entries.allSatisfy({ $0.id == category.rawValue + "." + $0.ref })
+                entries.allSatisfy({ $0.id == category.rawValue + "." + $0.ref }
+                )
             else { throw CocoaError(.fileReadCorruptFile) }
         }
         stages = try places.map { place in
@@ -91,16 +103,35 @@ nonisolated struct SpiritTrials {
                 (0...3).contains(quest.chapter),
                 let relic = relics.first(where: { $0.id == place.id }),
                 let foe = foes.first(where: { $0.id == place.id }),
-                let realm = rules.world.realms.first(where: { $0.id == place.realm }),
-                let patron = rules.world.patrons.first(where: { $0.id == quest.patron }),
-                let person = records.people.first(where: { $0.id == patron.id }),
-                [foe.phase, foe.second, relic.phase].allSatisfy(phases.contains),
-                rules.ranks.indices.contains(place.rank), (2...8).contains(foe.perception), (30...250).contains(foe.speed), (1...999).contains(foe.hp), (1...100).contains(foe.attack)
+                let realm = rules.world.realms.first(where: {
+                    $0.id == place.realm
+                }),
+                let patron = rules.world.patrons.first(where: {
+                    $0.id == quest.patron
+                }),
+                let person = records.people.first(where: { $0.id == patron.id }
+                ),
+                [foe.phase, foe.second, relic.phase].allSatisfy(
+                    phases.contains
+                ),
+                rules.ranks.indices.contains(place.rank),
+                (2...8).contains(foe.perception),
+                (30...250).contains(foe.speed), (1...999).contains(foe.hp),
+                (1...100).contains(foe.attack)
             else { throw CocoaError(.fileReadCorruptFile) }
             _ = try map.definition(name: place.name)
-            return Stage(map: map, place: place, spirit: foe, quest: quest, relic: relic, realm: realm,
-                         patron: patron, judge: courts.first { $0.id == place.id }?.judge,
-                         boss: records.bosses.first { $0.id == place.id }, voice: person.name)
+            return Stage(
+                map: map,
+                place: place,
+                spirit: foe,
+                quest: quest,
+                relic: relic,
+                realm: realm,
+                patron: patron,
+                judge: courts.first { $0.id == place.id }?.judge,
+                boss: records.bosses.first { $0.id == place.id },
+                voice: person.name
+            )
         }
     }
 
@@ -109,9 +140,15 @@ nonisolated struct SpiritTrials {
     }
 
     func ending(_ state: SpiritJourney) -> String? {
-        let key = laws.choices.max { state.history[$0.id, default: 0] < state.history[$1.id, default: 0] }?.id
-        let verdict = state.trust["yarma", default: 0] > state.trust["yan", default: 0] ? "ally" : "judge"
-        return [key, verdict].compactMap { id in endings.first { $0.id == id }?.name }.joined(separator: "\n\n")
+        let key = laws.choices.max {
+            state.history[$0.id, default: 0] < state.history[$1.id, default: 0]
+        }?.id
+        let verdict =
+            state.trust["yarma", default: 0] > state.trust["yan", default: 0]
+            ? "ally" : "judge"
+        return [key, verdict].compactMap { id in
+            endings.first { $0.id == id }?.name
+        }.joined(separator: "\n\n")
     }
 }
 
@@ -135,7 +172,8 @@ nonisolated extension SpiritJourney {
     }
 
     func targets(_ stage: SpiritTrials.Stage) -> [String] {
-        wounds * 100 >= stage.spirit.hp * (stage.boss?.threshold ?? 50) ? [stage.spirit.second, stage.spirit.phase] : [stage.spirit.phase]
+        wounds * 100 >= stage.spirit.hp * (stage.boss?.threshold ?? 50)
+            ? [stage.spirit.second, stage.spirit.phase] : [stage.spirit.phase]
     }
 
     func canResolve(_ id: String, _ db: SpiritTrials) -> Bool {
@@ -145,25 +183,34 @@ nonisolated extension SpiritJourney {
         let soul = stock["soul", default: 0]
         switch id {
         case "defeat": return wounds >= hp
-        case "seal": return weak && !armor && previous != nil && stock["qi", default: 0] >= db.laws.gate.cost
+        case "seal":
+            return weak && !armor && previous != nil
+                && stock["qi", default: 0] >= db.laws.gate.cost
         case "free": return weak && soul >= 8
         case "banish": return weak && polarity > 0
-        case "cleanse": return weak && abs(polarity) <= db.laws.rules.balance.center
-        case "soothe": return soul >= 16 && (weak || (round == 0 && polarity < 0 && stage.judge == nil))
+        case "cleanse":
+            return weak && abs(polarity) <= db.laws.rules.balance.center
+        case "soothe":
+            return soul >= 16
+                && (weak || (round == 0 && polarity < 0 && stage.judge == nil))
         default: return false
         }
     }
 
     mutating func finish(_ id: String, _ db: SpiritTrials) -> Int {
         guard canResolve(id, db), let stage = db.next(self),
-            let choice = db.laws.choices.first(where: { $0.id == id }) else { return 0 }
+            let choice = db.laws.choices.first(where: { $0.id == id })
+        else { return 0 }
         if id == "seal" { add("qi", -db.laws.gate.cost, db.laws) }
         if id == "soothe" { add("soul", -16, db.laws) }
         if id == "free" { add("soul", -8, db.laws) }
         resolve(choice, patron: stage.patron.id, stage: stage.id, laws: db.laws)
         stock[stage.realm.id, default: 0] += 1
-        if let faction = db.archive.factions.first(where: { $0.id == stage.realm.id }) {
-            history["faction." + faction.id, default: 0] += faction.vow == id ? 2 : -1
+        if let faction = db.archive.factions.first(where: {
+            $0.id == stage.realm.id
+        }) {
+            history["faction." + faction.id, default: 0] +=
+                faction.vow == id ? 2 : -1
         }
         points += db.archive.rewards["trial", default: 5]
         discoverGuardian(stage)

@@ -1,49 +1,49 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "heal",
-      "value": 12
-    },
-    {
-      "id": "summon",
-      "value": 8
-    },
-    {
-      "id": "companion",
-      "value": 4
-    },
-    {
-      "id": "focus",
-      "value": 24
-    },
-    {
-      "id": "resistance",
-      "value": 3
-    },
-    {
-      "id": "hitstopMS",
-      "value": 32
-    },
-    {
-      "id": "pushPercent",
-      "value": 42
-    },
-    {
-      "id": "dodgeCost",
-      "value": 18
-    },
-    {
-      "id": "dodgeSpeed",
-      "value": 3
-    },
-    {
-      "id": "dodgeFrames",
-      "value": 11
-    },
-    {
-      "id": "dodgeCooldown",
-      "value": 85
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "heal",
+            "value": 12
+        },
+        {
+            "id": "summon",
+            "value": 8
+        },
+        {
+            "id": "companion",
+            "value": 4
+        },
+        {
+            "id": "focus",
+            "value": 24
+        },
+        {
+            "id": "resistance",
+            "value": 3
+        },
+        {
+            "id": "hitstopMS",
+            "value": 32
+        },
+        {
+            "id": "pushPercent",
+            "value": 42
+        },
+        {
+            "id": "dodgeCost",
+            "value": 18
+        },
+        {
+            "id": "dodgeSpeed",
+            "value": 3
+        },
+        {
+            "id": "dodgeFrames",
+            "value": 11
+        },
+        {
+            "id": "dodgeCooldown",
+            "value": 85
+        }
+    ]
 }

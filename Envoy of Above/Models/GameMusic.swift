@@ -44,13 +44,15 @@ final class GameMusic {
     }
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        isEnabled = defaults.object(forKey: "musicEnabled") as? Bool
+        isEnabled =
+            defaults.object(forKey: "musicEnabled") as? Bool
             ?? defaults.object(forKey: "menuMusicEnabled") as? Bool
             ?? true
         wantsPlayback =
             defaults.object(forKey: "musicWantsPlayback") == nil
             || defaults.bool(forKey: "musicWantsPlayback")
-        let savedVolume = defaults.object(forKey: "musicVolume") as? Double
+        let savedVolume =
+            defaults.object(forKey: "musicVolume") as? Double
             ?? defaults.object(forKey: "menuMusicVolume") as? Double
             ?? 0.4
         volume = min(1, max(0, savedVolume))
@@ -237,11 +239,15 @@ private actor MusicPlayback {
         guard sessionActive, (60...3000).contains(pitch) else { return }
         let key = Int(pitch.rounded())
         if effects[key] == nil {
-            if effects.count >= 32, let unused = effects.first(where: { !$0.value.isPlaying })?.key {
+            if effects.count >= 32,
+                let unused = effects.first(where: { !$0.value.isPlaying })?.key
+            {
                 effects[unused] = nil
             }
             guard effects.count < 32 else { return }
-            effects[key] = try? AVAudioPlayer(data: MusicSynth.chime(Double(key)))
+            effects[key] = try? AVAudioPlayer(
+                data: MusicSynth.chime(Double(key))
+            )
         }
         guard let effect = effects[key] else { return }
         effect.volume = gain
@@ -252,20 +258,34 @@ private actor MusicPlayback {
     // Cache only rendered PCM and its display metadata. Score edits invalidate the key.
     private func cachedTrack(_ index: Int) throws -> MusicSynth.Track {
         if cacheKey == nil {
-            cacheKey = SHA256.hash(data: try GameJSON.music.data()).map { String(format: "%02x", $0) }.joined()
+            cacheKey = SHA256.hash(data: try GameJSON.music.data()).map {
+                String(format: "%02x", $0)
+            }.joined()
         }
-        guard let digest = cacheKey else { throw CocoaError(.fileReadCorruptFile) }
+        guard let digest = cacheKey else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
         let folder = URL.cachesDirectory.appending(path: "EnvoyMusic-v1")
         let file = folder.appending(path: "\(digest)-\(index).plist")
         if let data = try? Data(contentsOf: file),
-            let track = try? PropertyListDecoder().decode(MusicSynth.Track.self, from: data),
+            let track = try? PropertyListDecoder().decode(
+                MusicSynth.Track.self,
+                from: data
+            ),
             track.waveform.count == 40, track.audio.starts(with: "RIFF".utf8),
-            (try? AVAudioPlayer(data: track.audio)) != nil {
+            (try? AVAudioPlayer(data: track.audio)) != nil
+        {
             return track
         }
         let track = try MusicSynth.renderBundledTrack(index: index)
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        try? PropertyListEncoder().encode(track).write(to: file, options: .atomic)
+        try? FileManager.default.createDirectory(
+            at: folder,
+            withIntermediateDirectories: true
+        )
+        try? PropertyListEncoder().encode(track).write(
+            to: file,
+            options: .atomic
+        )
         return track
     }
 
@@ -301,28 +321,33 @@ private actor MusicPlayback {
                 prior.setVolume(0, fadeDuration: 0.42)
                 Task {
                     try? await Task.sleep(for: .milliseconds(460))
-                    if fading === prior { prior.stop(); fading = nil }
+                    if fading === prior {
+                        prior.stop()
+                        fading = nil
+                    }
                 }
             }
-        } else { player.volume = volume }
+        } else {
+            player.volume = volume
+        }
         if restart { player.currentTime = 0 }
         return player.currentTime
     }
     func activate() async throws {
         guard !sessionActive else { return }
         #if os(iOS)
-        let session = AVAudioSession.sharedInstance()
-        if !categoryConfigured {
-            try session.setCategory(.ambient)
-            categoryConfigured = true
-        }
-        if #available(iOS 27.0, *) {
-            guard try await session.activate(options: []) else {
-                throw PlaybackError.activationFailed
+            let session = AVAudioSession.sharedInstance()
+            if !categoryConfigured {
+                try session.setCategory(.ambient)
+                categoryConfigured = true
             }
-        } else {
-            try session.setActive(true)
-        }
+            if #available(iOS 27.0, *) {
+                guard try await session.activate(options: []) else {
+                    throw PlaybackError.activationFailed
+                }
+            } else {
+                try session.setActive(true)
+            }
         #endif
         sessionActive = true
     }
@@ -335,14 +360,14 @@ private actor MusicPlayback {
     func deactivate() async throws {
         guard sessionActive else { return }
         #if os(iOS)
-        let session = AVAudioSession.sharedInstance()
-        if #available(iOS 27.0, *) {
-            guard try await session.deactivate(options: []) else {
-                throw PlaybackError.deactivationFailed
+            let session = AVAudioSession.sharedInstance()
+            if #available(iOS 27.0, *) {
+                guard try await session.deactivate(options: []) else {
+                    throw PlaybackError.deactivationFailed
+                }
+            } else {
+                try session.setActive(false)
             }
-        } else {
-            try session.setActive(false)
-        }
         #endif
         sessionActive = false
     }
@@ -518,7 +543,8 @@ nonisolated enum MusicSynth {
         let samples: [Double] = (0..<(sampleRate / 3)).map { frame in
             let time = Double(frame) / Double(sampleRate)
             let phase = time * pitch * 2 * Double.pi
-            let wave = sin(phase) + 0.32 * sin(phase * 2.01) + 0.14 * sin(phase * 3.97)
+            let wave =
+                sin(phase) + 0.32 * sin(phase * 2.01) + 0.14 * sin(phase * 3.97)
             return wave * min(1, time * 220) * exp(-time * 17)
         }
         return wav(samples, gain: 0.58)

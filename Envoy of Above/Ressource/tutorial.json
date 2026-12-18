@@ -1,42 +1,52 @@
 [
     {
         "speaker": "Yarma",
-        "text": "Links steuerst du deine Schritte, rechts deine Schläge. Ein schwerer Angriff kostet Energie. Vertraue deinem Botenzeichen. Es führt dich zu deinem Gegner."
+        "text":
+            "Links steuerst du deine Schritte, rechts deine Schläge. Ein schwerer Angriff kostet Energie. Vertraue deinem Botenzeichen. Es führt dich zu deinem Gegner."
     },
     {
         "speaker": "Yarma",
-        "text": "Wenn der Boden leuchtet, verlasse die Markierung. Schwäche den Wächter und nähere dich. Du kannst sein Schicksal auch ohne einen letzten Schlag entscheiden."
+        "text":
+            "Wenn der Boden leuchtet, verlasse die Markierung. Schwäche den Wächter und nähere dich. Du kannst sein Schicksal auch ohne einen letzten Schlag entscheiden."
     },
     {
         "speaker": "Yarma",
-        "text": "Das Kartensymbol öffnet unser Kästchen. Wähle das Siegel, dessen Kraft du benötigst. Vielleicht schenke ich dir meinen Segen. Aber verlass dich nicht darauf, mein Bote."
+        "text":
+            "Das Kartensymbol öffnet unser Kästchen. Wähle das Siegel, dessen Kraft du benötigst. Vielleicht schenke ich dir meinen Segen. Aber verlass dich nicht darauf, mein Bote."
     },
     {
         "speaker": "Yarma",
-        "text": "Nur die Paktkarten hinterlassen Höllenfeuerwunden. Versorge sie mit Nahrung und Wasser. Die fünf Zeichen in deiner Leiste verbrauchen stattdessen 靈力."
+        "text":
+            "Nur die Paktkarten hinterlassen Höllenfeuerwunden. Versorge sie mit Nahrung und Wasser. Die fünf Zeichen in deiner Leiste verbrauchen stattdessen 靈力."
     },
     {
         "speaker": "Yarma",
-        "text": "Bei Truhen und Portalen erscheint ein Aktionssymbol. Die Gefäße besitzen im freien Kampf ihre eigenen Kräfte. Über das Magiesymbol können sie diese entfesseln, ohne eine deiner Karten zu verbrauchen."
+        "text":
+            "Bei Truhen und Portalen erscheint ein Aktionssymbol. Die Gefäße besitzen im freien Kampf ihre eigenen Kräfte. Über das Magiesymbol können sie diese entfesseln, ohne eine deiner Karten zu verbrauchen."
     },
     {
         "speaker": "Yarma",
-        "text": "Vergiss die Schatztruhen nicht. Nahrung und Wasser werden dir nützlich sein. Solltest du im Kampf fallen, findest du dich in der Halle der Asche wieder. Am Brunnen wartet Proviant, am Tor deine nächste Aufgabe."
+        "text":
+            "Vergiss die Schatztruhen nicht. Nahrung und Wasser werden dir nützlich sein. Solltest du im Kampf fallen, findest du dich in der Halle der Asche wieder. Am Brunnen wartet Proviant, am Tor deine nächste Aufgabe."
     },
     {
         "speaker": "Yarma",
-        "text": "Zwölftausend Karten, ein Versprechen und ein ziemlich eigensinniger Bote. Nun denn. Zeig mir, was du kannst."
+        "text":
+            "Zwölftausend Karten, ein Versprechen und ein ziemlich eigensinniger Bote. Nun denn. Zeig mir, was du kannst."
     },
     {
         "speaker": "Yarma",
-        "text": "Holz nährt Feuer. Wirke erst den Ast, dann den Glutbrief. Sieh zu, wie sich das zweite Zeichen im ersten entzündet."
+        "text":
+            "Holz nährt Feuer. Wirke erst den Ast, dann den Glutbrief. Sieh zu, wie sich das zweite Zeichen im ersten entzündet."
     },
     {
         "speaker": "Yarma",
-        "text": "Mit Yin hörst du manche Geister, bevor sie angreifen. Yang hilft dir beim Verbannen. Im Gleichgewicht kannst du reinigen."
+        "text":
+            "Mit Yin hörst du manche Geister, bevor sie angreifen. Yang hilft dir beim Verbannen. Im Gleichgewicht kannst du reinigen."
     },
     {
         "speaker": "Yarma",
-        "text": "Gib am Schrein 祭 dein Wort nur, wenn du den geforderten Ausgang kennst. Unter 符 findest du deinen Eid und das Archiv."
+        "text":
+            "Gib am Schrein 祭 dein Wort nur, wenn du den geforderten Ausgang kennst. Unter 符 findest du deinen Eid und das Archiv."
     }
 ]

@@ -1,3 +1,10 @@
+//
+//  CourtAnimation.swift
+//  Envoy of Above
+//
+//  Created by Tufan Cakir on 18.12.26.
+//
+
 import SpriteKit
 import UIKit
 
@@ -10,9 +17,15 @@ enum CourtAnimation {
         let orbit = SKNode()
         orbit.name = "orbit"
         crown.addChild(orbit)
-        let count = 3 + (CourtAttack.Shape.allCases.firstIndex(of: boss.moves[0].shape) ?? 0)
+        let count =
+            3
+            + (CourtAttack.Shape.allCases.firstIndex(of: boss.moves[0].shape)
+                ?? 0)
         for i in 0..<count {
-            let ray = SKShapeNode(rectOf: CGSize(width: 4, height: 17), cornerRadius: 2)
+            let ray = SKShapeNode(
+                rectOf: CGSize(width: 4, height: 17),
+                cornerRadius: 2
+            )
             let angle = Double(i) * 2 * .pi / Double(count)
             ray.position = CGPoint(x: -sin(angle) * 48, y: cos(angle) * 48)
             ray.zRotation = angle
@@ -26,7 +39,11 @@ enum CourtAnimation {
         mark.verticalAlignmentMode = .center
         crown.addChild(mark)
         if !UIAccessibility.isReduceMotionEnabled {
-            orbit.run(.repeatForever(.rotate(byAngle: .pi * 2, duration: Double(count))))
+            orbit.run(
+                .repeatForever(
+                    .rotate(byAngle: .pi * 2, duration: Double(count))
+                )
+            )
         }
         return crown
     }
@@ -42,15 +59,33 @@ enum CourtAnimation {
         case .ring: action = .scale(to: 1.6, duration: time)
         case .cross: action = .rotate(byAngle: .pi / 2, duration: time)
         case .line: action = .moveBy(x: 0, y: -35, duration: time)
-        case .blaze: action = .group([.scale(to: 1.4, duration: time), .rotate(byAngle: .pi, duration: time)])
+        case .blaze:
+            action = .group([
+                .scale(to: 1.4, duration: time),
+                .rotate(byAngle: .pi, duration: time),
+            ])
         case .fall: action = .moveBy(x: 0, y: 58, duration: time)
         case .coin: action = .scaleX(to: -1, duration: time)
-        case .twins: action = .repeat(.sequence([.moveBy(x: -18, y: 0, duration: time / 4),
-                                                .moveBy(x: 18, y: 0, duration: time / 4)]), count: 2)
+        case .twins:
+            action = .repeat(
+                .sequence([
+                    .moveBy(x: -18, y: 0, duration: time / 4),
+                    .moveBy(x: 18, y: 0, duration: time / 4),
+                ]),
+                count: 2
+            )
         case .wheel: action = .rotate(byAngle: -.pi * 2, duration: time)
         }
-        crown.run(.sequence([action, .group([.scale(to: 1, duration: 0.18),
-                                             .rotate(toAngle: 0, duration: 0.18, shortestUnitArc: true),
-                                             .move(to: CGPoint(x: 0, y: 56), duration: 0.18)])]), withKey: "charge")
+        crown.run(
+            .sequence([
+                action,
+                .group([
+                    .scale(to: 1, duration: 0.18),
+                    .rotate(toAngle: 0, duration: 0.18, shortestUnitArc: true),
+                    .move(to: CGPoint(x: 0, y: 56), duration: 0.18),
+                ]),
+            ]),
+            withKey: "charge"
+        )
     }
 }

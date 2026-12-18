@@ -1,35 +1,35 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "human",
-      "name": "Nachtköche",
-      "vow": "free"
-    },
-    {
-      "id": "dead",
-      "name": "Fährleute",
-      "vow": "soothe"
-    },
-    {
-      "id": "hell",
-      "name": "Ascheschreiber",
-      "vow": "seal"
-    },
-    {
-      "id": "demon",
-      "name": "Maskenweber",
-      "vow": "cleanse"
-    },
-    {
-      "id": "sky",
-      "name": "Wolkenamt",
-      "vow": "defeat"
-    },
-    {
-      "id": "divine",
-      "name": "Siegelrat",
-      "vow": "banish"
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "human",
+            "name": "Nachtköche",
+            "vow": "free"
+        },
+        {
+            "id": "dead",
+            "name": "Fährleute",
+            "vow": "soothe"
+        },
+        {
+            "id": "hell",
+            "name": "Ascheschreiber",
+            "vow": "seal"
+        },
+        {
+            "id": "demon",
+            "name": "Maskenweber",
+            "vow": "cleanse"
+        },
+        {
+            "id": "sky",
+            "name": "Wolkenamt",
+            "vow": "defeat"
+        },
+        {
+            "id": "divine",
+            "name": "Siegelrat",
+            "vow": "banish"
+        }
+    ]
 }

@@ -1,0 +1,114 @@
+{
+    "version": 1,
+    "id": "chevron-right",
+    "name": "Next",
+    "size": 128,
+    "layers": [
+        {
+            "id": "05992532-7B77-5E94-9E39-2A22B5254DEB",
+            "name": "Next",
+            "visible": true,
+            "opacity": 1,
+            "shapes": [
+                {
+                    "id": "4A809579-33D2-5C97-A7AA-2601154840A5",
+                    "tool": "polygon",
+                    "points": [
+                        [
+                            17,
+                            6
+                        ],
+                        [
+                            27,
+                            6
+                        ],
+                        [
+                            53,
+                            32
+                        ],
+                        [
+                            27,
+                            58
+                        ],
+                        [
+                            17,
+                            58
+                        ],
+                        [
+                            41,
+                            32
+                        ]
+                    ],
+                    "paint": {
+                        "material": "gold",
+                        "fill": "#D5AE77",
+                        "end": "#795026",
+                        "stroke": "#170F1C",
+                        "width": 0.8,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                },
+                {
+                    "id": "DE025A29-B20C-5FAA-96B7-1266FEC5C4AC",
+                    "tool": "polygon",
+                    "points": [
+                        [
+                            17,
+                            6
+                        ],
+                        [
+                            22,
+                            6
+                        ],
+                        [
+                            47,
+                            32
+                        ],
+                        [
+                            22,
+                            58
+                        ],
+                        [
+                            17,
+                            58
+                        ],
+                        [
+                            41,
+                            32
+                        ]
+                    ],
+                    "paint": {
+                        "material": "solid",
+                        "fill": "#FCEDBC",
+                        "end": "#FCEDBC",
+                        "stroke": "#FCEDBC",
+                        "width": 0.2,
+                        "opacity": 1,
+                        "filled": true,
+                        "look": "Infernal Hellfire"
+                    },
+                    "offset": [
+                        0,
+                        0
+                    ],
+                    "scale": 1,
+                    "angle": 0,
+                    "flipX": false,
+                    "flipY": false,
+                    "visible": true
+                }
+            ]
+        }
+    ]
+}

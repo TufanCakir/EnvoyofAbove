@@ -1,35 +1,37 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "human",
-      "name": "Brunnen hinter dem Herd",
-      "body": "Ein Kreidestrich markiert die Größe eines Kindes. Darunter steht dein Name."
-    },
-    {
-      "id": "dead",
-      "name": "Fähre ohne Kiel",
-      "body": "Die Fähre ist aus nicht zugestellten Briefen gefaltet."
-    },
-    {
-      "id": "hell",
-      "name": "Archiv der Einsprüche",
-      "body": "Hinter jeder Ablehnung liegt eine zweite, unbeschriebene Seite."
-    },
-    {
-      "id": "demon",
-      "name": "Bühne unter dem Dach",
-      "body": "Die Masken tragen innen die Gesichter ihrer Retter."
-    },
-    {
-      "id": "sky",
-      "name": "Leerer Glockenstuhl",
-      "body": "Der Klöppel ist aus dreizehn Hausschlüsseln gegossen."
-    },
-    {
-      "id": "divine",
-      "name": "Kammer der ersten Stimme",
-      "body": "Im ersten Laut erkennst du das Klappern von Geschirr."
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "human",
+            "name": "Brunnen hinter dem Herd",
+            "body":
+                "Ein Kreidestrich markiert die Größe eines Kindes. Darunter steht dein Name."
+        },
+        {
+            "id": "dead",
+            "name": "Fähre ohne Kiel",
+            "body": "Die Fähre ist aus nicht zugestellten Briefen gefaltet."
+        },
+        {
+            "id": "hell",
+            "name": "Archiv der Einsprüche",
+            "body":
+                "Hinter jeder Ablehnung liegt eine zweite, unbeschriebene Seite."
+        },
+        {
+            "id": "demon",
+            "name": "Bühne unter dem Dach",
+            "body": "Die Masken tragen innen die Gesichter ihrer Retter."
+        },
+        {
+            "id": "sky",
+            "name": "Leerer Glockenstuhl",
+            "body": "Der Klöppel ist aus dreizehn Hausschlüsseln gegossen."
+        },
+        {
+            "id": "divine",
+            "name": "Kammer der ersten Stimme",
+            "body": "Im ersten Laut erkennst du das Klappern von Geschirr."
+        }
+    ]
 }

@@ -8,8 +8,8 @@
 import SwiftUI
 
 nonisolated struct ArtworkConfiguration: Equatable, Sendable {
-    var look = ArtworkLook.hellfire
-    var effects = ArtworkLook.hellfire.settings
+    var look = ArtworkLook.original
+    var effects = ArtworkLook.original.settings
     var seed = 42
 
     var preset: ArtworkPreset = .appIcon
@@ -69,8 +69,8 @@ nonisolated struct CinematicSettings: Equatable, Sendable {
 }
 
 nonisolated enum ArtworkLook: String, CaseIterable, Sendable {
-    case hellfire = "Infernal Hellfire"
     case original = "Original Hellfire"
+    case hellfire = "Infernal Hellfire"
     case cinematic = "Cinematic Hellfire"
     case crimson = "Crimson Abyss"
     case ash = "Ashen World"
@@ -81,6 +81,17 @@ nonisolated enum ArtworkLook: String, CaseIterable, Sendable {
 
     var settings: CinematicSettings {
         switch self {
+        case .original:
+            .init(
+                contrast: 1,
+                saturation: 1.18,
+                temperature: 0.44,
+                radius: 0.6,
+                bloom: 0.18,
+                smoke: 0.35,
+                grain: 0.01,
+                distortion: 0.85
+            )
         case .hellfire:
             .init(
                 contrast: 1.01,
@@ -96,17 +107,6 @@ nonisolated enum ArtworkLook: String, CaseIterable, Sendable {
                 vignette: 0.54,
                 distortion: 0.53,
                 embers: 0.53
-            )
-        case .original:
-            .init(
-                contrast: 1,
-                saturation: 1.18,
-                temperature: 0.44,
-                radius: 0.6,
-                bloom: 0.18,
-                smoke: 0.35,
-                grain: 0.01,
-                distortion: 0.85
             )
         case .cinematic:
             .init()

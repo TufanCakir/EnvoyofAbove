@@ -1,41 +1,41 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "human",
-      "shift": -5,
-      "life": 90,
-      "line": "Weiß zählt deinen Atem. Einer fehlt."
-    },
-    {
-      "id": "dead",
-      "shift": -15,
-      "life": 75,
-      "line": "Schwarz trägt dich über den stillen Steg."
-    },
-    {
-      "id": "hell",
-      "shift": 15,
-      "life": 85,
-      "line": "Yarma verbrennt deine Vorladung."
-    },
-    {
-      "id": "demon",
-      "shift": -20,
-      "life": 80,
-      "line": "Eine Maske nimmt deinen Platz ein."
-    },
-    {
-      "id": "sky",
-      "shift": 20,
-      "life": 70,
-      "line": "Das Amt streicht einen Tag aus deinem Leben."
-    },
-    {
-      "id": "divine",
-      "shift": 0,
-      "life": 100,
-      "line": "Die Flut bringt dich heim."
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "human",
+            "shift": -5,
+            "life": 90,
+            "line": "Weiß zählt deinen Atem. Einer fehlt."
+        },
+        {
+            "id": "dead",
+            "shift": -15,
+            "life": 75,
+            "line": "Schwarz trägt dich über den stillen Steg."
+        },
+        {
+            "id": "hell",
+            "shift": 15,
+            "life": 85,
+            "line": "Yarma verbrennt deine Vorladung."
+        },
+        {
+            "id": "demon",
+            "shift": -20,
+            "life": 80,
+            "line": "Eine Maske nimmt deinen Platz ein."
+        },
+        {
+            "id": "sky",
+            "shift": 20,
+            "life": 70,
+            "line": "Das Amt streicht einen Tag aus deinem Leben."
+        },
+        {
+            "id": "divine",
+            "shift": 0,
+            "life": 100,
+            "line": "Die Flut bringt dich heim."
+        }
+    ]
 }

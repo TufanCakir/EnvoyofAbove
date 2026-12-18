@@ -1,137 +1,137 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "city",
-      "phase": "earth",
-      "cost": 18,
-      "duration": 2,
-      "power": 7,
-      "speed": 1.1,
-      "arc": 215,
-      "reach": 1.1,
-      "tint": "#C6A15B"
-    },
-    {
-      "id": "white",
-      "phase": "water",
-      "cost": 21,
-      "duration": 3,
-      "power": 8,
-      "speed": 1.125,
-      "arc": 270,
-      "reach": 1.15,
-      "tint": "#E8E5DC"
-    },
-    {
-      "id": "yarma",
-      "phase": "fire",
-      "cost": 24,
-      "duration": 4,
-      "power": 9,
-      "speed": 1.1500000000000001,
-      "arc": 360,
-      "reach": 1,
-      "tint": "#FF6F43"
-    },
-    {
-      "id": "black",
-      "phase": "metal",
-      "cost": 27,
-      "duration": 2,
-      "power": 10,
-      "speed": 1.175,
-      "arc": 120,
-      "reach": 1.8,
-      "tint": "#72549A"
-    },
-    {
-      "id": "yan",
-      "phase": "earth",
-      "cost": 18,
-      "duration": 3,
-      "power": 11,
-      "speed": 1.2000000000000002,
-      "arc": 240,
-      "reach": 1.2,
-      "tint": "#A52A35"
-    },
-    {
-      "id": "zhong",
-      "phase": "metal",
-      "cost": 21,
-      "duration": 4,
-      "power": 7,
-      "speed": 1.225,
-      "arc": 160,
-      "reach": 1.6,
-      "tint": "#347C65"
-    },
-    {
-      "id": "dragon",
-      "phase": "water",
-      "cost": 24,
-      "duration": 2,
-      "power": 8,
-      "speed": 1.25,
-      "arc": 320,
-      "reach": 1.1,
-      "tint": "#517DAD"
-    },
-    {
-      "id": "guan",
-      "phase": "metal",
-      "cost": 27,
-      "duration": 3,
-      "power": 9,
-      "speed": 1.2750000000000001,
-      "arc": 180,
-      "reach": 1.5,
-      "tint": "#CF524A"
-    },
-    {
-      "id": "nezha",
-      "phase": "fire",
-      "cost": 18,
-      "duration": 4,
-      "power": 10,
-      "speed": 1.3,
-      "arc": 360,
-      "reach": 1.2,
-      "tint": "#FFAC40"
-    },
-    {
-      "id": "jade",
-      "phase": "earth",
-      "cost": 21,
-      "duration": 2,
-      "power": 11,
-      "speed": 1.3250000000000002,
-      "arc": 240,
-      "reach": 1.35,
-      "tint": "#F3D889"
-    },
-    {
-      "id": "monkey",
-      "phase": "wood",
-      "cost": 24,
-      "duration": 3,
-      "power": 7,
-      "speed": 1.35,
-      "arc": 300,
-      "reach": 1.25,
-      "tint": "#E98927"
-    },
-    {
-      "id": "mazu",
-      "phase": "water",
-      "cost": 27,
-      "duration": 4,
-      "power": 8,
-      "speed": 1.375,
-      "arc": 330,
-      "reach": 1.3,
-      "tint": "#66D4C9"
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "city",
+            "phase": "earth",
+            "cost": 18,
+            "duration": 2,
+            "power": 7,
+            "speed": 1.1,
+            "arc": 215,
+            "reach": 1.1,
+            "tint": "#C6A15B"
+        },
+        {
+            "id": "white",
+            "phase": "water",
+            "cost": 21,
+            "duration": 3,
+            "power": 8,
+            "speed": 1.125,
+            "arc": 270,
+            "reach": 1.15,
+            "tint": "#E8E5DC"
+        },
+        {
+            "id": "yarma",
+            "phase": "fire",
+            "cost": 24,
+            "duration": 4,
+            "power": 9,
+            "speed": 1.1500000000000001,
+            "arc": 360,
+            "reach": 1,
+            "tint": "#FF6F43"
+        },
+        {
+            "id": "black",
+            "phase": "metal",
+            "cost": 27,
+            "duration": 2,
+            "power": 10,
+            "speed": 1.175,
+            "arc": 120,
+            "reach": 1.8,
+            "tint": "#72549A"
+        },
+        {
+            "id": "yan",
+            "phase": "earth",
+            "cost": 18,
+            "duration": 3,
+            "power": 11,
+            "speed": 1.2000000000000002,
+            "arc": 240,
+            "reach": 1.2,
+            "tint": "#A52A35"
+        },
+        {
+            "id": "zhong",
+            "phase": "metal",
+            "cost": 21,
+            "duration": 4,
+            "power": 7,
+            "speed": 1.225,
+            "arc": 160,
+            "reach": 1.6,
+            "tint": "#347C65"
+        },
+        {
+            "id": "dragon",
+            "phase": "water",
+            "cost": 24,
+            "duration": 2,
+            "power": 8,
+            "speed": 1.25,
+            "arc": 320,
+            "reach": 1.1,
+            "tint": "#517DAD"
+        },
+        {
+            "id": "guan",
+            "phase": "metal",
+            "cost": 27,
+            "duration": 3,
+            "power": 9,
+            "speed": 1.2750000000000001,
+            "arc": 180,
+            "reach": 1.5,
+            "tint": "#CF524A"
+        },
+        {
+            "id": "nezha",
+            "phase": "fire",
+            "cost": 18,
+            "duration": 4,
+            "power": 10,
+            "speed": 1.3,
+            "arc": 360,
+            "reach": 1.2,
+            "tint": "#FFAC40"
+        },
+        {
+            "id": "jade",
+            "phase": "earth",
+            "cost": 21,
+            "duration": 2,
+            "power": 11,
+            "speed": 1.3250000000000002,
+            "arc": 240,
+            "reach": 1.35,
+            "tint": "#F3D889"
+        },
+        {
+            "id": "monkey",
+            "phase": "wood",
+            "cost": 24,
+            "duration": 3,
+            "power": 7,
+            "speed": 1.35,
+            "arc": 300,
+            "reach": 1.25,
+            "tint": "#E98927"
+        },
+        {
+            "id": "mazu",
+            "phase": "water",
+            "cost": 27,
+            "duration": 4,
+            "power": 8,
+            "speed": 1.375,
+            "arc": 330,
+            "reach": 1.3,
+            "tint": "#66D4C9"
+        }
+    ]
 }

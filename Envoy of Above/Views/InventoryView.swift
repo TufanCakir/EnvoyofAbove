@@ -80,7 +80,7 @@ struct InventoryView: View {
                     .font(.system(size: 24, weight: .medium, design: .serif))
                     .tracking(3).foregroundStyle(gold)
                     .accessibilityAddTraits(.isHeader)
-                Text("POSSESSIONS OF THE ENVOY")
+                Text("POSSESSIONS OF XUAN")
                     .font(.system(size: 9, design: .monospaced))
                     .tracking(1).foregroundStyle(Color.envoyTextSecondary)
             }
@@ -99,29 +99,68 @@ struct InventoryView: View {
 
     private var currencyBar: some View {
         HStack(spacing: 10) {
-            currency("COINS", amount: coins, color: .moltenGold)
-            currency("SIGIL", amount: sigil, color: .arcaneLight)
+            currency(
+                "COINS",
+                iconID: "coin",
+                amount: coins,
+                color: .moltenGold
+            )
+
+            currency(
+                "SIGIL",
+                iconID: "sigil",
+                amount: sigil,
+                color: .arcaneLight
+            )
         }
     }
 
-    private func currency(_ title: String, amount: Int, color: Color)
-        -> some View
-    {
-        HStack(spacing: 10) {
-            Rectangle().fill(color).frame(width: 9, height: 9)
-                .rotationEffect(.degrees(45)).accessibilityHidden(true)
+    private func currency(
+        _ title: String,
+        iconID: String,
+        amount: Int,
+        color: Color
+    ) -> some View {
+        HStack(spacing: 12) {
+            GameIcon(id: iconID)
+                .frame(width: 36, height: 36)
+                .accessibilityHidden(true)
+
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.system(size: 9, design: .monospaced))
-                    .tracking(2).foregroundStyle(Color.envoyTextSecondary)
-                Text(amount.formatted()).font(.system(size: 19, design: .serif))
-                    .monospacedDigit().foregroundStyle(color)
+                Text(title)
+                    .font(
+                        .system(
+                            size: 9,
+                            design: .monospaced
+                        )
+                    )
+                    .tracking(2)
+                    .foregroundStyle(Color.envoyTextSecondary)
+
+                Text(amount.formatted())
+                    .font(
+                        .system(
+                            size: 19,
+                            weight: .medium,
+                            design: .serif
+                        )
+                    )
+                    .monospacedDigit()
+                    .foregroundStyle(color)
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
+
             Spacer(minLength: 0)
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.envoySurface)
-        .overlay { Rectangle().strokeBorder(color.opacity(0.25)) }
+        .overlay {
+            Rectangle()
+                .strokeBorder(color.opacity(0.25))
+        }
         .accessibilityElement(children: .combine)
     }
 
@@ -331,7 +370,7 @@ struct InventoryView: View {
             InventoryItem(
                 id: "healing_essence",
                 name: "Healing Essence",
-                description: "Restores the vitality of the Envoy.",
+                description: "Restores the vitality of Xuan.",
                 iconID: "health",
                 category: .consumables,
                 quantity: 5

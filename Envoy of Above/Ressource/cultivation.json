@@ -1,47 +1,47 @@
 {
-  "version": 1,
-  "items": [
-    {
-      "id": "mortal",
-      "name": "凡人 · Sterblicher",
-      "points": 0,
-      "technique": "Atem sammeln",
-      "bonus": 0
-    },
-    {
-      "id": "awake",
-      "name": "覺醒 · Erwachen",
-      "points": 12,
-      "technique": "Schatten lesen",
-      "bonus": 3
-    },
-    {
-      "id": "adept",
-      "name": "修行者 · Kultivierender",
-      "points": 24,
-      "technique": "Schutzschrift",
-      "bonus": 5
-    },
-    {
-      "id": "envoy",
-      "name": "靈使 · Geistbote",
-      "points": 36,
-      "technique": "Seelenruf",
-      "bonus": 7
-    },
-    {
-      "id": "herald",
-      "name": "神使 · Götterbote",
-      "points": 48,
-      "technique": "Lichtlanze",
-      "bonus": 9
-    },
-    {
-      "id": "immortal",
-      "name": "仙 · Unsterblicher",
-      "points": 60,
-      "technique": "Rückkehr im Gleichgewicht",
-      "bonus": 12
-    }
-  ]
+    "version": 1,
+    "items": [
+        {
+            "id": "mortal",
+            "name": "凡人 · Sterblicher",
+            "points": 0,
+            "technique": "Atem sammeln",
+            "bonus": 0
+        },
+        {
+            "id": "awake",
+            "name": "覺醒 · Erwachen",
+            "points": 12,
+            "technique": "Schatten lesen",
+            "bonus": 3
+        },
+        {
+            "id": "adept",
+            "name": "修行者 · Kultivierender",
+            "points": 24,
+            "technique": "Schutzschrift",
+            "bonus": 5
+        },
+        {
+            "id": "envoy",
+            "name": "靈使 · Geistbote",
+            "points": 36,
+            "technique": "Seelenruf",
+            "bonus": 7
+        },
+        {
+            "id": "herald",
+            "name": "神使 · Götterbote",
+            "points": 48,
+            "technique": "Lichtlanze",
+            "bonus": 9
+        },
+        {
+            "id": "immortal",
+            "name": "仙 · Unsterblicher",
+            "points": 60,
+            "technique": "Rückkehr im Gleichgewicht",
+            "bonus": 12
+        }
+    ]
 }

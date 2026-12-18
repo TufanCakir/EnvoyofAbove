@@ -1,10 +1,18 @@
+//
+//  SpiritShrine.swift
+//  Envoy of Above
+//
+//  Created by Tufan Cakir on 18.12.26.
+//
+
 import Foundation
 
 nonisolated extension SpiritJourney {
     mutating func rite(_ id: String, _ db: SpiritTrials) {
         guard !fallen, let stage = db.next(self),
             let rite = db.laws.rites.first(where: { $0.id == id }),
-            stock["qi", default: 0] >= rite.cost else { return }
+            stock["qi", default: 0] >= rite.cost
+        else { return }
         let laws = db.laws
         switch id {
         case "offer":
@@ -31,7 +39,8 @@ nonisolated extension SpiritJourney {
         let cost = db.archive.blessings["upgrade", default: 5]
         guard !active, !fallen, upgrades[seal.id, default: 0] < seal.limit,
             stock["karma", default: 0] >= cost,
-            trust["yarma", default: 0] > 0 || trust[seal.patron, default: 0] > 0 else { return }
+            trust["yarma", default: 0] > 0 || trust[seal.patron, default: 0] > 0
+        else { return }
         add("karma", -cost, db.laws)
         record("seal." + seal.id)
         upgrades[seal.id, default: 0] += 1
@@ -58,7 +67,8 @@ nonisolated extension SpiritJourney {
         if hidden {
             guard history["path." + stage.id] != nil,
                 points >= db.laws.ranks[stage.place.rank].points,
-                polarity < 0 || artifact != nil else { return }
+                polarity < 0 || artifact != nil
+            else { return }
             if let artifact, history["study." + artifact] == nil {
                 history["study." + artifact] = 1
                 points += db.archive.rewards["study", default: 2]
@@ -79,13 +89,21 @@ nonisolated extension SpiritJourney {
 
     mutating func arbitrate(_ db: SpiritTrials, publish: Bool) {
         guard !fallen, let stage = db.next(self),
-            history["clue." + stage.id] != nil, history["verdict." + stage.id] == nil else { return }
+            history["clue." + stage.id] != nil,
+            history["verdict." + stage.id] == nil
+        else { return }
         history["verdict." + stage.id] = 1
         history[publish ? "public" : "private", default: 0] += 1
         trust["yarma", default: 0] += publish ? -1 : 1
         trust["yan", default: 0] += publish ? 1 : -1
         history["faction." + stage.realm.id, default: 0] += publish ? 1 : -1
-        if publish { add("karma", 5, db.laws) } else if active { armor = false } else { prepared = true }
+        if publish {
+            add("karma", 5, db.laws)
+        } else if active {
+            armor = false
+        } else {
+            prepared = true
+        }
         points += 2
     }
 }

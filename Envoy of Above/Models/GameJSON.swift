@@ -50,6 +50,16 @@ nonisolated enum GameJSON: String, CaseIterable, Sendable {
     case close
     case pause
     case settings
+    case engine
+    case appearance
+    case soundtrack
+    case artwork
+    case iconStudio = "icon-studio"
+    case materialLab = "material-lab"
+    case intelligence
+    case chevronRight = "chevron-right"
+    case chevronLeft = "chevron-left"
+    case confirm
 
     // MARK: - World
 
